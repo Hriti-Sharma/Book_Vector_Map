@@ -1,0 +1,668 @@
+COARSE CLUSTER BLOCK (built from exported files + source intermediate)
+======================================================================
+num_books: 48981
+num_coarse_clusters: 22
+np.bincount(coarse_cluster.bin): [3842, 1559, 4896, 2987, 1469, 1816, 2429, 2945, 2805, 1954, 2173, 2321, 2014, 2080, 2072, 1312, 1798, 2590, 1284, 1858, 1269, 1508]
+distinct fine clusters in fine_cluster.bin: 200 (min=0 max=199)
+
+Per-coarse detail (id, books, fine_clusters, 12 popular titles, 10 subjects, top3 genres+share, current label):
+
+Cluster 0: books=3842, fine_clusters=19, label="picture books, animals, humorous stories"
+  Top 12 popular titles:
+     1. Charlotte's Web
+     2. Of Mice and Men
+     3. Charlie and the Chocolate Factory
+     4. The Curious Incident of the Dog in the Night-Time
+     5. Alice's Adventures in Wonderland
+     6. Coraline
+     7. Dog Days
+     8. Life of Pi
+     9. Green Eggs and Ham
+    10. Stellaluna
+    11. James and the Giant Peach
+    12. The Wonderful Wizard of Oz
+  Top 10 subjects:
+     1. Fiction (2834)
+     2. Children's fiction (2776)
+     3. Juvenile fiction (2538)
+     4. Juvenile literature (497)
+     5. Animals (430)
+     6. Picture books (424)
+     7. Children's stories (371)
+     8. Humorous stories (369)
+     9. Friendship (312)
+    10. Stories in rhyme (296)
+  Top 3 genres with share:
+     1. Children's: 2460 (64.0%)
+     2. Fantasy: 472 (12.3%)
+     3. Mystery & Thriller: 243 (6.3%)
+
+Cluster 1: books=1559, fine_clusters=8, label="biography, women, textbooks"
+  Top 12 popular titles:
+     1. 50 Fifty Shades of Grey
+     2. Can't Hurt Me
+     3. The Art of Seduction
+     4. I'm Glad My Mom Died
+     5. Men are From Mars, Women are From Venus
+     6. The Yellow Wallpaper
+     7. Kitchen Confidential
+     8. All About Love
+     9. कामसूत्र
+    10. The Immortal Life of Henrietta Lacks
+    11. When Breath Becomes Air
+    12. Concepts of physics
+  Top 10 subjects:
+     1. Biography (429)
+     2. New York Times bestseller (184)
+     3. Women (164)
+     4. Textbooks (159)
+     5. New York Times reviewed (143)
+     6. Mathematics (130)
+     7. History (126)
+     8. Fiction (120)
+     9. Nonfiction (97)
+    10. Cooking (96)
+  Top 3 genres with share:
+     1. Science & Ideas: 441 (28.3%)
+     2. Other: 347 (22.3%)
+     3. Non-fiction/Biography: 335 (21.5%)
+
+Cluster 2: books=4896, fine_clusters=13, label="fiction, romance, general, fiction, romance, contemporary, romance"
+  Top 12 popular titles:
+     1. Ugly Love
+     2. The Seven Husbands of Evelyn Hugo
+     3. Twisted Hate
+     4. Confess
+     5. Culpa mía
+     6. Married at first sight
+     7. Fifty Shades Darker
+     8. High Fidelity
+     9. Out of Control
+    10. All your perfects
+    11. Love is Eternal
+    12. Archer's Voice
+  Top 10 subjects:
+     1. Fiction (1753)
+     2. Fiction, romance, general (1250)
+     3. Fiction, Romance, Contemporary (861)
+     4. Fiction, general (780)
+     5. Large type books (612)
+     6. Romance (508)
+     7. Man-woman relationships (486)
+     8. Man-woman relationships, fiction (408)
+     9. Fiction, romance, contemporary (328)
+    10. Fiction in English (182)
+  Top 3 genres with share:
+     1. Romance: 3176 (64.9%)
+     2. General Fiction: 797 (16.3%)
+     3. Other: 783 (16.0%)
+
+Cluster 3: books=2987, fine_clusters=10, label="history, fiction, historical, general, fiction, fantasy, general"
+  Top 12 popular titles:
+     1. The Hunger Games
+     2. The Lightning Thief
+     3. The Old Man and the Sea
+     4. Adventures of Huckleberry Finn
+     5. Romeo and Juliet
+     6. The Sea of Monsters
+     7. The Lost Hero
+     8. Hamlet
+     9. The Road
+    10. The Adventures of Tom Sawyer
+    11. The Titan's Curse
+    12. Macbeth
+  Top 10 subjects:
+     1. Fiction (1915)
+     2. History (499)
+     3. Children's fiction (433)
+     4. Juvenile fiction (378)
+     5. Fiction, general (371)
+     6. Fiction, historical, general (287)
+     7. Large type books (271)
+     8. Fiction, fantasy, general (255)
+     9. New York Times bestseller (240)
+    10. New York Times reviewed (200)
+  Top 3 genres with share:
+     1. Fantasy: 572 (19.1%)
+     2. Historical Fiction: 556 (18.6%)
+     3. General Fiction: 413 (13.8%)
+
+Cluster 4: books=1469, fine_clusters=15, label="comic books, strips, graphic novels, science fiction"
+  Top 12 popular titles:
+     1. Angels & Demons
+     2. Watchmen
+     3. Eclipse
+     4. Breaking Dawn
+     5. Death's End (The Three-Body Problem Series Book 3)
+     6. Preludes & Nocturnes
+     7. New Moon
+     8. Inferno
+     9. Demon Slayer
+    10. The Dark Knight returns
+    11. Batman
+    12. Batman
+  Top 10 subjects:
+     1. Comic books, strips (793)
+     2. Fiction (489)
+     3. New York Times bestseller (396)
+     4. Graphic novels (271)
+     5. Comics & graphic novels, science fiction (174)
+     6. Children's fiction (167)
+     7. Comics & graphic novels, manga, fantasy (152)
+     8. Good and evil (145)
+     9. Superheroes (136)
+    10. Science fiction (133)
+  Top 3 genres with share:
+     1. Sci-Fi: 430 (29.3%)
+     2. Fantasy: 428 (29.1%)
+     3. Other: 258 (17.6%)
+
+Cluster 5: books=1816, fine_clusters=7, label="fiction, mystery & detective, general, murder, detective and mystery stories"
+  Top 12 popular titles:
+     1. The Silent Patient
+     2. A Good Girl's Guide to Murder
+     3. Murder on the Orient Express
+     4. In Cold Blood
+     5. The Girl on the Train
+     6. One Of Us Is Lying
+     7. The lovely bones
+     8. The Mysterious Affair at Styles
+     9. Luftslottet som sprängdes
+    10. The Murder of Roger Ackroyd
+    11. Gone Girl
+    12. The Girl with the Dragon Tattoo
+  Top 10 subjects:
+     1. Fiction (1567)
+     2. Large type books (650)
+     3. Fiction, mystery & detective, general (553)
+     4. Murder (482)
+     5. Detective and mystery stories (423)
+     6. New York Times bestseller (381)
+     7. Fiction, mystery & detective, women sleuths (376)
+     8. Investigation (362)
+     9. Fiction, thrillers, suspense (358)
+    10. Police (321)
+  Top 3 genres with share:
+     1. Mystery & Thriller: 1548 (85.2%)
+     2. General Fiction: 70 (3.9%)
+     3. Fantasy: 48 (2.6%)
+
+Cluster 6: books=2429, fine_clusters=11, label="history, philosophy, biography"
+  Top 12 popular titles:
+     1. The 48 Laws of Power
+     2. A Brief History of Time
+     3. The God Delusion
+     4. A Gentle Reminder
+     5. Guns, germs, and steel
+     6. Meditations
+     7. Zen and the Art of Motorcycle Maintenance
+     8. The Power of Positive Thinking
+     9. The Power of Now
+    10. Life, the Universe and Everything
+    11. "Surely You're Joking, Mr. Feynman"
+    12. What If?
+  Top 10 subjects:
+     1. History (369)
+     2. Philosophy (322)
+     3. Biography (213)
+     4. Christianity (200)
+     5. Nonfiction (174)
+     6. Fiction (168)
+     7. New York Times bestseller (160)
+     8. New York Times reviewed (133)
+     9. Early works to 1800 (132)
+    10. Science (127)
+  Top 3 genres with share:
+     1. Science & Ideas: 653 (26.9%)
+     2. Historical Fiction: 558 (23.0%)
+     3. Other: 427 (17.6%)
+
+Cluster 7: books=2945, fine_clusters=11, label="history, biography, world war, 1939-1945"
+  Top 12 popular titles:
+     1. O Alquimista
+     2. Slaughterhouse-Five
+     3. ... Trotzdem Ja zum Leben sagen
+     4. Catch-22
+     5. El Conde de Montecristo
+     6. Maus I
+     7. The Art of War
+     8. The Book Thief
+     9. Die Verwandlung
+    10. World War Z
+    11. The Man in the High Castle
+    12. Red Storm Rising
+  Top 10 subjects:
+     1. Fiction (1261)
+     2. History (848)
+     3. Biography (479)
+     4. Fiction, general (338)
+     5. World War, 1939-1945 (288)
+     6. New York Times reviewed (242)
+     7. Large type books (210)
+     8. New York Times bestseller (208)
+     9. Fiction, historical, general (206)
+    10. Translations into English (204)
+  Top 3 genres with share:
+     1. Historical Fiction: 972 (33.0%)
+     2. General Fiction: 382 (13.0%)
+     3. Other: 306 (10.4%)
+
+Cluster 8: books=2805, fine_clusters=7, label="fantasy, fantasy fiction, fiction, fantasy, general"
+  Top 12 popular titles:
+     1. Harry Potter and the Philosopher's Stone
+     2. A Game of Thrones
+     3. Harry Potter and the Prisoner of Azkaban
+     4. The Hobbit
+     5. Harry Potter and the Chamber of Secrets
+     6. Harry Potter and the Deathly Hallows
+     7. The Fellowship of the Ring
+     8. Harry Potter and the Goblet of Fire
+     9. Harry Potter and the Order of the Phoenix
+    10. The Name of the Wind
+    11. The Eye of the World (The Wheel of Time Book 1)
+    12. The Two Towers
+  Top 10 subjects:
+     1. Fiction (1932)
+     2. Children's fiction (1060)
+     3. Juvenile fiction (776)
+     4. Fantasy (770)
+     5. Fantasy fiction (688)
+     6. Fiction, fantasy, general (635)
+     7. Magic (564)
+     8. Comic books, strips (423)
+     9. New York Times bestseller (335)
+    10. Adventure and adventurers, fiction (247)
+  Top 3 genres with share:
+     1. Fantasy: 1528 (54.5%)
+     2. Children's: 278 (9.9%)
+     3. Horror: 247 (8.8%)
+
+Cluster 9: books=1954, fine_clusters=6, label="schools, schools, fiction, friendship"
+  Top 12 popular titles:
+     1. It
+     2. Diary of a Wimpy Kid
+     3. The Catcher in the Rye
+     4. The Giver
+     5. The Shining
+     6. Catching Fire
+     7. Wonder
+     8. Divergent
+     9. The Fault in Our Stars
+    10. The Eyes of Darkness
+    11. Shatter Me
+    12. Carrie
+  Top 10 subjects:
+     1. Fiction (1528)
+     2. Children's fiction (1247)
+     3. Juvenile fiction (1025)
+     4. Schools (620)
+     5. Schools, fiction (519)
+     6. Friendship (337)
+     7. Friendship, fiction (289)
+     8. High schools (204)
+     9. New York Times bestseller (192)
+    10. Large type books (163)
+  Top 3 genres with share:
+     1. Children's: 915 (46.8%)
+     2. Mystery & Thriller: 275 (14.1%)
+     3. Horror: 123 (6.3%)
+
+Cluster 10: books=2173, fine_clusters=7, label="fiction, romance, general, romance, fiction, romance, historical, general"
+  Top 12 popular titles:
+     1. Twisted Lies
+     2. Verity
+     3. The Princess Bride
+     4. Redeeming Love
+     5. The Elite (The Selection #2)
+     6. Red Queen
+     7. A Kingdom of Dreams
+     8. The Price of Salt
+     9. Lioness Rampant
+    10. The Notebook
+    11. The blue castle
+    12. Whitney, My Love
+  Top 10 subjects:
+     1. Fiction (1463)
+     2. Large type books (580)
+     3. Fiction, romance, general (557)
+     4. Romance (427)
+     5. Fiction, romance, historical, general (353)
+     6. Fiction, general (281)
+     7. Man-woman relationships (281)
+     8. Fiction, romance, historical (204)
+     9. Fiction, romance, contemporary (195)
+    10. History (183)
+  Top 3 genres with share:
+     1. Romance: 1550 (71.3%)
+     2. General Fiction: 202 (9.3%)
+     3. Mystery & Thriller: 147 (6.8%)
+
+Cluster 11: books=2321, fine_clusters=14, label="nonfiction, business, management"
+  Top 12 popular titles:
+     1. Atomic Habits
+     2. Rich Dad, Poor Dad
+     3. Think and Grow Rich
+     4. The Psychology of Money
+     5. How to Win Friends and Influence People
+     6. The 7 Habits of Highly Effective People
+     7. Deep Work
+     8. Steve Jobs
+     9. Elon Musk
+    10. The Intelligent Investor
+    11. The Power of Habit
+    12. The Richest Man in Babylon
+  Top 10 subjects:
+     1. Nonfiction (222)
+     2. Management (200)
+     3. Business (198)
+     4. New York Times bestseller (171)
+     5. Success (148)
+     6. General (139)
+     7. History (132)
+     8. Success in business (131)
+     9. Social aspects (116)
+    10. Psychological aspects (107)
+  Top 3 genres with share:
+     1. Science & Ideas: 581 (25.0%)
+     2. Business: 555 (23.9%)
+     3. Other: 404 (17.4%)
+
+Cluster 12: books=2014, fine_clusters=12, label="fiction, science fiction, general, science fiction, life on other planets"
+  Top 12 popular titles:
+     1. Brave New World
+     2. Dune
+     3. Ender's Game
+     4. The Martian
+     5. Ready Player One
+     6. Foundation
+     7. 三体
+     8. Snow Crash
+     9. I, Robot
+    10. Treasure
+    11. Leviathan Wakes
+    12. Cyclops
+  Top 10 subjects:
+     1. Fiction (1590)
+     2. Fiction, science fiction, general (937)
+     3. Science fiction (546)
+     4. Life on other planets (307)
+     5. American Science fiction (300)
+     6. Science Fiction (297)
+     7. Children's fiction (280)
+     8. Juvenile fiction (227)
+     9. Fiction, science fiction, action & adventure (191)
+    10. Fiction, science fiction, space opera (186)
+  Top 3 genres with share:
+     1. Sci-Fi: 1268 (63.0%)
+     2. Mystery & Thriller: 286 (14.2%)
+     3. Fantasy: 272 (13.5%)
+
+Cluster 13: books=2080, fine_clusters=12, label="psychology, textbooks, history"
+  Top 12 popular titles:
+     1. The Subtle Art of Not Giving a F*ck
+     2. Control Your Mind and Master Your Feelings
+     3. The Power of Your Subconscious Mind
+     4. Thinking, fast and slow
+     5. Sapiens
+     6. Read People Like a Book
+     7. 12 Rules for Life
+     8. The Laws of Human Nature
+     9. Quiet
+    10. Objective NCERT at your FINGERTIPS for NEET-AIIMS - Biology
+    11. Blink
+    12. Who Moved My Cheese?
+  Top 10 subjects:
+     1. Psychology (262)
+     2. Textbooks (169)
+     3. New York Times bestseller (150)
+     4. Psychological aspects (132)
+     5. History (130)
+     6. Nonfiction (112)
+     7. Science (100)
+     8. General (88)
+     9. New York Times reviewed (86)
+    10. Biography (79)
+  Top 3 genres with share:
+     1. Science & Ideas: 854 (41.1%)
+     2. Other: 787 (37.8%)
+     3. Historical Fiction: 181 (8.7%)
+
+Cluster 14: books=2072, fine_clusters=9, label="fiction, romance, historical, regency, fiction, romance, historical, general, fiction, romance, historical"
+  Top 12 popular titles:
+     1. Persuasion
+     2. Rebecca
+     3. The Duke and I
+     4. Sense and Sensibility
+     5. The Viscount Who Loved Me
+     6. Romancing Mister Bridgerton
+     7. Northanger Abbey
+     8. The mists of Avalon
+     9. Midwinter
+    10. Lover's Touch
+    11. An Offer from a Gentleman
+    12. Lady of Quality
+  Top 10 subjects:
+     1. Fiction (891)
+     2. Fiction, Romance, Historical, Regency (776)
+     3. Fiction, romance, historical, general (395)
+     4. Social life and customs (339)
+     5. Fiction, romance, general (288)
+     6. Romance (268)
+     7. Man-woman relationships (266)
+     8. Man-woman relationships, fiction (265)
+     9. Fiction, general (256)
+    10. History (249)
+  Top 3 genres with share:
+     1. Romance: 1810 (87.4%)
+     2. General Fiction: 80 (3.9%)
+     3. Historical Fiction: 64 (3.1%)
+
+Cluster 15: books=1312, fine_clusters=4, label="romance, vampires, man-woman relationships"
+  Top 12 popular titles:
+     1. It Ends With Us
+     2. It Starts with Us
+     3. Twisted Love
+     4. Haunting Adeline
+     5. The Love Hypothesis
+     6. Red, White & Royal Blue
+     7. Heartstopper, Volume 1
+     8. Icebreaker
+     9. Twisted Games
+    10. Hunting Adeline
+    11. A Christmas Carol
+    12. The Summer I Turned Pretty Trilogy
+  Top 10 subjects:
+     1. Fiction (856)
+     2. New York Times bestseller (262)
+     3. Vampires (207)
+     4. Children's fiction (197)
+     5. Romance (192)
+     6. Man-woman relationships (185)
+     7. Fiction, romance, general (152)
+     8. Juvenile fiction (133)
+     9. Fiction, romance, contemporary (122)
+    10. Large type books (122)
+  Top 3 genres with share:
+     1. Romance: 714 (54.4%)
+     2. Fantasy: 160 (12.2%)
+     3. Children's: 129 (9.8%)
+
+Cluster 16: books=1798, fine_clusters=5, label="new york times reviewed, fiction, family life, general, fiction, family life"
+  Top 12 popular titles:
+     1. Girl in Pieces
+     2. Milk and Honey
+     3. Little Women
+     4. The Handmaid's Tale
+     5. Where the Crawdads Sing
+     6. A Little Life
+     7. The Secret Garden
+     8. Flowers in the Attic
+     9. The Hired Girl
+    10. The God of Small Things
+    11. A Farewell to Arms
+    12. Angela's Ashes
+  Top 10 subjects:
+     1. Fiction (1402)
+     2. Large type books (432)
+     3. Fiction, general (291)
+     4. Children's fiction (261)
+     5. New York Times bestseller (224)
+     6. New York Times reviewed (209)
+     7. Juvenile fiction (203)
+     8. Fiction, family life, general (186)
+     9. Fiction, family life (179)
+    10. Families (173)
+  Top 3 genres with share:
+     1. General Fiction: 467 (26.0%)
+     2. Romance: 422 (23.5%)
+     3. Mystery & Thriller: 204 (11.3%)
+
+Cluster 17: books=2590, fine_clusters=8, label="history, fiction, mystery & detective, general, england, fiction"
+  Top 12 popular titles:
+     1. Animal Farm
+     2. Fahrenheit 451
+     3. Lord of the Flies
+     4. Nineteen Eighty-Four
+     5. Pride and Prejudice
+     6. Wuthering Heights
+     7. To Kill a Mockingbird
+     8. The Great Gatsby
+     9. A Tale of Two Cities
+    10. Pet Sematary
+    11. The Da Vinci Code
+    12. The Adventures of Sherlock Holmes [12 stories]
+  Top 10 subjects:
+     1. Fiction (1873)
+     2. Large type books (607)
+     3. Fiction, general (430)
+     4. Fiction, mystery & detective, general (390)
+     5. History (378)
+     6. England, fiction (341)
+     7. Children's fiction (273)
+     8. New York Times bestseller (273)
+     9. New York Times reviewed (263)
+    10. African Americans (253)
+  Top 3 genres with share:
+     1. Mystery & Thriller: 927 (35.8%)
+     2. General Fiction: 375 (14.5%)
+     3. Historical Fiction: 356 (13.7%)
+
+Cluster 18: books=1284, fine_clusters=6, label="history, english language, politics and government"
+  Top 12 popular titles:
+     1. Freakonomics
+     2. Atlas Shrugged
+     3. Permanent Record
+     4. The Autobiography of Benjamin Franklin
+     5. Debt
+     6. Hillbilly Elegy
+     7. Brave New World and Brave New World Revisited
+     8. A People's History of the United States
+     9. 21 Lessons for the 21st Century
+    10. The Plot Against America
+    11. Antifragile
+    12. The worldly philosophers
+  Top 10 subjects:
+     1. History (225)
+     2. English language (192)
+     3. Politics and government (184)
+     4. New York Times bestseller (137)
+     5. New York Times reviewed (131)
+     6. Biography (124)
+     7. Presidents (83)
+     8. Nonfiction (77)
+     9. Economics (72)
+    10. United States (72)
+  Top 3 genres with share:
+     1. Other: 543 (42.3%)
+     2. Historical Fiction: 324 (25.2%)
+     3. Science & Ideas: 115 (9.0%)
+
+Cluster 19: books=1858, fine_clusters=5, label="history, new york times reviewed, families"
+  Top 12 popular titles:
+     1. Mockingjay
+     2. A Wrinkle in Time
+     3. Cabin Fever
+     4. The Long Haul
+     5. The Grapes of Wrath
+     6. Number the Stars
+     7. Because of Winn-Dixie
+     8. Flowers for Algernon
+     9. Where the Sidewalk Ends
+    10. Anne of Green Gables
+    11. Good Omens
+    12. En man som heter Ove
+  Top 10 subjects:
+     1. Fiction (999)
+     2. Children's fiction (659)
+     3. Juvenile fiction (559)
+     4. New York Times bestseller (522)
+     5. History (188)
+     6. New York Times reviewed (171)
+     7. Families (149)
+     8. Large type books (149)
+     9. Biography (135)
+    10. Family life (108)
+  Top 3 genres with share:
+     1. Children's: 490 (26.4%)
+     2. Other: 248 (13.3%)
+     3. Historical Fiction: 239 (12.9%)
+
+Cluster 20: books=1269, fine_clusters=5, label="fiction, romance, general, fiction, romance, contemporary, man-woman relationships, fiction"
+  Top 12 popular titles:
+     1. The Spanish Love Deception
+     2. The Spanish Groom
+     3. The Heiress Bride
+     4. The Other Woman
+     5. The Bartered Bride
+     6. Bound by Honor
+     7. The Impossible Boss
+     8. The Forced Bride
+     9. Second-Best Bride
+    10. Counterfeit Bride
+    11. Crescendo
+    12. A Most Passionate Revenge
+  Top 10 subjects:
+     1. Fiction (631)
+     2. Fiction, romance, general (554)
+     3. Fiction, Romance, Contemporary (301)
+     4. Man-woman relationships, fiction (285)
+     5. Romance (244)
+     6. Man-woman relationships (222)
+     7. Passion (181)
+     8. Fiction, romance, erotica (161)
+     9. Marriage, fiction (122)
+    10. Large type books (107)
+  Top 3 genres with share:
+     1. Romance: 1117 (88.0%)
+     2. General Fiction: 73 (5.8%)
+     3. Other: 52 (4.1%)
+
+Cluster 21: books=1508, fine_clusters=6, label="fantasy fiction, fantasy, adventure and adventurers, fiction"
+  Top 12 popular titles:
+     1. A Court of Mist and Fury
+     2. Northern Lights
+     3. Holes
+     4. The Cruel Prince
+     5. Hatchet
+     6. The Maze Runner
+     7. The BFG
+     8. A Court of Thorns and Roses
+     9. The Subtle Knife
+    10. The Phantom Tollbooth
+    11. Watership Down
+    12. Six of Crows
+  Top 10 subjects:
+     1. Fiction (1187)
+     2. Children's fiction (994)
+     3. Juvenile fiction (749)
+     4. Fantasy (441)
+     5. Fantasy fiction (421)
+     6. Adventure and adventurers, fiction (298)
+     7. New York Times bestseller (283)
+     8. Magic (255)
+     9. Adventure and adventurers (186)
+    10. Juvenile Fiction (179)
+  Top 3 genres with share:
+     1. Fantasy: 785 (52.1%)
+     2. Children's: 271 (18.0%)
+     3. Mystery & Thriller: 129 (8.6%)

@@ -1,0 +1,23 @@
+{
+  "umap_2d": "umap_2d.joblib",
+  "clustering": "kmeans.joblib",
+  "clustering_method": "KMeans 200 fine clusters, KMeans coarse from fine centroids",
+  "layout_version": "v1",
+  "num_books": 48981,
+  "num_coarse_clusters": 22,
+  "num_coarse_cluster_ids": 25,
+  "merged_coarse_clusters": {"4": 13, "8": 5, "18": 5},
+  "active_coarse_clusters": [0,1,2,3,5,6,7,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24],
+  "num_fine_clusters": 200,
+  "embedding_dim": 384,
+  "packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "umap-learn": "0.5.6",
+    "hdbscan": "0.8.44",
+    "faiss-cpu": "1.8.0",
+    "sentence-transformers": "3.0.1",
+    "torch": "2.4.1"
+  }
+}
