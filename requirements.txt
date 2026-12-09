@@ -1,0 +1,26 @@
+# Core data / scientific
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==18.1.0
+scikit-learn>=1.6.0
+
+# Open Library fetching
+requests==2.31.0
+tqdm==4.66.4
+
+# Embedding
+sentence-transformers==3.0.1
+torch==2.4.1  # CPU wheel for Windows; use torch==2.4.1+cu121 if you have CUDA
+
+# Dimensionality reduction & clustering
+umap-learn==0.5.6
+hdbscan==0.8.44
+
+# Approximate nearest neighbours
+faiss-cpu==1.8.0
+
+# Language detection (Phase 1 non-English check)
+lingua-language-detector==2.2.0
+
+# python-dotenv for .env loading
+python-dotenv==1.0.1

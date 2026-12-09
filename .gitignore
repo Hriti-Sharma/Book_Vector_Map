@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+env/
+ENV/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Build outputs
+dist/
+archive/
+
+# Cache and diagnostics
+.cache/
+.vt_*.txt
+diag_*
+
+# Data - only ignore raw sources and compiled models
+data/raw/
+data/models/*.joblib
+data/models/*.pkl
+candidate_works.jsonl
+author_map.json
+rating_counts.json
+
+# Large files over 90MB: tracked via Git LFS (see .gitattributes)
+# gitignore cannot express file-size exclusions directly.
+
+# Explicitly track project source and data directories
+!web/
+!pipeline/
+!docs/
+!data/web/
+!data/parquet/
+!data/embeddings/
+!data/models/MANIFEST.json
+!requirements*.txt
+!README.md
+!ARCHIVE.md
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+
+# Ignore cache/temp JSON but allow JSON under tracked data directories
+*.json
+!data/**/*.json
+!docs/**/*.json
+# local junk (not part of the project)
+*.bak
+*.bak.*
+web/index.html.*
+web/new_script_part*.js
+pipeline/*.txt
+pipeline/checks/*.txt
+pipeline/checks/*_part*.py
+docs/data/web/index.html
+data/previews/*.png
+data/frozen_v1/
+tools/
+_*.html
+old_index.html
