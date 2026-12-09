@@ -1,0 +1,3063 @@
+{
+  "fine_labels": {
+    "0": [
+      "Teenagers",
+      "Comics & Graphic Novels, Manga, Fantasy",
+      "Comic Books, Strips"
+    ],
+    "1": [
+      "Collectionid:Opmga",
+      "One Piece",
+      "Pirates"
+    ],
+    "2": [
+      "Big Nate",
+      "Middle Schools",
+      "Sixth Grade"
+    ],
+    "3": [
+      "Horror",
+      "Ghost",
+      "Horror"
+    ],
+    "4": [
+      "Discworld",
+      "Ricotta, Ricky, Fiction",
+      "Discworld, Fiction"
+    ],
+    "5": [
+      "Statistics",
+      "Statistics Textbooks",
+      "Statistics As Topic"
+    ],
+    "6": [
+      "General Fiction",
+      "General Fiction",
+      "General Fiction"
+    ],
+    "7": [
+      "Romance, Contemporary",
+      "Romance, General",
+      "Romance"
+    ],
+    "8": [
+      "Science Fiction, General",
+      "Artificial Intelligence",
+      "Thrillers, Technological"
+    ],
+    "9": [
+      "Single Fathers",
+      "Romance, General",
+      "Home & Family"
+    ],
+    "10": [
+      "Psychology",
+      "Psychological Aspects",
+      "Psychologie"
+    ],
+    "11": [
+      "Romance, Suspense",
+      "Romantic Suspense",
+      "Suspense & Adventure"
+    ],
+    "12": [
+      "Children's",
+      "Pz7.S88442 Mar 2011",
+      "Interpersonal Relations--Juvenile Fiction"
+    ],
+    "13": [
+      "Death Note",
+      "Notebooks",
+      "Comics & Graphic Novels, Manga, Crime & Mystery"
+    ],
+    "14": [
+      "Schools",
+      "Schools, Fiction",
+      "High Schools"
+    ],
+    "15": [
+      "Non-fiction/Biography",
+      "Rolling Stones",
+      "Richards, Keith, 1943-"
+    ],
+    "16": [
+      "Politics And Government",
+      "Presidents",
+      "Presidents, United States"
+    ],
+    "17": [
+      "Captain Underpants, Fiction",
+      "Captain Underpants",
+      "School Principals"
+    ],
+    "18": [
+      "Alchemy",
+      "Fullmetal Alchemist",
+      "Brothers, Fiction"
+    ],
+    "19": [
+      "Evolution",
+      "Human Evolution",
+      "Evolution"
+    ],
+    "20": [
+      "Superheroes",
+      "Comics & Graphic Novels, Superheroes",
+      "Comics & Graphic Novels, Science Fiction"
+    ],
+    "21": [
+      "Family Life, Fiction",
+      "Families",
+      "Newbery Medal"
+    ],
+    "22": [
+      "Drew, Nancy, Fiction",
+      "Nancy Drew",
+      "Mystery And Detective Stories"
+    ],
+    "23": [
+      "Non-fiction/Biography",
+      "Comunistas",
+      "Marx, Karl, 1818-1883"
+    ],
+    "24": [
+      "Comics & Graphic Novels, Science Fiction",
+      "Comic Books, Strips",
+      "Science Fiction Comic Books, Strips"
+    ],
+    "25": [
+      "Comics & Graphic Novels, Manga, Fantasy"
+    ],
+    "26": [
+      "Fantasy Fiction",
+      "Fantasy",
+      "Dragons"
+    ],
+    "27": [
+      "Women Pioneers",
+      "Christian, Romance, General",
+      "Westerns"
+    ],
+    "28": [
+      "Comic Books, Strips",
+      "Comics & Graphic Novels, General",
+      "Graphic Novels"
+    ],
+    "29": [
+      "Romance",
+      "Collectionid:Bodice Ripper",
+      "Romance, General"
+    ],
+    "30": [
+      "Boxcarchildren",
+      "Boxcar Children, Fiction",
+      "Boxcar Children"
+    ],
+    "31": [
+      "Humorous, General",
+      "Humorous",
+      "Humorous Stories"
+    ],
+    "32": [
+      "Continental European Fiction",
+      "French Fiction",
+      "French Literature"
+    ],
+    "33": [
+      "Greek Mythology",
+      "Greek Gods",
+      "Mythology, Greek"
+    ],
+    "34": [
+      "Poetry",
+      "Poetry",
+      "American Poetry"
+    ],
+    "35": [
+      "Children's",
+      "Rivals",
+      "Elections"
+    ],
+    "36": [
+      "Stories In Rhyme",
+      "Picture Books",
+      "Children: Grades 1-2"
+    ],
+    "37": [
+      "Bears, Fiction",
+      "Bears",
+      "Paddington Bear, Fiction"
+    ],
+    "38": [
+      "Kings And Rulers, Fiction",
+      "Middle East, Fiction",
+      "Romance, Erotica"
+    ],
+    "39": [
+      "Pictorial American Wit And Humor",
+      "Humor, Form, Comic Strips & Cartoons",
+      "American Wit And Humor"
+    ],
+    "40": [
+      "English Language",
+      "Grammar",
+      "Textbooks For Foreign Speakers"
+    ],
+    "41": [
+      "Children's",
+      "Computers And Children",
+      "Computers, Fiction"
+    ],
+    "42": [
+      "Early Works To 1800",
+      "Latin Poetry",
+      "Latin Poetry, Translations Into English"
+    ],
+    "43": [
+      "Feral Cats",
+      "Cats, Fiction",
+      "Fantasy Fiction"
+    ],
+    "44": [
+      "Sports",
+      "Baseball",
+      "Hockey Players"
+    ],
+    "45": [
+      "History",
+      "Campaigns",
+      "Military Campaigns"
+    ],
+    "46": [
+      "Science Fiction, General",
+      "Science Fiction",
+      "American Science Fiction"
+    ],
+    "47": [
+      "Private Investigators",
+      "Mystery & Detective, General",
+      "Private Investigators, Fiction"
+    ],
+    "48": [
+      "Poetry & Drama",
+      "Tekken 7",
+      "Tekken"
+    ],
+    "49": [
+      "Non-fiction/Biography",
+      "Nyt:Combined-Print-And-E-Book-Nonfiction=2016-09-04",
+      "Comedians, United States"
+    ],
+    "50": [
+      "Vampire Warriors",
+      "Lara Adrian",
+      "Romance, Paranormal, General"
+    ],
+    "51": [
+      "Comics & Graphic Novels, Fantasy",
+      "Comic Books, Strips",
+      "Comics & Graphic Novels, Horror"
+    ],
+    "52": [
+      "Children's",
+      "Lottie",
+      "Pet Shops"
+    ],
+    "53": [
+      "Birthdays",
+      "Birthdays, Fiction",
+      "Arthur, Fiction"
+    ],
+    "54": [
+      "General Fiction",
+      "Cocaine Abuse",
+      "Inner Cities"
+    ],
+    "55": [
+      "Fantasy",
+      "Scientists, Fiction",
+      "Science Fiction, Hard Science Fiction"
+    ],
+    "56": [
+      "Other",
+      "Exercise",
+      "Physical Fitness"
+    ],
+    "57": [
+      "Other",
+      "France, Fiction",
+      "Romance, General"
+    ],
+    "58": [
+      "Nutrition",
+      "Weight Loss",
+      "Reducing Diets"
+    ],
+    "59": [
+      "Anarchism",
+      "Political Science",
+      "Political Aspects"
+    ],
+    "60": [
+      "Historical Fiction",
+      "Medieval Civilization",
+      "Middle Ages"
+    ],
+    "61": [
+      "Family Life, General",
+      "Family Life",
+      "Mothers And Daughters"
+    ],
+    "62": [
+      "Other",
+      "Migrant Agricultural Laborers",
+      "United States, Social Conditions"
+    ],
+    "63": [
+      "Historical, General",
+      "Taltos, Vlad, Fiction",
+      "Historical"
+    ],
+    "64": [
+      "Law And Legislation",
+      "Microeconomics",
+      "Accounting"
+    ],
+    "65": [
+      "Thrillers, Suspense",
+      "Thrillers, General",
+      "Suspense"
+    ],
+    "66": [
+      "Classics",
+      "Executive Advisory Bodies",
+      "Biographical"
+    ],
+    "67": [
+      "Sex Instruction",
+      "Sex",
+      "Sexual Behavior"
+    ],
+    "68": [
+      "Other",
+      "Psychological Aspects Of Communication",
+      "Transaktionsanalys"
+    ],
+    "69": [
+      "Romance",
+      "Fiction/Erotica/",
+      "Real Estate Agents"
+    ],
+    "70": [
+      "Children's",
+      "Sir\u00e8nes",
+      "Fiction 9+"
+    ],
+    "71": [
+      "Frontier And Pioneer Life, Fiction",
+      "Frontier And Pioneer Life",
+      "Wilder, Laura Ingalls, 1867-1957"
+    ],
+    "72": [
+      "Romance, Historical, Regency",
+      "Romance, Historical",
+      "Nobility"
+    ],
+    "73": [
+      "Other",
+      "Other",
+      "Other"
+    ],
+    "74": [
+      "Mathematics",
+      "Mathematics Textbooks",
+      "Algebra"
+    ],
+    "75": [
+      "Schools",
+      "High Schools",
+      "Schools, Fiction"
+    ],
+    "76": [
+      "Politics And Government",
+      "India, Biography",
+      "India"
+    ],
+    "77": [
+      "Pigs",
+      "Swine",
+      "Pigs, Fiction"
+    ],
+    "78": [
+      "Vampires",
+      "Paranormal Romance",
+      "Romance, Paranormal, General"
+    ],
+    "79": [
+      "Animals",
+      "Dogs",
+      "Dogs, Fiction"
+    ],
+    "80": [
+      "Women",
+      "American Literature",
+      "New York Times Reviewed"
+    ],
+    "81": [
+      "Ecology",
+      "Climatic Changes",
+      "Nature, Effect Of Human Beings On"
+    ],
+    "82": [
+      "American Poetry",
+      "Poetry"
+    ],
+    "83": [
+      "Clifford, The Big Red Dog, Fiction",
+      "Clifford",
+      "Dogs, Fiction"
+    ],
+    "84": [
+      "Buddhism",
+      "Spiritual Life",
+      "Meditation"
+    ],
+    "85": [
+      "General Fiction",
+      "Families",
+      "Man-Woman Relationships"
+    ],
+    "86": [
+      "Romance Literature",
+      "Spanish Fiction",
+      "Spanish Language Books"
+    ],
+    "87": [
+      "Non-fiction/Biography",
+      "Scientists",
+      "Presidents"
+    ],
+    "88": [
+      "Romance, Contemporary, Medical",
+      "Pregnancy, Fiction",
+      "Pregnant Women"
+    ],
+    "89": [
+      "Scotland, Fiction",
+      "Romance, Historical",
+      "Clans"
+    ],
+    "90": [
+      "Horror",
+      "Fantasy, General",
+      "Horror"
+    ],
+    "91": [
+      "Mice, Fiction",
+      "Mice",
+      "Ratones"
+    ],
+    "92": [
+      "Love Stories, American",
+      "American Love Stories",
+      "American Romance Fiction"
+    ],
+    "93": [
+      "Maigret, Jules, Fiction",
+      "Jules Maigret",
+      "Tintin"
+    ],
+    "94": [
+      "Romance, Historical, General",
+      "Romance, Historical",
+      "Historical Romance"
+    ],
+    "95": [
+      "Sci-Fi",
+      "Life On Other Planets -- Fiction.",
+      "Science Fiction, Space Opera"
+    ],
+    "96": [
+      "Batman, Fiction",
+      "Batman",
+      "Comics & Graphic Novels, Superheroes"
+    ],
+    "97": [
+      "Star Wars Fiction",
+      "Star Wars",
+      "Skywalker, Luke, Fiction"
+    ],
+    "98": [
+      "Cooking",
+      "Cookery",
+      "American Cooking"
+    ],
+    "99": [
+      "Pitt, Dirk, Fiction",
+      "Dirk Pitt",
+      "Kurt Austin"
+    ],
+    "100": [
+      "Description And Travel",
+      "Travel",
+      "Discovery And Exploration"
+    ],
+    "101": [
+      "Rapp, Mitch, Fiction",
+      "Mitch Rapp",
+      "Terrorism, Fiction"
+    ],
+    "102": [
+      "Historical Fiction",
+      "Free Banking",
+      "Central Banks And Banking"
+    ],
+    "103": [
+      "Fairies, Fiction",
+      "Fairy Tales",
+      "Kirsty Tate"
+    ],
+    "104": [
+      "Mystery & Detective, Women Sleuths",
+      "Millhone, Kinsey, Fiction",
+      "Kinsey Millhone"
+    ],
+    "105": [
+      "Mystery & Thriller",
+      "Yugoslavia, Fiction",
+      "Motion Picture Industry, Fiction"
+    ],
+    "106": [
+      "Historical Fiction",
+      "Duchamp, Marcel, 1887-1968",
+      "Modern Art"
+    ],
+    "107": [
+      "Romance, Historical, Regency",
+      "Romance, Historical, General",
+      "Social Life And Customs"
+    ],
+    "108": [
+      "Sea Stories",
+      "Naval History",
+      "Stephen Maturin"
+    ],
+    "109": [
+      "Rome, Fiction",
+      "Rome, History, Republic, 510-30 B.C.",
+      "Rome, History"
+    ],
+    "110": [
+      "Cats",
+      "Cats, Fiction",
+      "Kittens"
+    ],
+    "111": [
+      "Management",
+      "Organizational Behavior",
+      "Personnel Management"
+    ],
+    "112": [
+      "Mystery & Detective, General",
+      "Mystery & Detective, Traditional",
+      "Mystery"
+    ],
+    "113": [
+      "Architecture",
+      "Technique",
+      "Design"
+    ],
+    "114": [
+      "Romance, Erotica",
+      "Romance, General",
+      "Man-Woman Relationships"
+    ],
+    "115": [
+      "General Fiction",
+      "Space Travelers",
+      "Women Engineers"
+    ],
+    "116": [
+      "Fantasy, Epic",
+      "Fantasy, General",
+      "Fantasy"
+    ],
+    "117": [
+      "Witches",
+      "Amelia-Bedelia, Fiction",
+      "Witches, Fiction"
+    ],
+    "118": [
+      "General Fiction",
+      "Diplomatic And Consular Service",
+      "General Fiction"
+    ],
+    "119": [
+      "Supernatural, Fiction",
+      "Paranormal Fiction",
+      "Magic"
+    ],
+    "120": [
+      "Goosebumps",
+      "Horror Stories",
+      "Collectionid:Goosebumps1"
+    ],
+    "121": [
+      "Arranged Marriage, Fiction",
+      "Marriage Of Convenience, Fiction",
+      "Marriage Of Convenience"
+    ],
+    "122": [
+      "Christmas Stories",
+      "Christmas",
+      "American Christmas Stories"
+    ],
+    "123": [
+      "Comics & Graphic Novels, Manga, Horror",
+      "Swordsmen",
+      "Comics & Graphic Novels, Manga, Fantasy"
+    ],
+    "124": [
+      "Comics & Graphic Novels, East Asian Style, Manga, Fantasy",
+      "Comics & Graphic Novels, Manga, General",
+      "Comics & Graphic Novels, Manga, Science Fiction"
+    ],
+    "125": [
+      "Fantasy",
+      "Darkover, Fiction",
+      "Science Fiction, General"
+    ],
+    "126": [
+      "Rock Musicians",
+      "Rock Musicians, Biography",
+      "Biography"
+    ],
+    "127": [
+      "Berenstain Bears, Fiction",
+      "Berenstain Bears",
+      "Bears"
+    ],
+    "128": [
+      "Chemistry",
+      "Chemistry Textbooks",
+      "Science Textbooks"
+    ],
+    "129": [
+      "Other",
+      "Louisiana Style",
+      "Creole Cooking"
+    ],
+    "130": [
+      "Non-fiction/Biography",
+      "Nyt:Hardcover-Nonfiction=2012-06-17",
+      "Commando Troops"
+    ],
+    "131": [
+      "Romance",
+      "Romance",
+      "Romance"
+    ],
+    "132": [
+      "Missing Persons, Fiction",
+      "Missing Persons",
+      "Missing Children"
+    ],
+    "133": [
+      "Ast\u00e9rix",
+      "France, History, Fiction",
+      "Gauls"
+    ],
+    "134": [
+      "Romance, Contemporary",
+      "Romance, General",
+      "Marriage, Fiction"
+    ],
+    "135": [
+      "Edward Cullen",
+      "Bella Swan",
+      "Washington, Fiction"
+    ],
+    "136": [
+      "Montgomery/Taggert",
+      "Taggert Family, Fiction",
+      "Montgomery / Taggart Series"
+    ],
+    "137": [
+      "Biography",
+      "Science Fiction",
+      "Fantasy, General"
+    ],
+    "138": [
+      "Cosmology",
+      "Physics",
+      "Astronomy"
+    ],
+    "139": [
+      "Passion",
+      "Millionaires",
+      "Billionaires"
+    ],
+    "140": [
+      "British And Irish Fiction",
+      "Classic Literature",
+      "England, Fiction"
+    ],
+    "141": [
+      "Other",
+      "Japanese Cookery",
+      "Japanese Cooking"
+    ],
+    "142": [
+      "Survival",
+      "Survival, Fiction",
+      "Survival After Airplane Accidents, Shipwrecks"
+    ],
+    "143": [
+      "Bible",
+      "Christianity",
+      "Criticism, Interpretation"
+    ],
+    "144": [
+      "Computer Security",
+      "Computer Networks",
+      "Computers"
+    ],
+    "145": [
+      "Romance, Contemporary",
+      "Romance",
+      "Romance, General"
+    ],
+    "146": [
+      "Tarzan",
+      "Tarzan, Fiction",
+      "Carter, John, Fiction"
+    ],
+    "147": [
+      "Romance, Contemporary",
+      "Romance, General",
+      "Man-Woman Relationships, Fiction"
+    ],
+    "148": [
+      "Fathers And Sons",
+      "Mafia",
+      "American Fiction"
+    ],
+    "149": [
+      "Historical Fiction",
+      "History",
+      "Historical Fiction"
+    ],
+    "150": [
+      "African Americans",
+      "Race Relations",
+      "African Americans, Biography"
+    ],
+    "151": [
+      "Other",
+      "Travail En Equipe",
+      "Team Learning Approach In Education"
+    ],
+    "152": [
+      "Fantasy",
+      "Graphic Novel",
+      "Comics & Graphic Novels, East Asian Style, Manga, Fantasy"
+    ],
+    "153": [
+      "Feminism",
+      "Women",
+      "Women, Social Conditions"
+    ],
+    "154": [
+      "Temperance Brennan",
+      "Brennan, Temperance, Fiction",
+      "Women Forensic Anthropologists"
+    ],
+    "155": [
+      "Western Romance",
+      "Bodice Ripper",
+      "Historical Romance"
+    ],
+    "156": [
+      "Non-fiction/Biography",
+      "Samuel Johnson",
+      "Miscelanea Inglesa"
+    ],
+    "157": [
+      "Italians",
+      "Greeks",
+      "Passion"
+    ],
+    "158": [
+      "Mice",
+      "Geronimo Stilton",
+      "Stilton, Geronimo, Fiction"
+    ],
+    "159": [
+      "Romance",
+      "Romance, Historical, General",
+      "Romance"
+    ],
+    "160": [
+      "British And Irish Drama",
+      "Drama",
+      "English Drama"
+    ],
+    "161": [
+      "Romance",
+      "Missing Persons",
+      "Romance, Historical, General"
+    ],
+    "162": [
+      "Hardyboys",
+      "Hardy Boys, Fiction",
+      "Collectionid:Hbms1"
+    ],
+    "163": [
+      "Business",
+      "Production Management - Statistical Methods",
+      "Production Management"
+    ],
+    "164": [
+      "Romance",
+      "Romance, Contemporary",
+      "Romance"
+    ],
+    "165": [
+      "Business",
+      "Research & Development",
+      "Pr\u00e9vision Technologique"
+    ],
+    "166": [
+      "Romance",
+      "Romance, Western",
+      "Ranchers"
+    ],
+    "167": [
+      "Mr Men Series",
+      "Little Miss Series",
+      "Mr. Men"
+    ],
+    "168": [
+      "Space Warfare",
+      "Space Ships",
+      "Star Trek Fiction"
+    ],
+    "169": [
+      "War & Military",
+      "World War, 1939-1945",
+      "Thrillers, Espionage"
+    ],
+    "170": [
+      "Science & Ideas",
+      "Energy Metabolism",
+      "M\u00e9tabolisme \u00c9nerg\u00e9tique"
+    ],
+    "171": [
+      "Economics",
+      "Capitalism",
+      "Economic History"
+    ],
+    "172": [
+      "Holocaust, Jewish",
+      "Jews",
+      "Holocaust Survivors"
+    ],
+    "173": [
+      "Indonesian",
+      "Islam",
+      "Law And Legislation"
+    ],
+    "174": [
+      "Business",
+      "Consumption",
+      "Motivation"
+    ],
+    "175": [
+      "Investments",
+      "Finance, Personal",
+      "Personal Finance"
+    ],
+    "176": [
+      "Philosophy",
+      "Philosophie",
+      "Philosophy, German"
+    ],
+    "177": [
+      "Romance",
+      "Stalking Victims",
+      "Suspense & Adventure"
+    ],
+    "178": [
+      "Schools",
+      "Schools, Fiction",
+      "School Stories"
+    ],
+    "179": [
+      "Dating, Fiction",
+      "Dating",
+      "Love, Fiction"
+    ],
+    "180": [
+      "Dallas, Eve, Fiction",
+      "Eve Dallas",
+      "Policewomen, Fiction"
+    ],
+    "181": [
+      "Lesbians",
+      "Lgbtq+, Lesbian",
+      "Lesbians, Fiction"
+    ],
+    "182": [
+      "Mystery & Thriller",
+      "The Cat Who... Series",
+      "Amateur Sleuth"
+    ],
+    "183": [
+      "Wizards",
+      "Magic",
+      "Magicians"
+    ],
+    "184": [
+      "Christianity",
+      "Christian Life",
+      "Holy Spirit"
+    ],
+    "185": [
+      "Qwilleran, Jim, Fiction",
+      "Koko, Fiction",
+      "Yum Yum, Fiction"
+    ],
+    "186": [
+      "Adventure And Adventurers, Fiction",
+      "Adventure And Adventurers",
+      "Adventure Stories"
+    ],
+    "187": [
+      "Internet",
+      "Technological Innovations",
+      "Information Technology"
+    ],
+    "188": [
+      "Classics",
+      "Young Men--England--Fiction",
+      "Benefactors"
+    ],
+    "189": [
+      "Computer Programming",
+      "Object-Oriented Programming",
+      "Cs.Cmp Sc.Prog Lang"
+    ],
+    "190": [
+      "Sci-Fi",
+      "Cassandra Kresnov",
+      "Androids"
+    ],
+    "191": [
+      "Sci-Fi",
+      "Forensic Anthropologists",
+      "Life On Other Planets"
+    ],
+    "192": [
+      "Children's",
+      "Nyt:Paperback-Books=2010-01-24",
+      "Nyt:Paperback-Books=2009-08-23"
+    ],
+    "193": [
+      "Success",
+      "Success In Business",
+      "Leadership"
+    ],
+    "194": [
+      "Ghosts",
+      "Ghost Stories",
+      "Haunted Houses"
+    ],
+    "195": [
+      "Children's",
+      "Rape--Fiction",
+      "Emotional Problems--Fiction"
+    ],
+    "196": [
+      "Fletch, Fiction",
+      "Fletch",
+      "Mystery & Detective, Hard-Boiled"
+    ],
+    "197": [
+      "Nigeria, Fiction",
+      "Japan, Fiction",
+      "Near And Far Eastern Fiction"
+    ],
+    "198": [
+      "Romance, General",
+      "Romance, Historical, General",
+      "Romance, Historical, Regency"
+    ],
+    "199": [
+      "Children's",
+      "Seeds, Juvenile Literature",
+      "Dispersal"
+    ]
+  },
+  "coarse_labels": {
+    "0": [
+      "picture books",
+      "animals",
+      "humorous stories"
+    ],
+    "1": [
+      "biography",
+      "women",
+      "textbooks"
+    ],
+    "2": [
+      "fiction, romance, general",
+      "fiction, romance, contemporary",
+      "romance"
+    ],
+    "3": [
+      "history",
+      "fiction, historical, general",
+      "fiction, fantasy, general"
+    ],
+    "4": [
+      "comic books, strips",
+      "graphic novels",
+      "science fiction"
+    ],
+    "5": [
+      "fiction, mystery & detective, general",
+      "murder",
+      "detective and mystery stories"
+    ],
+    "6": [
+      "history",
+      "philosophy",
+      "biography"
+    ],
+    "7": [
+      "history",
+      "biography",
+      "world war, 1939-1945"
+    ],
+    "8": [
+      "fantasy",
+      "fantasy fiction",
+      "fiction, fantasy, general"
+    ],
+    "9": [
+      "schools",
+      "schools, fiction",
+      "friendship"
+    ],
+    "10": [
+      "fiction, romance, general",
+      "romance",
+      "fiction, romance, historical, general"
+    ],
+    "11": [
+      "nonfiction",
+      "business",
+      "management"
+    ],
+    "12": [
+      "fiction, science fiction, general",
+      "science fiction",
+      "life on other planets"
+    ],
+    "13": [
+      "psychology",
+      "textbooks",
+      "history"
+    ],
+    "14": [
+      "fiction, romance, historical, regency",
+      "fiction, romance, historical, general",
+      "fiction, romance, historical"
+    ],
+    "15": [
+      "romance",
+      "vampires",
+      "man-woman relationships"
+    ],
+    "16": [
+      "new york times reviewed",
+      "fiction, family life, general",
+      "fiction, family life"
+    ],
+    "17": [
+      "history",
+      "fiction, mystery & detective, general",
+      "england, fiction"
+    ],
+    "18": [
+      "history",
+      "english language",
+      "politics and government"
+    ],
+    "19": [
+      "history",
+      "new york times reviewed",
+      "families"
+    ],
+    "20": [
+      "fiction, romance, general",
+      "fiction, romance, contemporary",
+      "man-woman relationships, fiction"
+    ],
+    "21": [
+      "fantasy fiction",
+      "fantasy",
+      "adventure and adventurers, fiction"
+    ]
+  },
+  "fine_centroids_2d": {
+    "0": [
+      1.2063969373703003,
+      5.271369457244873
+    ],
+    "1": [
+      11.157193183898926,
+      7.692879676818848
+    ],
+    "2": [
+      -3.9787826538085938,
+      4.777983665466309
+    ],
+    "3": [
+      1.2230417728424072,
+      11.778702735900879
+    ],
+    "4": [
+      1.0162959098815918,
+      7.256499767303467
+    ],
+    "5": [
+      -5.650586128234863,
+      9.86327075958252
+    ],
+    "6": [
+      2.0527992248535156,
+      14.295792579650879
+    ],
+    "7": [
+      2.237762451171875,
+      14.335381507873535
+    ],
+    "8": [
+      -0.1407395750284195,
+      7.883328914642334
+    ],
+    "9": [
+      2.9552786350250244,
+      14.077988624572754
+    ],
+    "10": [
+      -4.073944091796875,
+      10.428045272827148
+    ],
+    "11": [
+      1.6247296333312988,
+      13.31610107421875
+    ],
+    "12": [
+      -3.612678050994873,
+      11.254936218261719
+    ],
+    "13": [
+      1.1555097103118896,
+      4.1324543952941895
+    ],
+    "14": [
+      1.5096629858016968,
+      10.375838279724121
+    ],
+    "15": [
+      -2.1884539127349854,
+      11.618091583251953
+    ],
+    "16": [
+      -2.792982816696167,
+      8.61960220336914
+    ],
+    "17": [
+      5.574213027954102,
+      6.006368637084961
+    ],
+    "18": [
+      0.7907747626304626,
+      4.696989059448242
+    ],
+    "19": [
+      -4.11979866027832,
+      10.430888175964355
+    ],
+    "20": [
+      0.272609680891037,
+      5.4646735191345215
+    ],
+    "21": [
+      0.8252429962158203,
+      9.695972442626953
+    ],
+    "22": [
+      -0.29780513048171997,
+      6.841547966003418
+    ],
+    "23": [
+      -3.441944122314453,
+      8.840140342712402
+    ],
+    "24": [
+      0.4686518907546997,
+      5.983203411102295
+    ],
+    "25": [
+      0.9597136974334717,
+      4.622560977935791
+    ],
+    "26": [
+      1.966015100479126,
+      7.957769393920898
+    ],
+    "27": [
+      0.8871594667434692,
+      11.617891311645508
+    ],
+    "28": [
+      0.8631828427314758,
+      6.978894233703613
+    ],
+    "29": [
+      1.3752855062484741,
+      14.616598129272461
+    ],
+    "30": [
+      3.278886318206787,
+      10.438599586486816
+    ],
+    "31": [
+      0.5538828372955322,
+      9.928223609924316
+    ],
+    "32": [
+      -1.171208381652832,
+      9.795112609863281
+    ],
+    "33": [
+      0.653991162776947,
+      8.343798637390137
+    ],
+    "34": [
+      -1.3387794494628906,
+      9.867899894714355
+    ],
+    "35": [
+      2.421205997467041,
+      10.229541778564453
+    ],
+    "36": [
+      2.482454538345337,
+      9.373071670532227
+    ],
+    "37": [
+      3.4684226512908936,
+      9.014922142028809
+    ],
+    "38": [
+      2.264169692993164,
+      16.549705505371094
+    ],
+    "39": [
+      0.1676049381494522,
+      9.575468063354492
+    ],
+    "40": [
+      -3.5568456649780273,
+      9.194624900817871
+    ],
+    "41": [
+      1.472198486328125,
+      9.17005729675293
+    ],
+    "42": [
+      -2.3871641159057617,
+      9.50903034210205
+    ],
+    "43": [
+      1.9670906066894531,
+      8.23108959197998
+    ],
+    "44": [
+      0.40158894658088684,
+      9.234246253967285
+    ],
+    "45": [
+      -2.138871431350708,
+      8.974011421203613
+    ],
+    "46": [
+      -0.08754517138004303,
+      7.433767795562744
+    ],
+    "47": [
+      -0.605922281742096,
+      10.698844909667969
+    ],
+    "48": [
+      1.6344506740570068,
+      5.927538871765137
+    ],
+    "49": [
+      -1.7623642683029175,
+      10.95669937133789
+    ],
+    "50": [
+      2.677151679992676,
+      12.32651138305664
+    ],
+    "51": [
+      1.0699853897094727,
+      6.552156925201416
+    ],
+    "52": [
+      3.3907902240753174,
+      9.200971603393555
+    ],
+    "53": [
+      3.3627007007598877,
+      9.4451904296875
+    ],
+    "54": [
+      0.16523925960063934,
+      11.14945125579834
+    ],
+    "55": [
+      -0.02524065040051937,
+      7.3436079025268555
+    ],
+    "56": [
+      -4.329545021057129,
+      11.618500709533691
+    ],
+    "57": [
+      3.4160947799682617,
+      15.403085708618164
+    ],
+    "58": [
+      -4.047947883605957,
+      11.213854789733887
+    ],
+    "59": [
+      -3.5536751747131348,
+      9.339736938476562
+    ],
+    "60": [
+      -2.7117998600006104,
+      9.06440544128418
+    ],
+    "61": [
+      1.1269643306732178,
+      11.27342700958252
+    ],
+    "62": [
+      -2.359795093536377,
+      9.638072967529297
+    ],
+    "63": [
+      -0.1833612322807312,
+      8.68477725982666
+    ],
+    "64": [
+      -4.561491966247559,
+      9.014657974243164
+    ],
+    "65": [
+      0.07389681786298752,
+      11.450952529907227
+    ],
+    "66": [
+      -0.42978811264038086,
+      11.013968467712402
+    ],
+    "67": [
+      -1.9812989234924316,
+      10.955706596374512
+    ],
+    "68": [
+      -4.277130603790283,
+      9.770303726196289
+    ],
+    "69": [
+      2.01937198638916,
+      14.028830528259277
+    ],
+    "70": [
+      2.122854471206665,
+      8.414421081542969
+    ],
+    "71": [
+      0.6115920543670654,
+      9.69649887084961
+    ],
+    "72": [
+      1.130169153213501,
+      15.158926010131836
+    ],
+    "73": [
+      1.5926337242126465,
+      14.77557373046875
+    ],
+    "74": [
+      -1.8007822036743164,
+      10.89582633972168
+    ],
+    "75": [
+      1.728122591972351,
+      10.380350112915039
+    ],
+    "76": [
+      -2.1646273136138916,
+      9.327718734741211
+    ],
+    "77": [
+      3.5647263526916504,
+      9.28005599975586
+    ],
+    "78": [
+      2.1083929538726807,
+      11.498991012573242
+    ],
+    "79": [
+      3.199660062789917,
+      8.982430458068848
+    ],
+    "80": [
+      0.5670676231384277,
+      10.550987243652344
+    ],
+    "81": [
+      -3.2425193786621094,
+      9.807662010192871
+    ],
+    "82": [
+      -1.985391616821289,
+      10.399901390075684
+    ],
+    "83": [
+      5.471761226654053,
+      8.928792953491211
+    ],
+    "84": [
+      -3.5236315727233887,
+      10.318187713623047
+    ],
+    "85": [
+      3.342142343521118,
+      13.52707576751709
+    ],
+    "86": [
+      -1.4084556102752686,
+      9.719206809997559
+    ],
+    "87": [
+      -2.664663791656494,
+      9.096468925476074
+    ],
+    "88": [
+      3.3313088417053223,
+      14.72458553314209
+    ],
+    "89": [
+      0.6877367496490479,
+      14.35849380493164
+    ],
+    "90": [
+      0.8684366941452026,
+      8.46728515625
+    ],
+    "91": [
+      3.6070423126220703,
+      8.850064277648926
+    ],
+    "92": [
+      1.5688667297363281,
+      13.196738243103027
+    ],
+    "93": [
+      -0.27600255608558655,
+      10.179697036743164
+    ],
+    "94": [
+      1.1545166969299316,
+      14.114327430725098
+    ],
+    "95": [
+      -0.04676903411746025,
+      7.218051910400391
+    ],
+    "96": [
+      0.24765412509441376,
+      5.341437339782715
+    ],
+    "97": [
+      -0.5562328100204468,
+      0.3545284867286682
+    ],
+    "98": [
+      -2.119629144668579,
+      11.506356239318848
+    ],
+    "99": [
+      -1.2757384777069092,
+      6.99833345413208
+    ],
+    "100": [
+      -0.5317533612251282,
+      9.42290210723877
+    ],
+    "101": [
+      -1.6785708665847778,
+      7.50865364074707
+    ],
+    "102": [
+      -4.813082218170166,
+      8.563826560974121
+    ],
+    "103": [
+      2.7820885181427,
+      8.431435585021973
+    ],
+    "104": [
+      0.0517471507191658,
+      12.35094165802002
+    ],
+    "105": [
+      -1.0156209468841553,
+      9.142082214355469
+    ],
+    "106": [
+      -5.0311126708984375,
+      10.053929328918457
+    ],
+    "107": [
+      0.9960624575614929,
+      15.029833793640137
+    ],
+    "108": [
+      0.16330455243587494,
+      8.651999473571777
+    ],
+    "109": [
+      -1.6450871229171753,
+      9.039836883544922
+    ],
+    "110": [
+      3.4240803718566895,
+      9.299236297607422
+    ],
+    "111": [
+      -4.9301958084106445,
+      9.471073150634766
+    ],
+    "112": [
+      -0.0017291171243414283,
+      12.063104629516602
+    ],
+    "113": [
+      -4.545563697814941,
+      9.91374397277832
+    ],
+    "114": [
+      2.4522008895874023,
+      14.628009796142578
+    ],
+    "115": [
+      0.2174285352230072,
+      7.704671859741211
+    ],
+    "116": [
+      1.3558974266052246,
+      7.567109107971191
+    ],
+    "117": [
+      2.744579553604126,
+      9.260346412658691
+    ],
+    "118": [
+      1.8298178911209106,
+      15.05908489227295
+    ],
+    "119": [
+      1.7266991138458252,
+      9.129705429077148
+    ],
+    "120": [
+      1.9262844324111938,
+      7.211989879608154
+    ],
+    "121": [
+      2.6304244995117188,
+      15.493453979492188
+    ],
+    "122": [
+      3.0630991458892822,
+      12.593049049377441
+    ],
+    "123": [
+      1.4668943881988525,
+      4.654782772064209
+    ],
+    "124": [
+      1.3816521167755127,
+      5.524677753448486
+    ],
+    "125": [
+      0.7093563675880432,
+      6.824812412261963
+    ],
+    "126": [
+      -1.862654447555542,
+      11.052241325378418
+    ],
+    "127": [
+      4.611128330230713,
+      8.577001571655273
+    ],
+    "128": [
+      -4.765449047088623,
+      11.233657836914062
+    ],
+    "129": [
+      -3.8858754634857178,
+      12.009073257446289
+    ],
+    "130": [
+      -1.6483396291732788,
+      8.074581146240234
+    ],
+    "131": [
+      3.1618564128875732,
+      14.304776191711426
+    ],
+    "132": [
+      1.100452184677124,
+      11.124473571777344
+    ],
+    "133": [
+      2.2683258056640625,
+      4.596507549285889
+    ],
+    "134": [
+      2.680663824081421,
+      14.725375175476074
+    ],
+    "135": [
+      1.3616074323654175,
+      6.008770942687988
+    ],
+    "136": [
+      -0.01275132317095995,
+      14.9242582321167
+    ],
+    "137": [
+      0.0909353569149971,
+      10.68655776977539
+    ],
+    "138": [
+      -3.5741984844207764,
+      9.542160987854004
+    ],
+    "139": [
+      2.954113721847534,
+      15.300732612609863
+    ],
+    "140": [
+      -0.2053866684436798,
+      10.58041763305664
+    ],
+    "141": [
+      -3.8261795043945312,
+      11.997038841247559
+    ],
+    "142": [
+      0.11009027063846588,
+      8.953920364379883
+    ],
+    "143": [
+      -2.688938856124878,
+      10.020307540893555
+    ],
+    "144": [
+      -5.912253379821777,
+      9.740119934082031
+    ],
+    "145": [
+      2.0752177238464355,
+      14.599066734313965
+    ],
+    "146": [
+      -0.6016553044319153,
+      6.71243143081665
+    ],
+    "147": [
+      2.049992799758911,
+      14.764148712158203
+    ],
+    "148": [
+      -0.01879909262061119,
+      10.496270179748535
+    ],
+    "149": [
+      0.6912183165550232,
+      14.577282905578613
+    ],
+    "150": [
+      -0.7384244203567505,
+      10.314530372619629
+    ],
+    "151": [
+      -4.790535926818848,
+      10.042987823486328
+    ],
+    "152": [
+      1.2627708911895752,
+      5.2738823890686035
+    ],
+    "153": [
+      -2.039428472518921,
+      10.591312408447266
+    ],
+    "154": [
+      0.05586539953947067,
+      12.118949890136719
+    ],
+    "155": [
+      1.8026703596115112,
+      13.789645195007324
+    ],
+    "156": [
+      -2.0381100177764893,
+      9.986348152160645
+    ],
+    "157": [
+      2.756669282913208,
+      15.760832786560059
+    ],
+    "158": [
+      3.0740528106689453,
+      6.8798017501831055
+    ],
+    "159": [
+      1.510723352432251,
+      15.186140060424805
+    ],
+    "160": [
+      -0.19631747901439667,
+      8.368668556213379
+    ],
+    "161": [
+      1.333477258682251,
+      14.835015296936035
+    ],
+    "162": [
+      -8.345420837402344,
+      9.201781272888184
+    ],
+    "163": [
+      -5.885088920593262,
+      9.836039543151855
+    ],
+    "164": [
+      1.7402795553207397,
+      14.445075035095215
+    ],
+    "165": [
+      -4.91372537612915,
+      9.158625602722168
+    ],
+    "166": [
+      1.8590787649154663,
+      13.920507431030273
+    ],
+    "167": [
+      4.36712646484375,
+      10.28477668762207
+    ],
+    "168": [
+      -0.10720232874155045,
+      6.927596569061279
+    ],
+    "169": [
+      -1.0504764318466187,
+      8.382670402526855
+    ],
+    "170": [
+      -5.16255521774292,
+      11.549286842346191
+    ],
+    "171": [
+      -4.018790245056152,
+      8.812163352966309
+    ],
+    "172": [
+      -1.4353563785552979,
+      8.89709758758545
+    ],
+    "173": [
+      -3.7126052379608154,
+      8.520238876342773
+    ],
+    "174": [
+      -4.158280849456787,
+      9.80588150024414
+    ],
+    "175": [
+      -4.8551483154296875,
+      8.658882141113281
+    ],
+    "176": [
+      -3.4423015117645264,
+      9.689809799194336
+    ],
+    "177": [
+      1.9827828407287598,
+      13.131113052368164
+    ],
+    "178": [
+      2.2796273231506348,
+      9.972349166870117
+    ],
+    "179": [
+      1.9053065776824951,
+      12.175540924072266
+    ],
+    "180": [
+      0.49998393654823303,
+      12.77389907836914
+    ],
+    "181": [
+      0.7560393810272217,
+      11.69331169128418
+    ],
+    "182": [
+      4.360588073730469,
+      9.689775466918945
+    ],
+    "183": [
+      1.0731972455978394,
+      8.115166664123535
+    ],
+    "184": [
+      -3.2799134254455566,
+      10.435976028442383
+    ],
+    "185": [
+      4.4843268394470215,
+      9.695348739624023
+    ],
+    "186": [
+      1.73524808883667,
+      8.638174057006836
+    ],
+    "187": [
+      -5.179601192474365,
+      9.22937297821045
+    ],
+    "188": [
+      -0.2166275978088379,
+      10.730079650878906
+    ],
+    "189": [
+      -6.389957427978516,
+      9.458261489868164
+    ],
+    "190": [
+      -0.006334114819765091,
+      7.251932144165039
+    ],
+    "191": [
+      -0.03171825408935547,
+      8.805724143981934
+    ],
+    "192": [
+      1.40925133228302,
+      9.529094696044922
+    ],
+    "193": [
+      -4.5786542892456055,
+      9.645220756530762
+    ],
+    "194": [
+      1.2952085733413696,
+      10.470733642578125
+    ],
+    "195": [
+      1.5070242881774902,
+      10.484935760498047
+    ],
+    "196": [
+      -0.6656731367111206,
+      11.943650245666504
+    ],
+    "197": [
+      -0.4570990204811096,
+      9.22885799407959
+    ],
+    "198": [
+      1.4787062406539917,
+      13.692497253417969
+    ],
+    "199": [
+      2.8243210315704346,
+      9.348177909851074
+    ]
+  },
+  "coarse_centroids_2d": {
+    "0": [
+      3.1430482864379883,
+      9.112845420837402
+    ],
+    "1": [
+      -1.9399363994598389,
+      10.981819152832031
+    ],
+    "2": [
+      2.425492525100708,
+      14.553848266601562
+    ],
+    "3": [
+      0.08957402408123016,
+      8.844208717346191
+    ],
+    "4": [
+      0.7236354947090149,
+      4.859403133392334
+    ],
+    "5": [
+      0.055410970002412796,
+      11.852883338928223
+    ],
+    "6": [
+      -3.223484992980957,
+      9.832197189331055
+    ],
+    "7": [
+      -1.478725552558899,
+      9.288834571838379
+    ],
+    "8": [
+      1.5042814016342163,
+      7.518706798553467
+    ],
+    "9": [
+      1.6587653160095215,
+      10.319993019104004
+    ],
+    "10": [
+      1.5281689167022705,
+      13.664632797241211
+    ],
+    "11": [
+      -5.24039363861084,
+      9.3840970993042
+    ],
+    "12": [
+      -0.17277100682258606,
+      7.3647613525390625
+    ],
+    "13": [
+      -4.301836967468262,
+      10.56767749786377
+    ],
+    "14": [
+      1.0098528861999512,
+      15.009456634521484
+    ],
+    "15": [
+      2.2614216804504395,
+      12.027630805969238
+    ],
+    "16": [
+      0.9856700897216797,
+      11.418617248535156
+    ],
+    "17": [
+      -0.3224475085735321,
+      10.553028106689453
+    ],
+    "18": [
+      -3.509819984436035,
+      8.704451560974121
+    ],
+    "19": [
+      0.5823116302490234,
+      9.93466854095459
+    ],
+    "20": [
+      2.7216227054595947,
+      15.727836608886719
+    ],
+    "21": [
+      1.7589221000671387,
+      8.81794261932373
+    ]
+  },
+  "fine_examples": {
+    "0": [
+      "Goodnight Punpun, Vol. 1",
+      "Goodnight Punpun, Vol. 4",
+      "Goodnight Punpun, Vol. 2"
+    ],
+    "1": [
+      "ONE PIECE 1",
+      "ONE PIECE 2",
+      "ONE PIECE 3"
+    ],
+    "2": [
+      "Big Nate Blasts Off!",
+      "Big Nate - Great Minds Think Alike",
+      "Big Nate Genius Mode"
+    ],
+    "3": [
+      "The Uninvited"
+    ],
+    "4": [
+      "Frankenstein or The Modern Prometheus",
+      "Jurassic Park",
+      "The Hitch Hiker's Guide to the Galaxy"
+    ],
+    "5": [
+      "The Signal and the Noise",
+      "The Visual Display of Quantitative Information",
+      "How to Lie with Statistics"
+    ],
+    "6": [
+      "Steel Tiger"
+    ],
+    "7": [
+      "Out of Control",
+      "Archer's Voice",
+      "Devil and the Deep Sea"
+    ],
+    "8": [
+      "Ready Player One",
+      "Snow Crash",
+      "Fight Club"
+    ],
+    "9": [
+      "Sarah's Child",
+      "To Love Again",
+      "Not Part of the Bargain"
+    ],
+    "10": [
+      "The Subtle Art of Not Giving a F*ck",
+      "Control Your Mind and Master Your Feelings",
+      "The Power of Your Subconscious Mind"
+    ],
+    "11": [
+      "Twisted Lies",
+      "Verity",
+      "Behind Closed Doors"
+    ],
+    "12": [
+      "Marcelo in the real world"
+    ],
+    "13": [
+      "Death Note, Vol. 2",
+      "Death Note, Vol. 5",
+      "Death Note, Vol. 8"
+    ],
+    "14": [
+      "The Catcher in the Rye",
+      "The Giver",
+      "Wonder"
+    ],
+    "15": [
+      "Life"
+    ],
+    "16": [
+      "Permanent Record",
+      "The Autobiography of Benjamin Franklin",
+      "A People's History of the United States"
+    ],
+    "17": [
+      "The Adventures of Captain Underpants",
+      "Dog Man and Cat Kid",
+      "Dog Man"
+    ],
+    "18": [
+      "\u92fc\u306e\u932c\u91d1\u8853\u5e2b 1",
+      "Fullmetal Alchemist, Vol. 5",
+      "Fullmetal Alchemist, Vol. 11"
+    ],
+    "19": [
+      "Sapiens",
+      "The selfish gene",
+      "Algorithms to Live By"
+    ],
+    "20": [
+      "Watchmen",
+      "1602",
+      "Kick-Ass"
+    ],
+    "21": [
+      "A Wrinkle in Time",
+      "Cabin Fever",
+      "The Long Haul"
+    ],
+    "22": [
+      "The Technique of the Mystery Story",
+      "The secret of the old clock",
+      "Hallowe'en Party"
+    ],
+    "23": [
+      "Karl Marx",
+      "Karl Marx"
+    ],
+    "24": [
+      "Death's End (The Three-Body Problem Series Book 3)",
+      "Saga Volume Four",
+      "Saga, Volume 3"
+    ],
+    "25": [
+      "Claymore, Volume 1",
+      "Claymore, Volume 2",
+      "Claymore, Volume 3"
+    ],
+    "26": [
+      "Harry Potter and the Philosopher's Stone",
+      "Harry Potter and the Prisoner of Azkaban",
+      "The Hobbit"
+    ],
+    "27": [
+      "A Farewell to Arms",
+      "Lonesome Dove",
+      "Gone With the Wind"
+    ],
+    "28": [
+      "V for Vendetta",
+      "Season of Mists",
+      "Dream Country"
+    ],
+    "29": [
+      "No choice but surrender"
+    ],
+    "30": [
+      "The Boxcar Children",
+      "Mystery Ranch",
+      "Snowbound Mystery"
+    ],
+    "31": [
+      "Flowers for Algernon",
+      "Where the Sidewalk Ends",
+      "Good Omens"
+    ],
+    "32": [
+      "El Conde de Montecristo",
+      "Die Verwandlung",
+      "Lolita"
+    ],
+    "33": [
+      "The Lightning Thief",
+      "The Sea of Monsters",
+      "The Lost Hero"
+    ],
+    "34": [
+      "On Writing",
+      "Breakfast of Champions",
+      "The Prophet"
+    ],
+    "35": [
+      "The Winning Team"
+    ],
+    "36": [
+      "Green Eggs and Ham",
+      "The Very Hungry Caterpillar",
+      "Guess How Much I Love You"
+    ],
+    "37": [
+      "Goodnight Moon",
+      "Brown Bear, Brown Bear, What Do You See?",
+      "The Wind in the Willows"
+    ],
+    "38": [
+      "Falcon's Prey",
+      "An Arabian Mistress",
+      "Hired"
+    ],
+    "39": [
+      "The Authoritative Calvin and Hobbes",
+      "Hyperbole and a Half",
+      "The Indispensable Calvin and Hobbes"
+    ],
+    "40": [
+      "Inqolobane yesizwe",
+      "The Five Love Languages",
+      "Eats, Shoots & Leaves"
+    ],
+    "41": [
+      "Unplugged"
+    ],
+    "42": [
+      "The Prince",
+      "Rime of the ancient mariner",
+      "Briefe an einen jungen Dichter"
+    ],
+    "43": [
+      "Fourth Wing - The Empyrean #1",
+      "Winter",
+      "Iron Flame - The Empyrean #2"
+    ],
+    "44": [
+      "Five Point Someone",
+      "The Queen's gambit",
+      "The Art of Racing in the Rain"
+    ],
+    "45": [
+      "The Art of War",
+      "Abraham Lincoln",
+      "Homage to Catalonia"
+    ],
+    "46": [
+      "Brave New World",
+      "Dune",
+      "Ender's Game"
+    ],
+    "47": [
+      "The Da Vinci Code",
+      "The Adventures of Sherlock Holmes [12 stories]",
+      "The Strange Case of Dr. Jekyll and Mr. Hyde"
+    ],
+    "48": [
+      "How to play Tekken 7 \u2013 The 10 Simple Steps to Success -Basic to Advanced Player Game Guide- | Tekken Coaching | Walkthrough | Fundamentals | Beginner to Pro Gamer (How to play Tekken 7 guide)"
+    ],
+    "49": [
+      "The girl with the lower back tattoo"
+    ],
+    "50": [
+      "Kiss of Midnight (The Midnight Breed, Book 1)",
+      "Kiss of Crimson (The Midnight Breed, Book 2)",
+      "Ashes of Midnight"
+    ],
+    "51": [
+      "Angels & Demons",
+      "Preludes & Nocturnes",
+      "Inferno"
+    ],
+    "52": [
+      "Dogmagic A Tail Of Enchantment"
+    ],
+    "53": [
+      "Dog Days",
+      "Cloudy With a Chance of Meatballs",
+      "Pumpkin Jack"
+    ],
+    "54": [
+      "White Lines"
+    ],
+    "55": [
+      "Implied Spaces"
+    ],
+    "56": [
+      "How to Eat, Move and Be Healthy!"
+    ],
+    "57": [
+      "The Temp and the Tycoon",
+      "Strictly Business"
+    ],
+    "58": [
+      "Eat That Frog! 21 Great Ways to Stop Procrastinating and Get More Done in Less Time",
+      "The Life-Changing Magic of Tidying Up",
+      "Omnivore's Dilemma. A Natural History of Four Meals"
+    ],
+    "59": [
+      "The 48 Laws of Power",
+      "The Tipping Point",
+      "Manifest der Kommunistischen Partei"
+    ],
+    "60": [
+      "View of the State of Europe During the Middle Ages"
+    ],
+    "61": [
+      "Little Women",
+      "The Handmaid's Tale",
+      "Where the Crawdads Sing"
+    ],
+    "62": [
+      "Fresh Fruit, Broken Bodies: Migrant Farmworkers in the United States (California Series in Public Anthropology)"
+    ],
+    "63": [
+      "The Song of Achilles",
+      "The Kite Runner",
+      "The player of games"
+    ],
+    "64": [
+      "Zoning and Property Rights",
+      "The dilemma of toxic substance regulation",
+      "Air transportation 1975 and beyond"
+    ],
+    "65": [
+      "The Silent Patient",
+      "A Good Girl's Guide to Murder",
+      "In Cold Blood"
+    ],
+    "66": [
+      "The History of Pendennis, His Fortunes and Misfortunes, His Friends and His Greatest Enemy"
+    ],
+    "67": [
+      "50 Fifty Shades of Grey",
+      "The Art of Seduction",
+      "Men are From Mars, Women are From Venus"
+    ],
+    "68": [
+      "Pragmatics of human communication",
+      "Human communication"
+    ],
+    "69": [
+      "Sexually Satisfied"
+    ],
+    "70": [
+      "Deep Blue"
+    ],
+    "71": [
+      "Little House in the Big Woods",
+      "By the Shores of Silver Lake",
+      "The Long Winter"
+    ],
+    "72": [
+      "Lover's Touch",
+      "Lady of Quality",
+      "An Old-Fashioned Girl"
+    ],
+    "73": [
+      "The lovely day"
+    ],
+    "74": [
+      "Concepts of physics",
+      "Fundamentals of physics",
+      "Calculus"
+    ],
+    "75": [
+      "Catching Fire",
+      "Divergent",
+      "Shatter Me"
+    ],
+    "76": [
+      "Persepolis",
+      "Persepolis. The Story of a Childhood",
+      "The Immortals of Meluha"
+    ],
+    "77": [
+      "Charlotte's Web",
+      "Winnie-the-Pooh",
+      "We Are in a Book! (Elephant & Piggie)"
+    ],
+    "78": [
+      "Haunting Adeline",
+      "Twisted Games",
+      "Hunting Adeline"
+    ],
+    "79": [
+      "The Curious Incident of the Dog in the Night-Time",
+      "Life of Pi",
+      "Stellaluna"
+    ],
+    "80": [
+      "Mockingjay",
+      "Fugitive Telemetry",
+      "Talking to Strangers"
+    ],
+    "81": [
+      "Guns, germs, and steel",
+      "The Lorax",
+      "Collapse"
+    ],
+    "82": [
+      "Poems",
+      "White Pine",
+      "Why I Wake Early"
+    ],
+    "83": [
+      "Clifford the Big Red Dog",
+      "Clifford",
+      "Good Sports (Clifford the Big Red Dog Phonics Fun Reading Program, Book 2)"
+    ],
+    "84": [
+      "Zen and the Art of Motorcycle Maintenance",
+      "The Power of Now",
+      "Think Like a Monk"
+    ],
+    "85": [
+      "The prodigal's Christmas reunion"
+    ],
+    "86": [
+      "O Alquimista",
+      "Aristotle and Dante discover the secrets of the universe",
+      "Ficciones"
+    ],
+    "87": [
+      "Wings of Fire",
+      "A.P.J. Abdul Kalam"
+    ],
+    "88": [
+      "The Frenchman's Love-Child",
+      "The Blackmail Baby",
+      "The Greek Tycoon's Pregnant Wife"
+    ],
+    "89": [
+      "Midwinter",
+      "Leopard in the Snow",
+      "The Wedding"
+    ],
+    "90": [
+      "Neverwhere",
+      "The Graveyard Book",
+      "The Ocean at the End of the Lane"
+    ],
+    "91": [
+      "Of Mice and Men",
+      "Fantastic Mr Fox",
+      "The Witches"
+    ],
+    "92": [
+      "The Price of Salt",
+      "The Notebook",
+      "Women in Love"
+    ],
+    "93": [
+      "The Lost Symbol",
+      "The Lone Wolf",
+      "Herr der Diebe"
+    ],
+    "94": [
+      "The Princess Bride",
+      "The Elite (The Selection #2)",
+      "Red Queen"
+    ],
+    "95": [
+      "Remnant Population"
+    ],
+    "96": [
+      "The Dark Knight returns",
+      "Batman",
+      "Batman"
+    ],
+    "97": [
+      "Star Wars - Thrawn Trilogy - Heir to the Empire",
+      "Star Wars - The Thrawn Trilogy - The Last Command",
+      "Star Wars - Thrawn"
+    ],
+    "98": [
+      "Kitchen Confidential",
+      "Fast Food Nation",
+      "How to Cook Everything"
+    ],
+    "99": [
+      "Treasure",
+      "Cyclops",
+      "Pacific Vortex!"
+    ],
+    "100": [
+      "Adventures of Huckleberry Finn",
+      "The Adventures of Tom Sawyer",
+      "Heart of Darkness"
+    ],
+    "101": [
+      "The Sum of All Fears",
+      "Executive orders",
+      "American Assassin"
+    ],
+    "102": [
+      "The evolution of central banks"
+    ],
+    "103": [
+      "Alice's Adventures in Wonderland",
+      "James and the Giant Peach",
+      "The Wonderful Wizard of Oz"
+    ],
+    "104": [
+      "1st to Die",
+      "Dolores Claiborne",
+      "One for the Money"
+    ],
+    "105": [
+      "54"
+    ],
+    "106": [
+      "Inventing Marcel Duchamp"
+    ],
+    "107": [
+      "Persuasion",
+      "Rebecca",
+      "The Duke and I"
+    ],
+    "108": [
+      "The Old Man and the Sea",
+      "Treasure Island",
+      "Gulliver's Travels"
+    ],
+    "109": [
+      "SPQR",
+      "History",
+      "The Grass Crown"
+    ],
+    "110": [
+      "The Cat in the Hat",
+      "Cat's Cradle",
+      "Are You My Mother?"
+    ],
+    "111": [
+      "Never Split the Difference",
+      "Influence",
+      "Marketing Management"
+    ],
+    "112": [
+      "Murder on the Orient Express",
+      "The lovely bones",
+      "The Mysterious Affair at Styles"
+    ],
+    "113": [
+      "Leonardo",
+      "Anatomy",
+      "Picasso"
+    ],
+    "114": [
+      "Ugly Love",
+      "Twisted Hate",
+      "Confess"
+    ],
+    "115": [
+      "Lightless"
+    ],
+    "116": [
+      "A Game of Thrones",
+      "Eragon",
+      "Wolves of the Calla"
+    ],
+    "117": [
+      "Charlie and the Chocolate Factory",
+      "Coraline",
+      "The Bad Beginning"
+    ],
+    "118": [
+      "Head of Chancery"
+    ],
+    "119": [
+      "A Court of Mist and Fury",
+      "The Cruel Prince",
+      "A Court of Thorns and Roses"
+    ],
+    "120": [
+      "The Silver Eyes (Five Nights At Freddy's #1)",
+      "What was I scared of?",
+      "Welcome to Dead House"
+    ],
+    "121": [
+      "The Bartered Bride",
+      "Ruthless Magnate, Convenient Wife",
+      "Married By Arrangement"
+    ],
+    "122": [
+      "A Christmas Carol",
+      "Before December",
+      "The Girl with All the Gifts"
+    ],
+    "123": [
+      "Berserk, Vol. 1",
+      "Berserk, Vol. 4",
+      "Berserk, Vol. 5"
+    ],
+    "124": [
+      "Demon Slayer",
+      "Naruto, Vol. 1",
+      "My Hero Academia, Vol. 1"
+    ],
+    "125": [
+      "The Forbidden Tower"
+    ],
+    "126": [
+      "Can't Hurt Me",
+      "I'm Glad My Mom Died",
+      "The Immortal Life of Henrietta Lacks"
+    ],
+    "127": [
+      "The Berenstain Bears Hug and Make Up (Berenstain Bears)",
+      "The Berenstain Bears and the great ant attack",
+      "The Berenstain Bears"
+    ],
+    "128": [
+      "Objective NCERT at your FINGERTIPS for NEET-AIIMS - Biology",
+      "Chemistry",
+      "The Hot Zone"
+    ],
+    "129": [
+      "Cajun-creole cooking"
+    ],
+    "130": [
+      "Fearless"
+    ],
+    "131": [
+      "Ishbel's Party"
+    ],
+    "132": [
+      "Girl in Pieces",
+      "Everything I never told you",
+      "My Sister's Keeper"
+    ],
+    "133": [
+      "Ast\u00e9rix L\u00e9gionnaire",
+      "Les Lauriers de C\u00e9sar",
+      "Ast\u00e9rix aux Jeux Olympiques"
+    ],
+    "134": [
+      "The Seven Husbands of Evelyn Hugo",
+      "Married at first sight",
+      "All your perfects"
+    ],
+    "135": [
+      "Eclipse",
+      "Breaking Dawn",
+      "New Moon"
+    ],
+    "136": [
+      "A Knight in Shining Armor",
+      "The Velvet Promise",
+      "Highland Velvet Promotion"
+    ],
+    "137": [
+      "Fahrenheit 451",
+      "Pet Sematary",
+      "And Then There Were None"
+    ],
+    "138": [
+      "A Brief History of Time",
+      "Life, the Universe and Everything",
+      "\"Surely You're Joking, Mr. Feynman\""
+    ],
+    "139": [
+      "The Other Woman",
+      "The Impossible Boss",
+      "The Prince's Virgin Wife"
+    ],
+    "140": [
+      "Animal Farm",
+      "Lord of the Flies",
+      "Nineteen Eighty-Four"
+    ],
+    "141": [
+      "The food of Japan",
+      "Foods of Japan"
+    ],
+    "142": [
+      "The Hunger Games",
+      "The Road",
+      "11/22/63"
+    ],
+    "143": [
+      "The God Delusion",
+      "Bible",
+      "Mere Christianity"
+    ],
+    "144": [
+      "Clean Code",
+      "The Code Book",
+      "The Mythical Man-Month"
+    ],
+    "145": [
+      "Sensation",
+      "Inversions",
+      "Fever"
+    ],
+    "146": [
+      "A Princess of Mars",
+      "The Return of Tarzan",
+      "Tarzan of the Apes Tale #1 the Man-Child"
+    ],
+    "147": [
+      "Tempestuous reunion",
+      "Pattern of Deceit",
+      "Temple of Fire"
+    ],
+    "148": [
+      "The Bachman Books (Long Walk / Rage / Roadwork / Running Man)",
+      "Looking for Alaska",
+      "The Green Mile"
+    ],
+    "149": [
+      "The Key"
+    ],
+    "150": [
+      "To Kill a Mockingbird",
+      "The Hate U Give",
+      "The Color Purple"
+    ],
+    "151": [
+      "Cooperative learning",
+      "Cooperative learning"
+    ],
+    "152": [
+      "Ranma 1/2, Vol. 19"
+    ],
+    "153": [
+      "The Yellow Wallpaper",
+      "Invisible Women",
+      "We Should All Be Feminists"
+    ],
+    "154": [
+      "Death du jour",
+      "Bones to Ashes",
+      "Written in Bone"
+    ],
+    "155": [
+      "Redeeming Love",
+      "Wildfire",
+      "The Wade Dynasty"
+    ],
+    "156": [
+      "Life of Samuel Johnson"
+    ],
+    "157": [
+      "The Spanish Love Deception",
+      "The Spanish Groom",
+      "The Heiress Bride"
+    ],
+    "158": [
+      "The Kingdom of Fantasy",
+      "Il ladro di croste",
+      "Una cascata di cioccolato"
+    ],
+    "159": [
+      "Lord Stanhope's proposal"
+    ],
+    "160": [
+      "Romeo and Juliet",
+      "Hamlet",
+      "Macbeth"
+    ],
+    "161": [
+      "In Total Surrender"
+    ],
+    "162": [
+      "The tower treasure",
+      "While the Clock Ticked",
+      "The secret of the old mill"
+    ],
+    "163": [
+      "Understanding Variation"
+    ],
+    "164": [
+      "Bed of Roses"
+    ],
+    "165": [
+      "The Inevitable"
+    ],
+    "166": [
+      "Pieces of sky"
+    ],
+    "167": [
+      "Mr Stink",
+      "Mr. Bump",
+      "Little Miss Greedy"
+    ],
+    "168": [
+      "Leviathan Wakes",
+      "Caliban's war",
+      "The Long Way to a Small, Angry Planet"
+    ],
+    "169": [
+      "Slaughterhouse-Five",
+      "Catch-22",
+      "World War Z"
+    ],
+    "170": [
+      "Harper's illustrated biochemistry"
+    ],
+    "171": [
+      "Freakonomics",
+      "Atlas Shrugged",
+      "Debt"
+    ],
+    "172": [
+      "... Trotzdem Ja zum Leben sagen",
+      "Maus I",
+      "The Book Thief"
+    ],
+    "173": [
+      "Manajemen keuangan",
+      "Ekonomi pariwisata",
+      "Administrasi pembangunan"
+    ],
+    "174": [
+      "The year of less"
+    ],
+    "175": [
+      "Rich Dad, Poor Dad",
+      "The Psychology of Money",
+      "The Intelligent Investor"
+    ],
+    "176": [
+      "Meditations",
+      "G\u00f6del, Escher, Bach",
+      "The Tao of Pooh"
+    ],
+    "177": [
+      "Armed and devastating"
+    ],
+    "178": [
+      "Diary of a Wimpy Kid",
+      "Rodrick Rules",
+      "Old School"
+    ],
+    "179": [
+      "It Ends With Us",
+      "It Starts with Us",
+      "Twisted Love"
+    ],
+    "180": [
+      "Naked in Death",
+      "Glory in Death",
+      "Immortal in death"
+    ],
+    "181": [
+      "Milk and Honey",
+      "I Have to Tell You Something",
+      "the sun and her flowers"
+    ],
+    "182": [
+      "The Cat Who Wasn't There"
+    ],
+    "183": [
+      "The Name of the Wind",
+      "The Colour of Magic",
+      "A Wizard of Earthsea"
+    ],
+    "184": [
+      "A Gentle Reminder",
+      "The Power of Positive Thinking",
+      "The Secret"
+    ],
+    "185": [
+      "The Cat Who Could Read Backwards",
+      "The Cat Who Ate Danish Modern (A Jim Qwilleran Feline Whodunnit)",
+      "The Cat Who Saw Red (A Jim Qwilleran Feline Whodunnit)"
+    ],
+    "186": [
+      "Northern Lights",
+      "Holes",
+      "Hatchet"
+    ],
+    "187": [
+      "Steve Jobs",
+      "Elon Musk",
+      "Zero to One"
+    ],
+    "188": [
+      "Great Expectations"
+    ],
+    "189": [
+      "The C Programming Language",
+      "The Pragmatic Programmer",
+      "Design Patterns"
+    ],
+    "190": [
+      "Crossover"
+    ],
+    "191": [
+      "Buried deep"
+    ],
+    "192": [
+      "The Last Vampire (Last Vampire / Black Blood / Red Dice)",
+      "The Last Vampire (Phantom / Evil Thirst / Creatures of Forever)"
+    ],
+    "193": [
+      "Atomic Habits",
+      "Think and Grow Rich",
+      "How to Win Friends and Influence People"
+    ],
+    "194": [
+      "It",
+      "The Shining",
+      "The Eyes of Darkness"
+    ],
+    "195": [
+      "Speak",
+      "Speak. The Graphic Novel"
+    ],
+    "196": [
+      "Fletch",
+      "Son of Fletch",
+      "Fletch Won"
+    ],
+    "197": [
+      "Ikigai",
+      "Memoirs of a Geisha",
+      "Things Fall Apart"
+    ],
+    "198": [
+      "Whitney, My Love",
+      "The White Rose",
+      "Wide Sargasso Sea"
+    ],
+    "199": [
+      "The Tiny Seed",
+      "Plants",
+      "Fruit Is A Suitcase For Seeds"
+    ]
+  },
+  "coarse_examples": {
+    "0": [
+      "Charlotte's Web",
+      "Of Mice and Men",
+      "Charlie and the Chocolate Factory",
+      "The Curious Incident of the Dog in the Night-Time",
+      "Alice's Adventures in Wonderland"
+    ],
+    "1": [
+      "50 Fifty Shades of Grey",
+      "Can't Hurt Me",
+      "The Art of Seduction",
+      "I'm Glad My Mom Died",
+      "Men are From Mars, Women are From Venus"
+    ],
+    "2": [
+      "Ugly Love",
+      "The Seven Husbands of Evelyn Hugo",
+      "Twisted Hate",
+      "Confess",
+      "Culpa m\u00eda"
+    ],
+    "3": [
+      "The Hunger Games",
+      "The Lightning Thief",
+      "The Old Man and the Sea",
+      "Adventures of Huckleberry Finn",
+      "Romeo and Juliet"
+    ],
+    "4": [
+      "Angels & Demons",
+      "Watchmen",
+      "Eclipse",
+      "Breaking Dawn",
+      "Death's End (The Three-Body Problem Series Book 3)"
+    ],
+    "5": [
+      "The Silent Patient",
+      "A Good Girl's Guide to Murder",
+      "Murder on the Orient Express",
+      "In Cold Blood",
+      "The Girl on the Train"
+    ],
+    "6": [
+      "The 48 Laws of Power",
+      "A Brief History of Time",
+      "The God Delusion",
+      "A Gentle Reminder",
+      "Guns, germs, and steel"
+    ],
+    "7": [
+      "O Alquimista",
+      "Slaughterhouse-Five",
+      "... Trotzdem Ja zum Leben sagen",
+      "Catch-22",
+      "El Conde de Montecristo"
+    ],
+    "8": [
+      "Harry Potter and the Philosopher's Stone",
+      "A Game of Thrones",
+      "Harry Potter and the Prisoner of Azkaban",
+      "The Hobbit",
+      "Harry Potter and the Chamber of Secrets"
+    ],
+    "9": [
+      "It",
+      "Diary of a Wimpy Kid",
+      "The Catcher in the Rye",
+      "The Giver",
+      "The Shining"
+    ],
+    "10": [
+      "Twisted Lies",
+      "Verity",
+      "The Princess Bride",
+      "Redeeming Love",
+      "The Elite (The Selection #2)"
+    ],
+    "11": [
+      "Atomic Habits",
+      "Rich Dad, Poor Dad",
+      "Think and Grow Rich",
+      "The Psychology of Money",
+      "How to Win Friends and Influence People"
+    ],
+    "12": [
+      "Brave New World",
+      "Dune",
+      "Ender's Game",
+      "The Martian",
+      "Ready Player One"
+    ],
+    "13": [
+      "The Subtle Art of Not Giving a F*ck",
+      "Control Your Mind and Master Your Feelings",
+      "The Power of Your Subconscious Mind",
+      "Thinking, fast and slow",
+      "Sapiens"
+    ],
+    "14": [
+      "Persuasion",
+      "Rebecca",
+      "The Duke and I",
+      "Sense and Sensibility",
+      "The Viscount Who Loved Me"
+    ],
+    "15": [
+      "It Ends With Us",
+      "It Starts with Us",
+      "Twisted Love",
+      "Haunting Adeline",
+      "The Love Hypothesis"
+    ],
+    "16": [
+      "Girl in Pieces",
+      "Milk and Honey",
+      "Little Women",
+      "The Handmaid's Tale",
+      "Where the Crawdads Sing"
+    ],
+    "17": [
+      "Animal Farm",
+      "Fahrenheit 451",
+      "Lord of the Flies",
+      "Nineteen Eighty-Four",
+      "Pride and Prejudice"
+    ],
+    "18": [
+      "Freakonomics",
+      "Atlas Shrugged",
+      "Permanent Record",
+      "The Autobiography of Benjamin Franklin",
+      "Debt"
+    ],
+    "19": [
+      "Mockingjay",
+      "A Wrinkle in Time",
+      "Cabin Fever",
+      "The Long Haul",
+      "The Grapes of Wrath"
+    ],
+    "20": [
+      "The Spanish Love Deception",
+      "The Spanish Groom",
+      "The Heiress Bride",
+      "The Other Woman",
+      "The Bartered Bride"
+    ],
+    "21": [
+      "A Court of Mist and Fury",
+      "Northern Lights",
+      "Holes",
+      "The Cruel Prince",
+      "Hatchet"
+    ]
+  }
+}
