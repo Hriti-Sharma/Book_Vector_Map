@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Book Vector Map - 48,981 popular books mapped by semantic similarity">
+<meta name="theme-color" content="#3b5bdb">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%233b5bdb'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23fff'/%3E%3Ccircle cx='50' cy='50' r='20' fill='%233b5bdb'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%233b5bdb'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23fff'/%3E%3Ccircle cx='50' cy='50' r='20' fill='%233b5bdb'/%3E%3C/svg%3E">
+<meta property="og:title" content="Book Vector Map">
+<meta property="og:description" content="A map of 48,981 popular English books mapped by semantic similarity">
+<meta property="og:image" content="web/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Book Vector Map">
+<meta name="twitter:description" content="A map of 48,981 popular English books mapped by semantic similarity">
+<meta name="twitter:image" content="web/og.png">
+<meta name="data-base" content="../data/web/">
+<script>window.__DATA_V = "__DATA_HASH__";</script>
+<title>Book Vector Map</title>
+<style>
+:root{--bg:#f7f6f2;--panel:#ffffff;--text:#1d1d1b;--muted:#6b6a64;--line:#dedcd4;--accent:#3b5bdb;--map:#14161a}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0e1115;--panel:#181b1f;--text:#e7e7e4;--muted:#9a9994;--line:#35393f;--accent:#6e8bfc}
+}
+html,body{height:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
+header{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);z-index:10}
+.titleRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:600}
+.sub{font-size:12.5px;color:var(--muted)}
+input[type=search]{flex:1;min-width:160px;max-width:340px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+#vibe{display:flex;align-items:center;gap:8px;flex:1;max-width:440px}
+#vibe input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+#vibe button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
+#vibe .progress{width:140px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+#vibe .progress .fill{width:0%;height:100%;background:var(--accent)}
+#vibeMsg{font-size:11px;color:var(--muted)}
+#legend{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--panel);color:var(--text)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip.selected{color:#fff;border-color:transparent}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--panel)}
+.switch[aria-checked="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.switch .thumb{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.showall{display:none;font-size:12.5px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--panel);color:var(--accent)}
+#filtersCount{font-size:12.5px;color:var(--muted)}
+#filtersBtn{display:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12.5px}
+#badge{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:16px;margin-left:6px}
+#filtersSheet{display:none;position:fixed;left:0;right:0;bottom:0;top:40%;background:var(--panel);border-top:1px solid var(--line);z-index:40;padding:16px;overflow-y:auto}
+#filtersSheet h3{margin:0 0 8px;font-size:14px}
+.sheetClose{position:absolute;top:10px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+.main{flex:1;min-height:0;display:grid;grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) 340px}
+#wrap{position:relative;height:100%;min-height:0;overflow:hidden;background:var(--map)}
+#mapCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:var(--map)}
+#tip{position:absolute;pointer-events:none;background:#14161a;border:1px solid #444;color:#eee;padding:6px 10px;border-radius:8px;font-size:13px;display:none;max-width:220px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:20;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;z-index:15}
+#zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer}
+aside{position:relative;border-left:1px solid var(--line);background:var(--panel);color:var(--text);overflow:auto;min-height:0;display:flex;flex-direction:column;z-index:5}
+#sideContent{padding:16px;overflow:auto;flex:1 1 auto;min-height:0}
+.sheetHandle{display:none}
+aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
+.muted{color:var(--muted);font-size:13px}
+.nn{display:block;width:100%;text-align:left;padding:7px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--accent);font:inherit;cursor:pointer;text-align:left}
+.nnb{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);background:none;border:0;cursor:pointer}
+.nnb .vrank{font-size:12px;color:var(--muted);min-width:16px}
+.nnb .vtitle{font-weight:600;color:var(--text)}
+.nnb .vsub{font-size:12px;color:var(--mixed, var(--muted))}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+.cover{width:60px;height:90px;object-fit:cover;border-radius:4px;background:var(--line);display:block}
+#loader{position:fixed;inset:0;background:var(--panel);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#loader .bar{width:200px;height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:16px}
+#loader .bar .fill{width:0%;height:100%;background:var(--accent)}
+#loader p{margin-top:12px;font-size:14px;color:var(--muted)}
+#loader.hidden{display:none}
+#err{position:fixed;inset:0;background:rgba(20,20,19,.9);z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff}
+#err button{margin-top:16px;padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer}
+#about{position:fixed;inset:0;background:rgba(20,20,19,.9);z-index:70;display:none;flex-direction:column;padding:32px;color:#fff;overflow-y:auto}
+#about h2{margin-top:0}
+#about button{position:absolute;top:16px;right:16px;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
+#about a{color:var(--accent)}
+@media (max-width:759px){
+  header{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;max-height:130px;overflow:hidden}
+  .titleRow{flex-direction:row;align-items:center;gap:8px}
+  #q,#vibe{width:100%;max-width:none}
+  #vibe{width:100%;flex-direction:column;align-items:stretch;max-width:none}
+  #vibe input,#vibe button{width:100%}
+  #vibe .progress{width:100%}
+  #legend{display:none}
+  #filtersBtn{display:inline-flex}
+  #filtersbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #filtersCount{flex:1}
+  .main{grid-template-columns:1fr}
+  aside{position:fixed;left:0;right:0;bottom:0;height:40vh;max-height:40vh;transform:translateY(100%);transition:transform .25s ease;border-top:1px solid var(--line);z-index:30}
+  aside.open{transform:translateY(0)}
+  #sideContent{padding:12px;overflow-y:auto}
+  .sheetHandle{display:block;width:28px;height:4px;background:#8a8984;border-radius:2px;margin:8px auto 0}
+  .sheetClose{top:8px;right:8px;width:44px;height:44px;font-size:28px;display:flex;align-items:center;justify-content:center;padding:0}
+  .sheetClose{top:8px;right:8px;width:44px;height:44px;font-size:28px;display:flex;align-items:center;justify-content:center;padding:0}
+  #side .sheetClose{top:8px;right:8px;width:44px;height:44px;font-size:28px;display:flex;align-items:center;justify-content:center;padding:0;z-index:31}
+  /* Prevent body scroll when sheet open */
+  body.sheet-open{overflow:hidden}
+  #wrap{height:100%}
+  #mapCanvas{height:100%}
+  aside{box-sizing:border-box}
+}
+  /* Focus ring for keyboard accessibility (search, chips, buttons) */
+  input[type=search]:focus-visible,#vibe input:focus-visible,#vibe button:focus-visible,
+  .chip:focus-visible,.switch:focus-visible,.nn:focus-visible,.nnb:focus-visible,
+  #zoom button:focus-visible,#about button:focus-visible,.sheetClose:focus-visible,
+  button[onclick]:focus-visible,.showall:focus-visible,.list-row:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  /* Shared list row component: [rank 2rem | text 1fr | score auto] */
+  .list-wrap{display:flex;flex-direction:column;gap:2px}
+  .list-row{display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);background:none;border:0;cursor:pointer;width:100%;text-align:left}
+  .list-row:last-child{border-bottom:none}
+  .list-row .list-rank{font-size:12px;color:var(--muted);min-width:2rem;font-variant-numeric:tabular-nums}
+  .list-row .list-title{font-weight:600;color:var(--text);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list-row .list-author{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list-row .list-score{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .list-row:hover{background:rgba(59,91,219,0.05)}
+  .list-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .list-empty{color:var(--muted);font-size:13px;padding:10px 0;text-align:left}
+  .list-heading{font-size:18px;margin:0 0 2px;color:var(--text);font-weight:600;text-align:left}
+  .list-sub{color:var(--muted);font-size:13px;margin:0 0 12px;text-align:left}
+</style>
+</head>
+<body>
+<div id="loader"><div>Loading book map…</div><div class="bar"><div class="fill" id="prog"></div></div><p id="progText">Initializing…</p></div>
+<div id="err"><h2 style="margin:0 0 8px">Failed to load</h2><p id="errMsg"></p><button onclick="location.reload()">Retry</button></div>
+<header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or theme…" aria-label="Search books"><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)…" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
+<div id="filtersbar" role="navigation" aria-label="Genre filters"><div id="legend"></div></div>
+<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children's books</span></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
+<div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">×</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
+<div id="about"><button onclick="toggleAbout()">×</button><h2>About Book Vector Map</h2><p>A map of <span id="aboutCount"></span> popular English books — a subset of Open Library focused on widely held English-language titles.</p><p>Data courtesy of <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p><p>Embeddings generated with <code>BAAI/bge-small-en-v1.5</code> (sentence-transformers). Positions projected with UMAP to 2D.</p><p>Clustering: KMeans with 200 fine clusters; coarse level built from fine centroids using weighted KMeans (22 clusters).</p><h3>How to read the map</h3><ul><li>Each dot is a book. Distance on the map reflects semantic similarity.</li><li>Colors show genre (from Open Library subjects). Toggle genres using the chips below the header.</li><li>Zoom out to see coarse cluster labels; zoom in for fine cluster labels.</li><li>Click a book to see details and neighbours. Hover for a quick tooltip.</li><li>Use the search box to find titles or authors. Use "Vibe search" for semantic queries.</li></ul><p><a href="https://github.com/inder/dashboard-prototype-2" target="_blank" rel="noopener">View on GitHub</a></p></div>
+
+<script>
+const BASE_URL="/data/web/";
+let state={coords:null,genreIds:null,coarseIds:null,fineIds:null,popularity:null,isChildrens:null,meta:null,regionNames:null,shards:null,clusterLabels:null,books:null,width:0,height:0,dpr:1,sel:-1,hov:-1,hidden:new Set(),childrensHidden:false,selectedGenres:new Set(),term:"",loaded:false,vibeActive:false,vibeResults:[],vibeHighlight:new Set(),visibleMask:null,visibleCount:0,x0:0,x1:0,y0:0,y1:0};
+const VIBE_ENABLED = true;
+
+window.onerror = function(msg, url, line, col, error) {
+    const msgStr = error ? (error.stack || error.message) : (msg + " at " + url + ":" + line);
+    document.getElementById("errMsg").textContent = msgStr;
+    document.getElementById("err").style.display = "flex";
+    document.getElementById("loader").classList.add("hidden");
+    return true;
+};
+window.onunhandledrejection = function(ev) {
+    document.getElementById("errMsg").textContent = "Unhandled rejection: " + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason));
+    document.getElementById("err").style.display = "flex";
+    document.getElementById("loader").classList.add("hidden");
+};
+
+function prog(p,t){const el=document.getElementById("prog");const tEl=document.getElementById("progText");if(el)el.style.width=p+"%";if(tEl)tEl.textContent=t;}
+
+async function fetchWithRetry(path, maxRetries=3) {
+    const url = BASE_URL + path + (window.__DATA_V ? ("?v=" + window.__DATA_V) : "");
+    for(let i=0;i<maxRetries;i++){
+        try{
+            const res=await fetch(url);
+            if(res.ok) return res;
+        }catch(e){}
+        await new Promise(r=>setTimeout(r,500*(i+1)));
+    }
+    throw new Error("Failed to fetch "+path+" after "+maxRetries+" retries");
+}
+
+async function loadArray(path,dtype){
+    const res=await fetchWithRetry(path);
+    const ab=await res.arrayBuffer();
+    switch(dtype){case"float32":return new Float32Array(ab);case"uint8":return new Uint8Array(ab);case"uint16":return new Uint16Array(ab);case"uint32":return new Uint32Array(ab);default:return new Uint8Array(ab);}
+}
+
+async function loadJSON(path){
+    const res=await fetchWithRetry(path);
+    return res.json();
+}
+
+function genreName(gid){return state.meta?state.meta.genre_names[gid]:"Genre "+gid;}
+function genreColorByName(name){return state.meta?state.meta.genre_colors[name]:"#888888";}
+function genreColor(gid){return genreColorByName(genreName(gid));}
+function hexToRgb(h){h=h.replace("#","");return{r:parseInt(h.substr(0,2),16),g:parseInt(h.substr(2,2),16),b:parseInt(h.substr(4,2),16)};}
+function cssColor(gid){const c=hexToRgb(genreColor(gid));return `rgba(${c.r},${c.g},${c.b},0.85)`;}
+// Safe CSS variable lookup: never throws, returns a safe fallback.
+function getCSS(name,fallback=""){
+    try{
+        const v=getComputedStyle(document.documentElement).getPropertyValue(name);
+        return v?v.trim():fallback;
+    }catch(e){
+        return fallback;
+    }
+}
+function genreTextColor(name){
+    const c=hexToRgb(genreColorByName(name));
+    const lum=(0.2126*c.r+0.7152*c.g+0.0722*c.b)/255;
+    return lum>0.6? "#1d1d1b" : "#ffffff";
+}
+function showError(msg){
+    try{
+        const el=document.getElementById("errMsg");
+        if(el)el.textContent=String(msg);
+        const err=document.getElementById("err");
+        if(err)err.style.display="flex";
+    }catch(e){}
+}
+
+const canvas = document.getElementById("mapCanvas");
+let ctx = null;
+const view = { cx: 0, cy: 0, s: 1, fitS: 1, userMoved: false };
+let W = 0, H = 0, dpr = 1, bounds = null;
+function computeBounds(coords) {
+  const n = coords.length / 2, xs = new Float32Array(n), ys = new Float32Array(n);
+  for (let i = 0; i < n; i++) { xs[i] = coords[2*i]; ys[i] = coords[2*i+1]; }
+  xs.sort((a,b)=>a-b); ys.sort((a,b)=>a-b);
+  const q = (a, p) => a[Math.min(n-1, Math.max(0, Math.round(p*(n-1))))];
+  bounds = { x0: q(xs,.005), x1: q(xs,.995), y0: q(ys,.005), y1: q(ys,.995) };
+}
+function sizeCanvas() {
+  const r = canvas.getBoundingClientRect();
+  W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+  dpr = window.devicePixelRatio || 1;
+  renderDpr = Math.min(dpr, RENDER_DPR_CAP);
+  canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+  ctx = canvas.getContext("2d");
+  ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+}
+function fitScale() {
+  const pad = 0.06, bw = bounds.x1-bounds.x0, bh = bounds.y1-bounds.y0;
+  return Math.min(W*(1-2*pad)/bw, H*(1-2*pad)/bh);
+}
+function fitView() {
+  view.s = view.fitS = fitScale();
+  view.cx = (bounds.x0+bounds.x1)/2; view.cy = (bounds.y0+bounds.y1)/2;
+}
+const toScreen = (x, y) => [W/2 + (x-view.cx)*view.s, H/2 - (y-view.cy)*view.s];
+let renderRAF = null;
+function scheduleRender(){ if(renderRAF)return; renderRAF=requestAnimationFrame(()=>{renderRAF=null;render();}); }
+
+// ---------- Performance (R1): bitmap cache + incremental ImageData full render ----------
+// Full renders are chunked across rAF frames so no frame blocks (>33ms avg, <50ms p95 target
+// at 4x CPU throttling). Interaction frames draw a cached bitmap transformed by the view delta.
+const RENDER_DPR_CAP = 2;
+let renderDpr = 1;
+let bmCanvas = null, bmCtx = null;
+let offReady = false;
+let lastFull = null;          // {s,cx,cy} view state the bitmap was rendered at
+let fullPending = false;
+let fullTimer = null;
+let fullActive = false;       // incremental full render in progress
+let fullNeedsRedo = false;    // view changed while a chunked render was in flight
+let fullImg = null;           // accumulating ImageData during a full render
+let fullOrder = [];           // visible in-canvas point indices, popularity ascending
+let fullPosX = null;          // precomputed screen X positions (Int32)
+let fullPosY = null;          // precomputed screen Y positions (Int32)
+let fullPosColor = null;      // precomputed colors
+let fullIdx = 0;              // next index to draw
+let fullTotal = 0;
+const FULL_CHUNK = 10000;     // points drawn per frame during a full render
+// per-frame profiling (ms, accumulated); exposed as window.__frameProfile
+window.__frameProfile = {points:0, labels:0, bitmap:0, clear:0, full:0, dom:0, count:0, fullCount:0, other:0, frend:0};
+let fullStartT = 0;
+
+function ensureBitmap(){
+  if(bmCanvas) return;
+  bmCanvas = document.createElement('canvas');
+  bmCtx = bmCanvas.getContext('2d');
+}
+function resizeBitmap(){
+  ensureBitmap();
+  bmCanvas.style.width = W + 'px'; bmCanvas.style.height = H + 'px';
+  const bw = Math.max(1,Math.round(W*renderDpr)), bh = Math.max(1,Math.round(H*renderDpr));
+  if(bmCanvas.width!==bw||bmCanvas.height!==bh){ bmCanvas.width=bw; bmCanvas.height=bh; offReady=false; }
+}
+function paletteU32(){
+  const pal = new Uint32Array(state.meta.genre_names.length);
+  for(let g=0; g<state.meta.genre_names.length; g++){
+    const c = hexToRgb(genreColor(g));
+    const a = Math.round(0.85*255);
+    pal[g] = (a<<24) | (c.b<<16) | (c.g<<8) | c.r;   // little-endian RGBA
+  }
+  return pal;
+}
+function startFullRender(){
+  ensureBitmap();
+  if(!state.books || !state.meta){ fullActive = false; window.__fa = false; return; }
+  const rW = Math.round(W*renderDpr), rH = Math.round(H*renderDpr);
+  bmCanvas.width = rW; bmCanvas.height = rH;
+  bmCtx.setTransform(1,0,0,1,0,0);
+  bmCtx.clearRect(0,0,rW,rH);
+  fullImg = bmCtx.createImageData(rW, rH);
+  fullOrder = []; fullTotal = 0;
+  const baseRad = Math.max(1.0, Math.min(2, 3/view.s));
+  const r2 = renderDpr;
+  const pal = paletteU32();
+  // Subsample when zoomed out (view.s large): skip points to reduce overdraw
+  const sub = view.s > 20 ? 4 : (view.s > 5 ? 2 : 1);
+  fullPosX = new Int32Array(state.books.length);
+  fullPosY = new Int32Array(state.books.length);
+  fullPosColor = new Uint32Array(state.books.length);
+  let n = 0;
+  let skip = 0;
+  const d32 = new Uint32Array(fullImg.data.buffer);
+  for(let i=0;i<state.books.length;i++){
+    const b = state.books[i];
+    if(!state.visibleMask || state.visibleMask[b.i] !== 1) continue;
+    const sx = W/2 + (b.x - view.cx)*view.s;
+    const sy = H/2 - (b.y - view.cy)*view.s;
+    if(sx < -baseRad-2 || sy < -baseRad-2 || sx > W+baseRad+2 || sy > H+baseRad+2) continue;
+    skip++;
+    if(skip % sub !== 0) continue;
+    fullOrder.push(i);
+    fullPosX[i] = ((sx * r2 + 0.5) | 0);
+    fullPosY[i] = ((sy * r2 + 0.5) | 0);
+    fullPosColor[i] = pal[b.genre];
+    n++;
+  }
+  fullTotal = n;
+  fullOrder.sort((a,b)=>{ const pa=state.books[a].pop||0, pb=state.books[b].pop||0; return pa-pb; });
+  fullIdx = 0;
+  fullActive = true;
+  offReady = false;
+  window.__fa = true;
+  window.__fi = 0;
+  window.__ft = fullTotal;
+  fullStartT = performance.now();
+}
+function drawFullChunk(){
+  const t0 = performance.now();
+  if(!fullActive) return true;
+  window.__fa = true;
+  const rW = Math.round(W*renderDpr), rH = Math.round(H*renderDpr);
+  const d32 = new Uint32Array(fullImg.data.buffer);
+  const pal = paletteU32();
+  const baseRad = Math.max(1.0, Math.min(2, 3/view.s));
+  const rad = Math.max(1, Math.round(baseRad * renderDpr / 2));
+  const hw = 0;
+  const end = Math.min(fullIdx + FULL_CHUNK, fullTotal);
+  for(let k = fullIdx; k < end; k++){
+    const i = fullOrder[k];
+    const cx = fullPosX[i];
+    const cy = fullPosY[i];
+    if(cx < 0 || cx >= rW || cy < 0 || cy >= rH) continue;
+    d32[cy * rW + cx] = fullPosColor[i];
+  }
+  fullIdx = end;
+  window.__fi = fullIdx;
+  const done = fullIdx >= fullTotal;
+  if(!done) scheduleRender();
+  if(done){
+    bmCtx.putImageData(fullImg, 0, 0);   // write ImageData to bitmap canvas once at end
+    const tBlit = performance.now();
+    fullActive = false;
+    window.__fa = false;
+    offReady = true;
+    lastFull = {s: view.s, cx: view.cx, cy: view.cy};
+    // Safety net: count visible points and labels
+    window.__pointsVisible = fullTotal;
+    window.__labelCount = state.labelCount || 0;
+    ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+    ctx.drawImage(bmCanvas, 0, 0, W, H);
+    window.__frameProfile.blit = (window.__frameProfile.blit||0) + (performance.now() - tBlit);
+    window.__frameProfile.fullCount++;
+    window.__frameProfile.frend += (performance.now() - fullStartT);
+    if(fullNeedsRedo){ fullNeedsRedo = false; requestFull(); }
+  }
+  window.__frameProfile.points += performance.now() - t0;
+  return done;
+}
+
+// ---------- Simple renderer (fallback / ?render=simple) ----------
+function renderSimple(){
+  if(!state.loaded || !state.books) return;
+  const rW = Math.round(W*renderDpr), rH = Math.round(H*renderDpr);
+  const d32 = new Uint32Array(rW * rH);
+  const pal = paletteU32();
+  const baseRad = Math.max(1.0, Math.min(2, 3/view.s));
+  const rad = Math.max(1, Math.round(baseRad * renderDpr / 2));
+  const hw = rad;
+  let count = 0;
+  for(let i=0;i<state.books.length;i++){
+    const b = state.books[i];
+    if(!state.visibleMask || state.visibleMask[b.i] !== 1) continue;
+    const sx = W/2 + (b.x - view.cx)*view.s;
+    const sy = H/2 - (b.y - view.cy)*view.s;
+    const cx = Math.round(sx * renderDpr), cy = Math.round(sy * renderDpr);
+    if(cx < -hw || cx >= rW + hw || cy < -hw || cy >= rH + hw) continue;
+    const color = pal[b.genre];
+    const x0 = Math.max(0, cx - hw), x1 = Math.min(rW - 1, cx + hw);
+    const y0 = Math.max(0, cy - hw), y1 = Math.min(rH - 1, cy + hw);
+    for(let y = y0; y <= y1; y++){
+      const rowStart = y * rW + x0;
+      d32.fill(color, rowStart, rowStart + x1 - x0 + 1);
+    }
+    count++;
+  }
+  const imgData = bmCtx.createImageData(rW, rH);
+  imgData.data.set(new Uint8ClampedArray(d32.buffer));
+  bmCtx.putImageData(imgData, 0, 0);
+  ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+  ctx.fillStyle = getCSS("--map", "#14161a");
+  ctx.fillRect(0, 0, W*renderDpr, H*renderDpr);
+  ctx.drawImage(bmCanvas, 0, 0, W, H);
+  drawLabelsOverlays();
+  window.__pointsVisible = count;
+  window.__labelCount = state.labelCount || 0;
+  offReady = true;
+  fullActive = false;
+  window.__fa = false;
+}
+
+// Check for ?render=simple URL parameter
+function forceSimpleRenderer(){
+  try{
+    const params = new URLSearchParams(window.location.search);
+    if(params.get("render") === "simple") return true;
+  }catch(e){}
+  return false;
+}
+const FORCE_SIMPLE = forceSimpleRenderer();
+
+async function init(){
+    try{
+        prog(10,"Loading coordinates 1/5…");
+        state.coords=await loadArray("coords.f32","float32");
+        const n=state.coords.length/2;
+        prog(20,"Loading metadata 2/5…");
+        state.genreIds=await loadArray("meta/genre_id.bin","uint8");
+        state.coarseIds=await loadArray("meta/coarse_cluster.bin","uint16");
+        state.fineIds=await loadArray("meta/fine_cluster.bin","uint16");
+        state.popularity=await loadArray("meta/popularity.bin","uint32");
+        state.isChildrens=await loadArray("meta/is_childrens.bin","uint8");
+        state.meta=await loadJSON("meta/meta.json");
+        state.regionNames=await loadJSON("region_names.json").catch(()=>null);
+        state.manifest=await loadJSON("manifest.json");
+        state.bookCount=state.manifest?state.manifest.num_books:null;
+        if(state.bookCount){
+            document.getElementById("taglineCount").textContent=state.bookCount.toLocaleString();
+            document.getElementById("aboutCount").textContent=state.bookCount.toLocaleString();
+        }
+        prog(30,"Loading quantized embeddings 3/5…");
+        const eqRes=await fetchWithRetry("embeddings_q8.bin");
+        const eqAb=await eqRes.arrayBuffer();
+        const eqView=new DataView(eqAb);
+        const scale=eqView.getFloat32(0,true);
+        const nRows=eqView.getInt32(4,true);
+        const nCols=eqView.getInt32(8,true);
+        state.q8Data=new Int8Array(eqAb,12,nRows*nCols);
+        state.q8Scale=scale;
+        state.q8Cols=nCols;
+        state.q8Ids=await loadJSON("embeddings_q8_ids.json");
+        prog(40,"Building book index 4/5…");
+        state.books=[];
+        for(let i=0;i<n;i++){
+            state.books.push({i:i,x:state.coords[i*2],y:state.coords[i*2+1],genre:state.genreIds[i],coarse:state.coarseIds[i],fine:state.fineIds[i],pop:state.popularity[i],isChild:state.isChildrens[i],title:"",author:"",subjects:[],blurb:"",coverId:null});
+        }
+        const xs=state.books.map(b=>b.x).sort((a,b)=>a-b);
+        const ys=state.books.map(b=>b.y).sort((a,b)=>a-b);
+        const p1=Math.floor(n*0.01),p99=Math.ceil(n*0.99);
+        state.x0=xs[p1];state.x1=xs[p99];state.y0=ys[p1];state.y1=ys[p99];
+        state.coarseCounts={};state.fineCounts={};
+        for(let i=0;i<n;i++){const b=state.books[i];state.coarseCounts[b.coarse]=(state.coarseCounts[b.coarse]||0)+1;state.fineCounts[b.fine]=(state.fineCounts[b.fine]||0)+1;}
+        prog(50,"Loading shards 5/5…");
+        const idx=await loadJSON("index.json");
+        if(!idx)throw new Error("index.json missing");
+        const shardSet=new Set();
+        Object.values(idx).forEach(r=>shardSet.add(Math.floor(r/1000)));
+        const shardPromises=[...shardSet].sort((a,b)=>a-b).map(sn=>loadJSON(`shards/shard_${String(sn).padStart(3,'0')}.json`));
+        const shards=await Promise.all(shardPromises);
+        state.shards={};
+        shards.forEach((shard,snIdx)=>{
+            shard.forEach(entry=>{
+                const bid=entry.id;
+                const row=idx[bid];
+                if(row===undefined)return;
+                const b=state.books[row];
+                b.title=entry.title;b.author=entry.author;b.subjects=entry.subjects||[];
+                b.blurb=entry.blurb||"";b.coverId=entry.cover_id||null;b.work_key=bid;
+                b.neighbours=entry.neighbours||[];
+                state.shards[bid]={row:row,data:entry};
+            });
+        });
+
+        prog(70,"Loading cluster labels…");
+        state.clusterLabels=await loadJSON("cluster_labels.json");
+        prog(80,"Initializing…");
+        state.visibleMask = new Uint8Array(n);
+        state.loaded=true;
+        prog(100,"Ready");
+        setTimeout(()=>{
+            document.getElementById("loader").classList.add("hidden");
+        },300);
+        computeBounds(state.coords);
+        buildGrid();
+        sizeCanvas();
+        fitView();
+        setupLegend();
+        rebuildVisible();
+        startFullRender();
+        scheduleRender();
+        window.__mapReady = true;
+        hashToState();
+    }catch(e){
+        document.getElementById("errMsg").textContent=e.message||String(e);
+        document.getElementById("err").style.display="flex";
+        document.getElementById("loader").classList.add("hidden");
+    }
+}
+
+function fitInitialView(){ /* superseded by computeBounds()+fitView() */ }
+function renderChips(container, clickHandler){
+    container.innerHTML = "";
+    if(!state.meta) return;
+    state.meta.genre_names.forEach((g,i)=>{
+        const e=document.createElement("span");
+        e.className="chip";
+        e.setAttribute("aria-pressed","false");
+        const color=genreColorByName(g)||"#888888";
+        e.innerHTML='<i style="background:'+color+'"></i>'+escapeHtml(g);
+        e.onclick=()=>clickHandler(g);
+        container.appendChild(e);
+    });
+}
+function setupLegend(){
+    const lg=document.getElementById("legend");
+    lg.innerHTML=""; lg.classList.remove("expanded");
+    if(!state.meta) return;
+    renderChips(lg, toggleGenre);
+    const sw=document.createElement("span");
+    sw.id="switch";
+    sw.className="switch";
+    sw.setAttribute("role","checkbox");
+    sw.setAttribute("aria-checked","false");
+    sw.tabIndex=0;
+    sw.innerHTML='<span class="thumb"></span>Hide children&#39;s books';
+    sw.onclick=()=>toggleChildrens();
+    sw.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleChildrens(); } };
+    lg.appendChild(sw);
+    const tb=document.createElement("button");
+    tb.id="showAll";
+    tb.type="button"; tb.className="showall"; tb.textContent="Show all";
+    tb.onclick=showAllFilters;
+    lg.appendChild(tb);
+    const count=document.createElement("span");
+    count.id="filtersCount"; count.className="muted";
+    lg.appendChild(count);
+    const sc=document.getElementById("sheetChips");
+    if(sc) renderChips(sc, toggleGenre);
+    updateFilterUI();
+}
+function visible(b){
+    return state.visibleMask && state.visibleMask[b.i] === 1;
+}
+function matches(b){
+    if(!state.term) return true;
+    const t=(b.title+" "+b.author+" "+(b.subjects||[]).join(" ")+" "+b.genre).toLowerCase();
+    return t.includes(state.term);
+}
+function project(b){ return toScreen(b.x, b.y); }
+function rebuildVisible(){
+    if(!state.books) return;
+    const selGenres = state.selectedGenres;
+    const childrens = state.childrensHidden;
+    const term = state.term;
+    const mask = state.visibleMask || new Uint8Array(state.books.length);
+    let count = 0;
+    for(let i=0;i<state.books.length;i++){
+        const b = state.books[i];
+        let ok = true;
+        if(selGenres.size > 0 && !selGenres.has(genreName(b.genre))) ok = false;
+        if(ok && childrens && b.isChild) ok = false;
+        if(ok && state.hidden.has(b.i)) ok = false;
+        if(ok && term && !matches(b)) ok = false;
+        mask[i] = ok ? 1 : 0;
+        if(ok) count++;
+    }
+    state.visibleMask = mask;
+    state.visibleCount = count;
+    buildGrid();
+    updateFilterUI();
+    if(state.sel >= 0 && !visible(state.books[state.sel])) clearSelection();
+    renderPanel(state);
+    scheduleRender();
+}
+function updateFilterUI(){
+    const active = state.selectedGenres.size > 0 || state.childrensHidden;
+    const total = state.meta ? state.meta.num_books : 0;
+    const countTxt = "Showing " + state.visibleCount.toLocaleString() + " of " + total.toLocaleString() + " books";
+    const setCount = (el)=>{ if(el) el.textContent = countTxt; };
+    setCount(document.getElementById("filtersCount"));
+    setCount(document.getElementById("sheetCount"));
+    const showAll = document.getElementById("showAll");
+    const sheetShowAll = document.getElementById("sheetShowAll");
+    if(showAll) showAll.style.display = active ? "inline-block" : "none";
+    if(sheetShowAll) sheetShowAll.style.display = active ? "inline-block" : "none";
+    const nActive = state.selectedGenres.size + (state.childrensHidden ? 1 : 0);
+    let badge = document.getElementById("badge");
+    if(!badge){
+        badge = document.createElement("span");
+        badge.id = "badge";
+        const btn = document.getElementById("filtersBtn");
+        if(btn) btn.appendChild(badge);
+    }
+    if(nActive > 0){ badge.textContent = nActive; badge.style.display = ""; } else { badge.style.display = "none"; }
+    freshen(document.getElementById("legend"));
+    freshen(document.getElementById("sheetChips"));
+    [document.getElementById("switch"), document.getElementById("sheetSwitch")].forEach(x=>{
+        if(x) x.setAttribute("aria-checked", state.childrensHidden ? "true" : "false");
+    });
+}
+function freshen(container){
+    if(!container) return;
+    container.querySelectorAll(".chip").forEach(c=>{
+        const g = c.textContent.trim();
+        const pressed = state.selectedGenres.has(g);
+        c.setAttribute("aria-pressed", pressed ? "true" : "false");
+        c.classList.toggle("selected", pressed);
+        if(pressed){
+            const color = genreColorByName(g);
+            c.style.backgroundColor = color;
+            c.style.color = genreTextColor(g);
+        } else {
+            c.style.backgroundColor = "";
+            c.style.color = "";
+        }
+    });
+}
+function toggleGenre(g){
+    if(state.selectedGenres.has(g)) state.selectedGenres.delete(g);
+    else state.selectedGenres.add(g);
+    rebuildVisible();
+}
+function toggleChildrens(){
+    state.childrensHidden = !state.childrensHidden;
+    rebuildVisible();
+}
+
+function nearest(i,n){
+    const b=state.books[i];
+    ensureGrid();
+    let found=[],bd=90;
+    const gx=Math.floor((b.x-state.x0)/gridCell), gy=Math.floor((b.y-state.y0)/gridCell);
+    for(let ox=-2;ox<=2;ox++){
+        for(let oy=-2;oy<=2;oy++){
+            const ci=(gx+ox)*gridRows+(gy+oy);
+            if(ci<0||ci>=grid.length)continue;
+            for(const j of grid[ci]){
+                if(j===i||!visible(state.books[j]))continue;
+                const o=state.books[j];
+                const d=(o.x-b.x)**2+(o.y-b.y)**2;
+                if(d<bd){found.push({j,d});bd=d}
+            }
+        }
+    }
+    found.sort((a,b)=>a.d-b.d);
+    return found.slice(0,n).map(a=>a.j);
+}
+function drawLabelsOverlays(){
+  const t0 = performance.now();
+  ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+  const selB = state.sel >= 0 ? state.books[state.sel] : null;
+  const nn = selB ? nearest(state.sel, 8) : [];
+  if(selB){
+    const [sx,sy] = project(selB);
+    ctx.strokeStyle = getCSS("--accent");
+    ctx.lineWidth = 2;
+    nn.forEach(j=>{
+      const [px,py] = project(state.books[j]);
+      ctx.beginPath();
+      ctx.moveTo(sx,sy);
+      ctx.lineTo(px,py);
+      ctx.stroke();
+    });
+  }
+  window.__drawnLabels = [];
+  const maxLabels = 40;
+  let drawn = 0;
+  const drawnRects = [];
+  const cands = [];
+  const thrBand = 0.15;
+  function fadeAlpha(k, lo, hi){
+    const span = hi - lo;
+    if(span <= 0) return 1;
+    const t = (k - lo) / span;
+    if(t < thrBand) return Math.max(0, t / thrBand);
+    if(t > 1 - thrBand) return Math.max(0, (1 - t) / thrBand);
+    return 1;
+  }
+  function addCluster(cid, cent, terms, counts, size, lo, hi, kind){
+    if(!cent) return;
+    const [x, y] = project({x: cent[0], y: cent[1]});
+    if(x < -120 || y < -120 || x > W + 120 || y > H + 120) return;
+    const rname = state.regionNames && state.regionNames.coarse && state.regionNames.coarse[cid];
+    const txt = rname ? rname : terms.join(", ");
+    const w = ctx.measureText(txt).width + 10;
+    const h = size + 6;
+    cands.push({kind: kind, id: cid, x: x, y: y, w: w, h: h, text: txt, size: size, priority: (counts[cid] || 0), lo: lo, hi: hi});
+  }
+  if(state.clusterLabels){
+    if(view.s < 1.8){
+      const clabels = state.clusterLabels.coarse_labels || {};
+      const ccent = state.clusterLabels.coarse_centroids_2d || {};
+      Object.keys(clabels).forEach(cid => addCluster(cid, ccent[cid], clabels[cid], state.coarseCounts, 12, 0.9, 1.8, "coarse"));
+    } else if (view.s >= 1.8 && view.s < 3) {
+      const flabels = state.clusterLabels.fine_labels || {};
+      const fcent = state.clusterLabels.fine_centroids_2d || {};
+      Object.keys(flabels).forEach(fid => addCluster(fid, fcent[fid], flabels[fid], state.fineCounts, 10, 1.8, 3.0, "fine"));
+    }
+  }
+  if(state.sel >= 0){
+    const addBook = (b, sel) => {
+      const [x, y] = project(b);
+      const t = b.title;
+      const f = sel ? "bold 13px system-ui,sans-serif" : "11px system-ui,sans-serif";
+      const old = ctx.font; ctx.font = f; const w = ctx.measureText(t).width + 10; ctx.font = old;
+      cands.push({kind: "book", id: b.i, x: x, y: y, w: w, h: 20, text: t, size: sel ? 13 : 11, priority: sel ? 1e9 : (state.fineCounts[b.fine] || 0), lo: 0, hi: 99, sel: !!sel});
+    };
+    addBook(state.books[state.sel], true);
+    nearest(state.sel, 8).forEach(j => addBook(state.books[j], false));
+  }
+  cands.sort((a, b) => b.priority - a.priority);
+  let labelCount = 0;
+  cands.forEach(c => {
+    if(labelCount >= maxLabels) return;
+    const font = (c.sel ? "bold " : "") + c.size + "px system-ui,sans-serif";
+    const old = ctx.font; ctx.font = font; const w = ctx.measureText(c.text).width + 10; ctx.font = old;
+    const h = c.size + 6;
+    const x0 = c.x - w / 2, y0 = c.y - h - 2, x1 = c.x + w / 2, y1 = c.y + 2;
+    let overlap = false;
+    for(const r of drawnRects){
+      if(x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]){ overlap = true; break; }
+    }
+    if(overlap) return;
+    drawnRects.push([x0, y0, x1, y1]);
+    labelCount++;
+    window.__drawnLabels.push(c.text);
+    const alpha = fadeAlpha(view.s, c.lo, c.hi);
+    ctx.save();
+    ctx.globalAlpha = alpha * (c.sel ? 1 : 0.7);
+    ctx.fillStyle = c.sel ? "#fff" : getCSS("--muted", "#888");
+    if(c.sel){ ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 2; ctx.strokeText(c.text, c.x, c.y + 4); ctx.lineWidth = 1; }
+    ctx.textAlign = "center";
+    ctx.font = font;
+    ctx.fillText(c.text, c.x, c.y + 4);
+    ctx.restore();
+  });
+  state.labelCount = labelCount;
+  window.__labelCount = labelCount;
+  window.__frameProfile.labels += performance.now() - t0;
+}
+function render(){
+  if(!state.loaded) return;
+  // Force simple renderer via ?render=simple
+  if(FORCE_SIMPLE){ renderSimple(); return; }
+  if(!offReady && !fullActive && state.books){ startFullRender(); }
+  const t0 = performance.now();
+  const tClear = performance.now();
+  ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+  // Fill with map background color (not transparent clear)
+  ctx.fillStyle = getCSS("--map", "#14161a");
+  ctx.fillRect(0, 0, W*renderDpr, H*renderDpr);
+  window.__frameProfile.clear += performance.now() - tClear;
+  const tBmp = performance.now();
+  if(fullActive){
+    if(lastFull){                         // show previous bitmap while the new one builds
+      const k = view.s / lastFull.s;
+      const tx = (W/2)*(1-k) + (lastFull.cx - view.cx)*view.s;
+      const ty = (H/2)*(1-k) - (lastFull.cy - view.cy)*view.s;
+      ctx.transform(k,0,0,k,tx,ty);
+      ctx.drawImage(bmCanvas, 0, 0, W, H);
+      ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+    }
+    drawFullChunk();                      // incremental points into the accumulating ImageData
+    // Safety net: if full render produced no visible points, fall back to simple renderer
+    if(!fullActive && window.__pointsVisible === 0 && state.visibleCount > 0){
+      console.warn("VMR: full render produced 0 visible points, falling back to simple renderer");
+      renderSimple();
+      return;
+    }
+  } else if(offReady){
+    const k = view.s / lastFull.s;
+    const tx = (W/2)*(1-k) + (lastFull.cx - view.cx)*view.s;
+    const ty = (H/2)*(1-k) - (lastFull.cy - view.cy)*view.s;
+    ctx.transform(k,0,0,k,tx,ty);
+    ctx.drawImage(bmCanvas, 0, 0, W, H);
+    ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+    // Safety net: cached bitmap shows no points
+    if(window.__pointsVisible === 0 && state.visibleCount > 0){
+      console.warn("VMR: cached bitmap has 0 visible points, falling back to simple renderer");
+      renderSimple();
+      return;
+    }
+  }
+  window.__frameProfile.bitmap += performance.now() - tBmp;
+  drawLabelsOverlays();
+  window.__frameProfile.count++;
+  const t1 = performance.now();
+  const accounted = window.__frameProfile.points + window.__frameProfile.labels;
+  window.__frameProfile.other += (t1 - t0) - accounted;
+}
+function zoomAt(factor, px, py) {
+  fullActive = false;
+  const ns = Math.min(view.fitS*80, Math.max(view.fitS*0.7, view.s*factor));
+  const wx = view.cx + (px-W/2)/view.s, wy = view.cy - (py-H/2)/view.s;
+  view.s = ns;
+  view.cx = wx - (px-W/2)/ns;  view.cy = wy + (py-H/2)/ns;
+  view.userMoved = true;
+  requestFull();
+}
+function panBy(dx, dy) { fullActive = false; view.cx -= dx/view.s; view.cy += dy/view.s; view.userMoved = true; requestFull(); }
+function resetView() { fullActive = false; view.userMoved = false; fitView(); requestFull(); }
+function requestFull(){
+  if(fullTimer) clearTimeout(fullTimer);
+  fullPending = true;
+  fullTimer = setTimeout(()=>{
+    fullPending = false;
+    fullTimer = null;
+    if(!fullActive) startFullRender();
+    scheduleRender();
+  }, 120);
+  scheduleRender();
+}
+const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function showBookLabel(b){
+    if(state.sel < 0) return false;
+    if(b.i === state.sel) return true;
+    return nearest(state.sel, 8).includes(b.i);
+}
+
+function renderPanel(state){
+    const t0 = performance.now();
+    const side = document.getElementById("sideContent");
+    side.innerHTML = "";
+    try{
+        if(state.vibeActive && state.vibeResults.length){
+            renderVibePanel(side);
+        } else if(state.sel >= 0){
+            renderBookPanel(state);
+        } else {
+            renderEmptyPanel(side);
+        }
+        if(window.innerWidth < 760){
+            const sheet = document.getElementById("side");
+            if(state.sel >= 0 || state.vibeActive) sheet.classList.add("open"); else sheet.classList.remove("open");
+        }
+    }catch(e){
+        console.error(e);
+        const side = document.getElementById("sideContent");
+        side.innerHTML = '<div style="padding:10px" class="muted">Error rendering panel: ' + escapeHtml(String(e.message || e)) + '</div>';
+    }
+    window.__frameProfile.dom += performance.now() - t0;
+}
+function renderEmptyPanel(side){
+    const total = state.meta ? state.meta.num_books : 0;
+    side.innerHTML = '<h2 class="list-heading">Explore the map</h2>' +
+        '<p class="list-sub">Books that sit close together have similar themes. Scroll to zoom, drag to pan, click a book to see its details and neighbours.</p>' +
+        '<p class="note">Real embedding coordinates from sentence-transformers (BAAI/bge-small-en-v1.5), projected with UMAP to 2D.</p>' +
+        '<p class="list-sub">' + total.toLocaleString() + ' books are mapped. Use the genre chips above to choose which books are shown.</p>';
+}
+function renderBookPanel(state){
+    const b = state.books[state.sel];
+    const side = document.getElementById("sideContent");
+    const wk = b.work_key || "";
+    const id = wk.split("/").pop();
+    const color = genreColor(b.genre);
+    let coverHtml = '';
+    if(b.coverId){
+        coverHtml = '<img class="cover" src="https://covers.openlibrary.org/b/id/' + b.coverId + '-M.jpg" loading="lazy" onerror="this.style.display=\'none\'" alt="Cover" style="float:right;margin:0 0 10px 10px">';
+    } else if (wk) {
+        coverHtml = '<img class="cover" src="https://covers.openlibrary.org/w/' + id + '-M.jpg" loading="lazy" onerror="this.style.display=\'none\'" alt="Cover" style="float:right;margin:0 0 10px 10px">';
+    }
+    let html = coverHtml +
+        '<h2 class="list-heading">' + escapeHtml(b.title) + '</h2>' +
+        '<p class="list-sub">' + escapeHtml(b.author) + ' &middot; <span style="color:' + color + '">' + escapeHtml(genreName(b.genre)) + '</span></p>';
+    if(b.blurb) html += '<p style="text-align:left;margin:10px 0">' + escapeHtml(b.blurb) + '</p>';
+    if(b.subjects && b.subjects.length) html += '<p class="list-sub" style="margin-top:6px">Subjects: ' + b.subjects.slice(0, 8).map(s => escapeHtml(s)).join(", ") + '</p>';
+    const nn = (b.neighbours || []).slice(0, 8);
+    if(nn.length){
+        html += '<div class="list-heading" style="margin-top:14px">Similar books</div>';
+        html += '<div class="list-wrap">';
+        nn.forEach((entry, idx) => {
+            const row = state.shards[entry.id] ? state.shards[entry.id].row : null;
+            if(row === null) return;
+            html += '<button class="list-row" onclick="select(' + row + ');flyTo(' + row + ');scheduleRender()" title="' + escapeHtml(entry.title) + '">' +
+                '<span class="list-rank">' + (idx + 1) + '.</span>' +
+                '<div><div class="list-title">' + escapeHtml(entry.title) + '</div><div class="list-author">' + escapeHtml(entry.author) + '</div></div>' +
+                '<span class="list-score">' + Math.round(entry.score * 10000) / 100 + '</span>' +
+                '</button>';
+        });
+        html += '</div>';
+    } else {
+        html += '<div class="list-empty">No neighbours precomputed.</div>';
+    }
+    side.innerHTML = html;
+}
+function renderVibePanel(side){
+    side.innerHTML = '<h2 class="list-heading">Vibe search results</h2><p class="list-sub">Top matches — tap a row to fly to the book.</p>';
+    side.innerHTML += '<div class="list-wrap">';
+    state.vibeResults.slice(0, 20).forEach((r, idx) => {
+        side.innerHTML += '<button class="list-row" onclick="select(' + r.row + ');flyTo(' + r.row + ');scheduleRender()" title="' + escapeHtml(r.title) + '">' +
+            '<span class="list-rank">' + (idx + 1) + '.</span>' +
+            '<div><div class="list-title">' + escapeHtml(r.title) + '</div><div class="list-author">' + escapeHtml(r.author) + '</div></div>' +
+            '<span class="list-score">' + (r.cosine !== undefined ? r.cosine.toFixed(2) : '') + '</span>' +
+            '</button>';
+    });
+    side.innerHTML += '</div>';
+    side.innerHTML += '<button style="margin-top:10px" onclick="clearVibe()">Clear results</button>';
+}
+function clearVibe(){
+    state.vibeActive = false;
+    state.vibeResults = [];
+    state.vibeHighlight = new Set();
+    document.getElementById("vibeMsg").textContent = "Ready";
+    document.getElementById("vibeProg").style.width = "0%";
+    renderPanel(state);
+    scheduleRender();
+}
+function clearAll(){
+    state.vibeActive = false;
+    state.vibeResults = [];
+    state.vibeHighlight = new Set();
+    state.sel = -1;
+    state.hov = -1;
+    history.replaceState(null, document.title, location.pathname + location.search);
+    renderPanel(state);
+    scheduleRender();
+}
+
+window.__selectCalls = 0;
+function selectCore(i){
+    state.sel = i;
+    flyTo(i);
+    renderPanel(state);
+}
+function select(i){
+    window.__selectCalls++;
+    selectCore(i);
+    updateHash();
+}
+function clearSelection(){
+    state.sel = -1;
+    state.hov = -1;
+    history.replaceState(null, document.title, location.pathname + location.search);
+    renderPanel(state);
+    scheduleRender();
+}
+function flyTo(i){
+    const b = state.books[i];
+    view.cx = b.x; view.cy = b.y;
+    view.userMoved = true;
+    scheduleRender();
+}
+let grid = null, gridCell = 0, gridCols = 0, gridRows = 0;
+function buildGrid(){
+    if(!state.books) return;
+    const cs = window.__canvasSize || {W:0,H:0};
+    const s = view.fitS || 1;
+    gridCell = 12 / s;
+    gridCols = Math.ceil((state.x1 - state.x0) / gridCell) + 2;
+    gridRows = Math.ceil((state.y1 - state.y0) / gridCell) + 2;
+    grid = new Array(gridCols * gridRows);
+    for(let i = 0; i < grid.length; i++) grid[i] = [];
+    for(let i = 0; i < state.books.length; i++){
+        const b = state.books[i];
+        if(!visible(b)) continue;
+        const gx = Math.floor((b.x - state.x0) / gridCell), gy = Math.floor((b.y - state.y0) / gridCell);
+        const ci = gx * gridRows + gy;
+        if(ci >= 0 && ci < grid.length) grid[ci].push(i);
+    }
+}
+function hitGrid(mx, my){
+    if(!grid) return -1;
+    const dx = (mx - W/2) / view.s + view.cx;
+    const dy = view.cy - (my - H/2) / view.s;
+    const gx = Math.floor((dx - state.x0) / gridCell), gy = Math.floor((dy - state.y0) / gridCell);
+    let best = -1, bd = 90;
+    for(let ox = -1; ox <= 1; ox++){
+        for(let oy = -1; oy <= 1; oy++){
+            const ci = (gx + ox) * gridRows + (gy + oy);
+            if(ci < 0 || ci >= grid.length) continue;
+            for(const i of grid[ci]){
+                const b = state.books[i];
+                if(!visible(b)) continue;
+                const [x, y] = project(b);
+                const d = (x - mx) ** 2 + (y - my) ** 2;
+                if(d < bd) { bd = d; best = i; }
+            }
+        }
+    }
+    return best;
+}
+let lastGridScale = 0;
+function ensureGrid(){
+    if(!grid || Math.abs(view.s - lastGridScale) > view.s * 0.1) { buildGrid(); lastGridScale = view.s; }
+}
+const tip = document.getElementById("tip");
+const ptrs = new Map(); let lastDist = 0;
+let dragStart = null, dragMoved = false;
+canvas.addEventListener('pointerdown', e => {
+    try { canvas.setPointerCapture(e.pointerId); } catch(e) {}
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    dragStart = [e.clientX, e.clientY];
+    dragMoved = false;
+    lastDist = 0;
+});
+canvas.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId);
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 1) {
+        const dx = e.clientX - dragStart[0];
+        const dy = e.clientY - dragStart[1];
+        if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
+        panBy(e.clientX - prev[0], e.clientY - prev[1]);
+    } else if (ptrs.size === 2) {
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), r = canvas.getBoundingClientRect();
+        if (lastDist) zoomAt(d / lastDist, (a[0]+b[0])/2 - r.left, (a[1]+b[1])/2 - r.top);
+        lastDist = d;
+    }
+});
+let hoverRAF = null;
+canvas.addEventListener('pointermove', e => {
+    if (ptrs.size !== 0) return;
+    if (hoverRAF) return;
+    hoverRAF = requestAnimationFrame(() => {
+        hoverRAF = null;
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        ensureGrid();
+        const h = hitGrid(mx, my);
+        if (h !== state.hov) { state.hov = h; }
+        if (h >= 0) {
+            const book = state.books[h];
+            tip.style.display = "block";
+            tip.style.left = Math.min(mx + 14, W - 230) + "px";
+            tip.style.top = (my + 14) + "px";
+            tip.textContent = book.title + " — " + book.author;
+        } else tip.style.display = "none";
+    });
+});
+['pointerup','pointercancel'].forEach(t => canvas.addEventListener(t, e => {
+    ptrs.delete(e.pointerId); lastDist = 0;
+    if (dragStart && !dragMoved) {
+        const r = canvas.getBoundingClientRect();
+        ensureGrid();
+        const h = hitGrid(e.clientX - r.left, e.clientY - r.top);
+        if (h >= 0) select(h); else clearSelection();
+    }
+    dragStart = null; dragMoved = false;
+}));
+canvas.addEventListener('wheel', e => { e.preventDefault(); const [px, py] = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), px, py); }, { passive: false });
+document.getElementById("zi").onclick = () => { zoomAt(1.5, W/2, H/2); };
+document.getElementById("zo").onclick = () => { zoomAt(1 / 1.5, W/2, H/2); };
+document.getElementById("zr").onclick = () => { resetView(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { clearAll(); toggleAbout(); } });
+
+// ---------- S3: Phone view interactions ----------
+const sideEl = document.getElementById("side");
+const sheetHandle = document.querySelector(".sheetHandle");
+let sheetY = 0, sheetDragStart = 0, sheetOpen = false;
+function setSheetOpen(open){
+    sheetOpen = open;
+    if(sideEl) sideEl.classList.toggle("open", open);
+    document.body.classList.toggle("sheet-open", open);
+    if(window.innerWidth < 760){
+        if(open){
+            renderPanel(state);
+        }
+    }
+}
+function toggleSheet(){ setSheetOpen(!sheetOpen); }
+if(sheetHandle){
+    sheetHandle.addEventListener("click", toggleSheet);
+    sheetHandle.addEventListener("pointerdown", e=>{
+        sheetDragStart = e.clientY;
+        sheetY = sheetOpen ? 0 : 100;
+    });
+    window.addEventListener("pointermove", e=>{
+        if(sheetDragStart === 0) return;
+        const dy = e.clientY - sheetDragStart;
+        if(!sheetOpen && dy > 60){ setSheetOpen(true); sheetDragStart = 0; }
+        else if(sheetOpen && dy < -60){ setSheetOpen(false); sheetDragStart = 0; }
+    }, {passive:true});
+    window.addEventListener("pointerup", ()=>{ sheetDragStart = 0; });
+}
+// Close sheet when tapping map outside points
+canvas.addEventListener('pointerup', e=>{
+    if(window.innerWidth >= 760) return;
+    const r = canvas.getBoundingClientRect();
+    const h = hitGrid(e.clientX - r.left, e.clientY - r.top);
+    if(sheetOpen && h < 0) setSheetOpen(false);
+});
+
+document.getElementById("q").addEventListener("input", e => {
+    state.term = e.target.value.trim().toLowerCase();
+    if (state.term) {
+        const m = state.books.map((b, i) => i).filter(i => matches(state.books[i]) && visible(state.books[i]));
+        if (m.length === 0) {
+            document.getElementById("sideContent").innerHTML = '<div class="muted">Not on this map: it covers popular books only.</div><a href="https://openlibrary.org/search?q=' + encodeURIComponent(state.term) + '" target="_blank" rel="noopener">Search Open Library for "' + escapeHtml(state.term) + '"</a>';
+            return;
+        }
+        if (m.length === 1) { select(m[0]); return; }
+    }
+    rebuildVisible();
+});
+document.getElementById("aboutBtn").onclick = () => toggleAbout();
+function toggleAbout(){
+    const a = document.getElementById("about");
+    a.style.display = a.style.display === "flex" ? "none" : "flex";
+    if (a.style.display === "flex" && state.bookCount) {
+        document.getElementById("aboutCount").textContent = state.bookCount.toLocaleString();
+        document.getElementById("taglineCount").textContent = state.bookCount.toLocaleString();
+    }
+}
+function escapeHtml(s){
+    return String(s).replace(/[<>&"']/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+document.getElementById("vibeBtn").onclick = vibeSearch;
+document.getElementById("vibeQ").addEventListener("keypress", e => {
+    if (e.key === "Enter") vibeSearch();
+});
+function toggleFiltersSheet(){
+    const s = document.getElementById("filtersSheet");
+    s.style.display = s.style.display === "flex" ? "none" : "flex";
+}
+document.getElementById("filtersBtn").onclick = toggleFiltersSheet;
+const ssw = document.getElementById("sheetSwitch");
+if (ssw) ssw.onclick = toggleChildrens;
+function showAllFilters(){ state.selectedGenres.clear(); state.childrensHidden = false; rebuildVisible(); }
+const ssba = document.getElementById("sheetShowAll");
+if (ssba) ssba.onclick = showAllFilters;
+
+state.vibeModel = null;
+state.vibeTokenizer = null;
+state.vibeReady = false;
+state.vibeRequestId = 0;
+async function loadVibe(){
+    if (!VIBE_ENABLED) { state.vibeReady = false; return; }
+    if (state.vibeReady) return;
+    const msg = document.getElementById("vibeMsg");
+    const progEl = document.getElementById("vibeProg");
+    msg.textContent = "Loading model…";
+    try{
+        const mod = await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1");
+        const { AutoTokenizer, AutoModel } = mod;
+        progEl.style.width = "20%";
+        msg.textContent = "Downloading BGE model…";
+        const progress = (p) => {
+            try{
+                const loaded = p.loaded || 0;
+                const total = p.totalSize || 0;
+                if (total > 0) {
+                    const mb = Math.round(loaded / 1048576);
+                    const tb = Math.round(total / 1048576);
+                    msg.textContent = "Loading model… " + mb + " MB of " + tb + " MB";
+                    progEl.style.width = Math.min(100, Math.round(loaded / total * 100)) + "%";
+                }
+            }catch(e){}
+        };
+        state.vibeTokenizer = await AutoTokenizer.from_pretrained("Xenova/bge-small-en-v1.5", { progress_callback: progress });
+        progEl.style.width = "60%";
+        state.vibeModel = await AutoModel.from_pretrained("Xenova/bge-small-en-v1.5", { progress_callback: progress });
+        state.vibeReady = true;
+        progEl.style.width = "100%";
+        msg.textContent = "Ready";
+    } catch(e){
+        console.error(e);
+        msg.textContent = "Vibe search unavailable — the model could not be loaded. The rest of the page keeps working.";
+        progEl.style.width = "100%";
+    }
+}
+function quantizeVec(v){
+    const max = Math.max(...v.map(Math.abs));
+    const scale = max / 127 || 1;
+    return new Int8Array(v.map(x => Math.round(x / scale)));
+}
+
+async function vibeSearch(){
+    if (!VIBE_ENABLED) { return; }
+    await loadVibe();
+    if (!state.vibeReady) { 
+        const side = document.getElementById("sideContent");
+        side.innerHTML = '<div class="muted">Vibe search is disabled.</div>';
+        return; 
+    }
+    const q = document.getElementById("vibeQ").value.trim();
+    if (!q) return;
+    const side = document.getElementById("sideContent");
+    const msg = document.getElementById("vibeMsg");
+    const progEl = document.getElementById("vibeProg");
+    // Clear previous vibe state at the start of every search
+    state.vibeActive = false;
+    state.vibeResults = [];
+    state.vibeHighlight = new Set();
+    renderPanel(state);
+    scheduleRender();
+    // Request ID so only the latest search can write results
+    const requestId = ++state.vibeRequestId;
+    window.__lastVibeRequestId = requestId;
+    side.innerHTML = '<div class="muted">Computing…</div>';
+    msg.textContent = "Searching…";
+    try{
+        const prefixed = "Represent this sentence for searching relevant passages: " + q;
+        const tokens = await state.vibeTokenizer(prefixed, { padding: true, truncation: true, return_tensors: "xenova" });
+        const out = await state.vibeModel(tokens);
+        const embData = out.last_hidden_state.data;
+        const mask = tokens.attention_mask.data;
+        const dim = embData.length / mask.length;
+        // CLS pooling: first token embedding (bge-small-en-v1.5 uses CLS per model config)
+        const qv = new Float32Array(dim);
+        for(let i = 0; i < dim; i++) qv[i] = embData[i];  // first token (CLS)
+        const norm = Math.sqrt(qv.reduce((a, v) => a + v * v, 0));
+        if (norm > 0) {
+            for(let i = 0; i < qv.length; i++) qv[i] /= norm;
+        }
+        // Abort if a newer search started while this one was in flight
+        if (requestId !== state.vibeRequestId) return;
+        // Debug: expose query vector diagnostics
+        window.__lastVibeQuery = Array.from(qv);
+        window.__lastVibeQueryL2 = Math.sqrt(qv.reduce((a,v)=>a+v*v,0));
+        window.__lastVibeQueryNaN = qv.some(x => !Number.isFinite(x));
+        window.__lastVibeQueryFirst8 = qv.slice(0,8).map(x=>Math.round(x*10000)/10000);
+        window.__lastVibeQueryText = q;
+        window.__lastVibeQueryPrefixed = prefixed;
+        // Validate query vector
+        if (!qv || qv.length === 0) throw new Error("empty query vector");
+        if (qv.every(x => x === 0)) throw new Error("all-zero query vector");
+        if (qv.some(x => !Number.isFinite(x))) throw new Error("NaN in query vector");
+        const q8 = quantizeVec(qv);
+        const n = state.q8Ids ? state.q8Ids.length : 0;
+        const q8idToRow = {};
+        if (state.q8Ids) {
+            state.q8Ids.forEach((wk, i) => {
+                const shardRow = state.shards[wk] ? state.shards[wk].row : null;
+                if (shardRow !== null) q8idToRow[i] = shardRow;
+            });
+        }
+        const best = [];
+        for(let i = 0; i < n; i++){
+            const start = i * state.q8Cols;
+            let dot = 0;
+            for(let d = 0; d < state.q8Cols; d++) dot += q8[d] * state.q8Data[start + d];
+            best.push({ i: i, score: dot });
+        }
+        best.sort((a, b) => b.score - a.score);
+        const top10Scores = best.slice(0, 10).map(b => b.score);
+        window.__lastVibeScores = top10Scores;
+        // Debug: raw scores of first 5 rows
+        window.__lastVibeRawScores5 = best.slice(0,5).map(b=>({i:b.i, score: Math.round(b.score*10000)/10000}));
+        window.__lastVibeTop10 = best.slice(0,10).map(b=>({i:b.i, score: Math.round(b.score*10000)/10000}));
+        const top20 = best.slice(0, 20);
+        const highlight = new Set();
+        const results = [];
+        top20.forEach(b => {
+            const row = q8idToRow[b.i];
+            if (row === undefined || row === null) return;
+            highlight.add(row);
+            results.push({ row: row, title: state.books[row].title, author: state.books[row].author, score: b.score });
+        });
+        // Check for scoring failure
+        if (results.length === 0) throw new Error("no results matched any book rows");
+        const scores = results.map(r => r.score);
+        if (scores.every(s => !Number.isFinite(s))) throw new Error("all scores are NaN");
+        if (scores.length > 1 && scores.every((s, i) => i === 0 || s === scores[0])) throw new Error("all scores are equal");
+        // Abort if a newer search started while this one was in flight
+        if (requestId !== state.vibeRequestId) return;
+        // Compute true cosine similarity: qv (unit) dot dequantised row (int8 * scale), normalised
+        const q8Scale = state.q8Scale || 1;
+        const resultsWithCosine = results.map(r => {
+            const b = state.books[r.row];
+            // Find the q8 index for this row
+            let q8Idx = -1;
+            if (state.q8Ids) {
+                for(let i = 0; i < state.q8Ids.length; i++){
+                    if (state.q8Ids[i] === b.work_key) { q8Idx = i; break; }
+                }
+            }
+            let cosine = 0;
+            if (q8Idx >= 0) {
+                const start = q8Idx * state.q8Cols;
+                let dot = 0, rowNormSq = 0;
+                for(let d = 0; d < state.q8Cols; d++){
+                    const val = state.q8Data[start + d] * q8Scale;
+                    dot += qv[d] * val;
+                    rowNormSq += val * val;
+                }
+                const rowNorm = Math.sqrt(rowNormSq);
+                cosine = rowNorm > 0 ? dot / rowNorm : 0;  // qv is already unit length
+            }
+            return { ...r, cosine: Math.round(cosine * 100) / 100 };
+        });
+        state.vibeResults = resultsWithCosine;
+        state.vibeHighlight = highlight;
+        state.vibeActive = true;
+        renderPanel(state);
+        msg.textContent = "Ready";
+        progEl.style.width = "100%";
+        scheduleRender();
+    } catch(e) {
+        console.error(e);
+        const reason = String(e.message || e);
+        msg.textContent = "Vibe search failed: " + reason;
+        side.innerHTML = '<div class="muted">Vibe search failed: ' + escapeHtml(reason) + '</div>';
+        state.vibeActive = false;
+        state.vibeResults = [];
+        state.vibeHighlight = new Set();
+        renderPanel(state);
+        scheduleRender();
+    }
+}
+
+function hashToState(){
+    try{
+    const h = location.hash.slice(1);
+    if (!h) return;
+    const parts = h.split("&");
+    let wk = null;
+    let z = null;
+    let tx = null;
+    let ty = null;
+    parts.forEach(p => {
+        const eq = p.indexOf("=");
+        if (eq < 0) return;
+        const k = p.slice(0, eq);
+        const v = p.slice(eq + 1);
+        if (k === "wk") wk = decodeURIComponent(v);
+        if (k === "z") z = parseFloat(v);
+        if (k === "tx") tx = parseFloat(v);
+        if (k === "ty") ty = parseFloat(v);
+    });
+    if (wk && state.shards && state.shards[wk]) {
+        const row = state.shards[wk].row;
+        select(row);
+        if (z) {
+            view.s = z; view.cx = (tx || 0); view.cy = (ty || 0);
+            view.userMoved = true;
+            scheduleRender();
+        }
+    }
+    } catch(e) {
+        showError("hash: " + e.message);
+    }
+}
+function updateHash(){
+    if (state.sel < 0) return;
+    const b = state.books[state.sel];
+    location.hash = "wk=" + encodeURIComponent(b.work_key || "") + "&z=" + view.s.toFixed(3) + "&tx=" + view.cx.toFixed(1) + "&ty=" + view.cy.toFixed(1);
+}
+window.__view = view;
+Object.defineProperty(window, "__canvasSize", { get: () => ({ W, H }) });
+window.__screenPos = (rowIndex) => {
+    if (!state.books || rowIndex < 0 || rowIndex >= state.books.length) return null;
+    const b = state.books[rowIndex];
+    return toScreen(b.x, b.y);
+};
+window.__allScreenPos = () => {
+    if (!state.books) return null;
+    const out = [];
+    for (let i = 0; i < state.books.length; i++) {
+        const b = state.books[i];
+        const p = toScreen(b.x, b.y);
+        out.push([i, p[0], p[1]]);
+    }
+    return out;
+};
+window.__visibleCount = () => state.visibleCount;
+window.__selectCalls = window.__selectCalls || 0;
+window.__mapReady = false;
+
+const ro = new ResizeObserver(() => {
+  sizeCanvas();
+  if (bounds) {
+    const nf = fitScale();
+    if (!view.userMoved) fitView();
+    else { view.s *= nf / view.fitS; view.fitS = nf; }
+  }
+  requestFull();
+});
+ro.observe(canvas.parentElement);
+
+requestAnimationFrame(() => { sizeCanvas(); if (state.loaded) scheduleRender(); });
+init();
+
+// Touch handlers for mobile: tap outside sheet to close, swipe down on sheet to close
+let touchStartY = 0;
+document.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches[0].clientY;
+    const side = document.getElementById('side');
+    if (side && side.classList.contains('open')) {
+        const rect = side.getBoundingClientRect();
+        if (e.touches[0].clientX < rect.left || e.touches[0].clientY < rect.top || e.touches[0].clientY > rect.bottom) {
+            const btn = side.querySelector('[aria-label="Close"]') || side.querySelector('.sheetClose');
+            if (btn) btn.click();
+        }
+    }
+}, {passive: false});
+
+document.addEventListener('touchend', (e) => {
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (dy > 60) {
+        const side = document.getElementById('side');
+        const btn = side && side.querySelector('[aria-label="Close"]') || side && side.querySelector('.sheetClose');
+        if (btn) btn.click();
+    }
+});
+
+</script>
+</body>
+</html>
+
