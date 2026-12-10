@@ -118,6 +118,8 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
   .list-row{display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);background:none;border:0;cursor:pointer;width:100%;text-align:left}
   .list-row:last-child{border-bottom:none}
   .list-row .list-rank{font-size:12px;color:var(--muted);min-width:2rem;font-variant-numeric:tabular-nums}
+  .list-row .list-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin:0 6px;border:1px solid rgba(0,0,0,0.3)}
+  .list-row.hovered{background:rgba(59,91,219,0.15)}
   .list-row .list-title{font-weight:600;color:var(--text);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .list-row .list-author{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .list-row .list-score{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -139,7 +141,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <script>
 const BASE_URL=new URL((document.querySelector('meta[name="data-base"]')||{getAttribute:function(){return "/data/web/"}}).getAttribute("content"),document.baseURI).href;
-let state={coords:null,genreIds:null,coarseIds:null,fineIds:null,popularity:null,isChildrens:null,meta:null,regionNames:null,clusterLabels:null,books:null,manifest:null,bookCount:null,width:0,height:0,dpr:1,sel:-1,hov:-1,hidden:new Set(),childrensHidden:false,selectedGenres:new Set(),term:"",loaded:false,vibeActive:false,vibeResults:[],vibeHighlight:new Set(),visibleMask:null,visibleCount:0,x0:0,x1:0,y0:0,y1:0};
+let state={coords:null,genreIds:null,coarseIds:null,fineIds:null,popularity:null,isChildrens:null,meta:null,regionNames:null,clusterLabels:null,books:null,manifest:null,bookCount:null,width:0,height:0,dpr:1,sel:-1,hov:-1,hidden:new Set(),childrensHidden:false,selectedGenres:new Set(),term:"",loaded:false,vibeActive:false,vibeResults:[],vibeHighlight:new Set(),visibleMask:null,visibleCount:0,x0:0,x1:0,y0:0,y1:0,connLinks:[],connLoading:false,connError:null,connAnim:null,connHoverRow:-1};
 const VIBE_ENABLED = true;
 
 window.onerror = function(msg, url, line, col, error) {
@@ -340,8 +342,8 @@ function paletteU32(){
   const pal = new Uint32Array(state.meta.genre_names.length);
   for(let g=0; g<state.meta.genre_names.length; g++){
     const c = hexToRgb(genreColor(g));
-    const a = Math.round(0.85*255);
-    pal[g] = (a<<24) | (c.b<<16) | (c.g<<8) | c.r;   // little-endian RGBA
+    const a = 255;
+    pal[g] = (a<<24) | (c.b<<16) | (c.g<<8) | c.r;
   }
   return pal;
 }
@@ -357,7 +359,16 @@ function startFullRender(){
   const baseRad = Math.max(1.0, Math.min(2, 3/view.s));
   const r2 = renderDpr;
   const pal = paletteU32();
-  // Subsample when zoomed out (view.s large): skip points to reduce overdraw
+  // Filtered palette: 12% intensity over map background
+  const bgR=20, bgG=22, bgB=26;
+  const fPal = new Uint32Array(state.meta.genre_names.length);
+  for(let g=0; g<state.meta.genre_names.length; g++){
+    const c = hexToRgb(genreColor(g));
+    const fr = Math.round(0.12*c.r + 0.88*bgR);
+    const fg = Math.round(0.12*c.g + 0.88*bgG);
+    const fb = Math.round(0.12*c.b + 0.88*bgB);
+    fPal[g] = (255<<24) | (fb<<16) | (fg<<8) | fr;
+  }
   const sub = view.s > 20 ? 4 : (view.s > 5 ? 2 : 1);
   fullPosX = new Int32Array(state.books.length);
   fullPosY = new Int32Array(state.books.length);
@@ -367,7 +378,7 @@ function startFullRender(){
   const d32 = new Uint32Array(fullImg.data.buffer);
   for(let i=0;i<state.books.length;i++){
     const b = state.books[i];
-    if(!state.visibleMask || state.visibleMask[b.i] !== 1) continue;
+    const isVisible = state.visibleMask && state.visibleMask[b.i] === 1;
     const sx = W/2 + (b.x - view.cx)*view.s;
     const sy = H/2 - (b.y - view.cy)*view.s;
     if(sx < -baseRad-2 || sy < -baseRad-2 || sx > W+baseRad+2 || sy > H+baseRad+2) continue;
@@ -376,7 +387,7 @@ function startFullRender(){
     fullOrder.push(i);
     fullPosX[i] = ((sx * r2 + 0.5) | 0);
     fullPosY[i] = ((sy * r2 + 0.5) | 0);
-    fullPosColor[i] = pal[b.genre];
+    fullPosColor[i] = isVisible ? pal[b.genre] : fPal[b.genre];
     n++;
   }
   fullTotal = n;
@@ -438,18 +449,28 @@ function renderSimple(){
   const rW = Math.round(W*renderDpr), rH = Math.round(H*renderDpr);
   const d32 = new Uint32Array(rW * rH);
   const pal = paletteU32();
+  // Filtered palette: 12% intensity over map background
+  const bgR=20, bgG=22, bgB=26;
+  const fPal = new Uint32Array(state.meta.genre_names.length);
+  for(let g=0; g<state.meta.genre_names.length; g++){
+    const c = hexToRgb(genreColor(g));
+    const fr = Math.round(0.12*c.r + 0.88*bgR);
+    const fg = Math.round(0.12*c.g + 0.88*bgG);
+    const fb = Math.round(0.12*c.b + 0.88*bgB);
+    fPal[g] = (255<<24) | (fb<<16) | (fg<<8) | fr;
+  }
   const baseRad = Math.max(1.0, Math.min(2, 3/view.s));
   const rad = Math.max(1, Math.round(baseRad * renderDpr / 2));
   const hw = rad;
   let count = 0;
   for(let i=0;i<state.books.length;i++){
     const b = state.books[i];
-    if(!state.visibleMask || state.visibleMask[b.i] !== 1) continue;
+    const isVisible = state.visibleMask && state.visibleMask[b.i] === 1;
     const sx = W/2 + (b.x - view.cx)*view.s;
     const sy = H/2 - (b.y - view.cy)*view.s;
     const cx = Math.round(sx * renderDpr), cy = Math.round(sy * renderDpr);
     if(cx < -hw || cx >= rW + hw || cy < -hw || cy >= rH + hw) continue;
-    const color = pal[b.genre];
+    const color = isVisible ? pal[b.genre] : fPal[b.genre];
     const x0 = Math.max(0, cx - hw), x1 = Math.min(rW - 1, cx + hw);
     const y0 = Math.max(0, cy - hw), y1 = Math.min(rH - 1, cy + hw);
     for(let y = y0; y <= y1; y++){
@@ -983,10 +1004,144 @@ function render(){
   }
   window.__frameProfile.bitmap += performance.now() - tBmp;
   drawLabelsOverlays();
+  drawConnections();
   window.__frameProfile.count++;
   const t1 = performance.now();
   const accounted = window.__frameProfile.points + window.__frameProfile.labels;
   window.__frameProfile.other += (t1 - t0) - accounted;
+}
+// ---------- Connection lines overlay ----------
+function drawConnections(){
+  if (state.sel < 0 || !state.connLinks || state.connLinks.length === 0) return;
+  const selB = state.books[state.sel];
+  if (!selB) return;
+  const t0 = performance.now();
+  const fadeMs = 250;
+  const connStart = state.connAnimStart || t0;
+  const fade = Math.min(1, (t0 - connStart) / fadeMs);
+  ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
+  ctx.fillStyle = "rgba(16, 18, 22, 0.5)";
+  ctx.fillRect(0, 0, W * renderDpr, H * renderDpr);
+  window.__connLabelRects = [];
+  for (const link of state.connLinks) {
+    const nb = state.books[link.row];
+    if (!nb) continue;
+    const cFrom = hexToRgb(link.colorFrom);
+    const cTo = hexToRgb(link.colorTo);
+    const grad = ctx.createLinearGradient(link.x1 * renderDpr, link.y1 * renderDpr, link.x2 * renderDpr, link.y2 * renderDpr);
+    grad.addColorStop(0, `rgb(${cFrom.r},${cFrom.g},${cFrom.b})`);
+    grad.addColorStop(1, `rgb(${cTo.r},${cTo.g},${cTo.b})`);
+    ctx.beginPath();
+    ctx.moveTo(link.x1 * renderDpr, link.y1 * renderDpr);
+    ctx.lineTo(link.x2 * renderDpr, link.y2 * renderDpr);
+    ctx.lineWidth = (link.width + 2) * renderDpr;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(10, 12, 16, 0.65)";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(link.x1 * renderDpr, link.y1 * renderDpr);
+    ctx.lineTo(link.x2 * renderDpr, link.y2 * renderDpr);
+    ctx.lineWidth = link.width * renderDpr;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = grad;
+    ctx.globalAlpha = 0.95 * fade;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  const [sx, sy] = toScreen(selB.x, selB.y);
+  const selColor = hexToRgb(genreColor(selB.genre));
+  ctx.shadowBlur = 14 * renderDpr;
+  ctx.shadowColor = selColor;
+  ctx.beginPath();
+  ctx.arc(sx * renderDpr, sy * renderDpr, 8 * renderDpr, 0, 2 * Math.PI);
+  ctx.fillStyle = `rgb(${selColor.r},${selColor.g},${selColor.b})`;
+  ctx.globalAlpha = fade;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(sx * renderDpr, sy * renderDpr, 8 * renderDpr, 0, 2 * Math.PI);
+  ctx.lineWidth = 2 * renderDpr;
+  ctx.strokeStyle = "#fff";
+  ctx.globalAlpha = fade;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  for (const link of state.connLinks) {
+    const nb = state.books[link.row];
+    if (!nb) continue;
+    const [nx, ny] = toScreen(nb.x, nb.y);
+    const nbColor = hexToRgb(genreColor(nb.genre));
+    const isHover = state.connHoverRow === link.row;
+    const dotRadius = (isHover ? 6 : 5) * renderDpr;
+    const ringWidth = (isHover ? 3 : 2) * renderDpr;
+    ctx.beginPath();
+    ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius, 0, 2 * Math.PI);
+    ctx.fillStyle = "#0a0c10";
+    ctx.globalAlpha = fade;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius - 1, 0, 2 * Math.PI);
+    ctx.fillStyle = `rgb(${nbColor.r},${nbColor.g},${nbColor.b})`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius, 0, 2 * Math.PI);
+    ctx.lineWidth = ringWidth;
+    ctx.strokeStyle = `rgb(${nbColor.r},${nbColor.g},${nbColor.b})`;
+    ctx.globalAlpha = fade;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  let labelCount = 0;
+  const maxLabels = 9;
+  const selTitle = selB.title.length > 30 ? selB.title.slice(0, 27) + "..." : selB.title;
+  ctx.font = "bold 13px system-ui,sans-serif";
+  const selW = ctx.measureText(selTitle).width + 10;
+  const selH = 13 + 6;
+  const selX = sx * renderDpr;
+  const selY = sy * renderDpr - 12 * renderDpr;
+  if (labelCount < maxLabels && !checkLabelOverlap(selX - selW/2, selY - selH/2, selW, selH)) {
+    drawHaloText(selTitle, selX, selY, "bold 13px system-ui,sans-serif", fade);
+    labelCount++;
+  }
+  const sortedLinks = [...state.connLinks].sort((a, b) => (b.score || 0) - (a.score || 0));
+  for (const link of sortedLinks) {
+    if (labelCount >= maxLabels) break;
+    const nb = state.books[link.row];
+    if (!nb) continue;
+    const title = nb.title.length > 30 ? nb.title.slice(0, 27) + "..." : nb.title;
+    ctx.font = "12px system-ui,sans-serif";
+    const w = ctx.measureText(title).width + 10;
+    const h = 12 + 6;
+    const [nx, ny] = toScreen(nb.x, nb.y);
+    const x = nx * renderDpr;
+    const y = ny * renderDpr - 10 * renderDpr;
+    if (!checkLabelOverlap(x - w/2, y - h/2, w, h)) {
+      drawHaloText(title, x, y, "12px system-ui,sans-serif", fade * 0.9);
+      labelCount++;
+    }
+  }
+}
+function checkLabelOverlap(x0, y0, w, h){
+  if (!window.__connLabelRects) window.__connLabelRects = [];
+  for (const r of window.__connLabelRects){
+    if (x0 < r[2] && x0 + w > r[0] && y0 < r[3] && y0 + h > r[1]) return true;
+  }
+  window.__connLabelRects.push([x0, x0 + w, y0, y0 + h]);
+  return false;
+}
+function drawHaloText(text, x, y, font, alpha){
+  ctx.save();
+  ctx.font = font;
+  ctx.fillStyle = "#fff";
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = "#0a0c10";
+  ctx.lineWidth = 3 * renderDpr;
+  ctx.lineJoin = "round";
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 function zoomAt(factor, px, py) {
   fullActive = false;
@@ -1065,16 +1220,20 @@ function renderBookPanel(state){
     if(b.blurb) html += '<p style="text-align:left;margin:10px 0">' + escapeHtml(b.blurb) + '</p>';
     if(b.subjects && b.subjects.length) html += '<p class="list-sub" style="margin-top:6px">Subjects: ' + b.subjects.slice(0, 8).map(s => escapeHtml(s)).join(", ") + '</p>';
     const nn = (b.neighbours || []).slice(0, 8);
+    const nnCount = b.neighbours ? b.neighbours.length : 0;
     if(nn.length){
         html += '<div class="list-heading" style="margin-top:14px">Similar books</div>';
+        html += '<p class="list-sub" style="font-size:11px;margin-top:2px">Lines connect to the ' + nnCount + ' most similar book' + (nnCount !== 1 ? 's' : '') + '. Thicker means more similar.</p>';
         html += '<div class="list-wrap">';
         nn.forEach((entry, idx) => {
             const row = indexMap ? indexMap[entry.id] : null;
+            const rowCls = (state.connHoverRow === row) ? ' hovered' : '';
             if(row === null || row === undefined) return;
-            html += '<button class="list-row" onclick="select(' + row + ');flyTo(' + row + ');scheduleRender()" title="' + escapeHtml(entry.title) + '">' +
+            html += '<button class="list-row' + rowCls + '" onclick="select(' + row + ')" title="' + escapeHtml(entry.title) + '">' +
                 '<span class="list-rank">' + (idx + 1) + '.</span>' +
+                '<span class="list-dot" style="background:' + genreColor(row) + '"></span>' +
                 '<div><div class="list-title">' + escapeHtml(entry.title) + '</div><div class="list-author">' + escapeHtml(entry.author) + '</div></div>' +
-                '<span class="list-score">' + Math.round(entry.score * 10000) / 100 + '</span>' +
+                '<span class="list-score">' + Math.round((entry.score||0) * 100) + '%</span>' +
                 '</button>';
         });
         html += '</div>';
@@ -1087,7 +1246,7 @@ function renderVibePanel(side){
     side.innerHTML = '<h2 class="list-heading">Vibe search results</h2><p class="list-sub">Top matches — tap a row to fly to the book.</p>';
     side.innerHTML += '<div class="list-wrap">';
     state.vibeResults.slice(0, 20).forEach((r, idx) => {
-        side.innerHTML += '<button class="list-row" onclick="select(' + r.row + ');flyTo(' + r.row + ');scheduleRender()" title="' + escapeHtml(r.title) + '">' +
+        side.innerHTML += '<button class="list-row" onclick="select(' + r.row + ')" title="' + escapeHtml(r.title) + '">' +
             '<span class="list-rank">' + (idx + 1) + '.</span>' +
             '<div><div class="list-title">' + escapeHtml(r.title) + '</div><div class="list-author">' + escapeHtml(r.author) + '</div></div>' +
             '<span class="list-score">' + (r.cosine !== undefined ? r.cosine.toFixed(2) : '') + '</span>' +
@@ -1119,17 +1278,18 @@ function clearAll(){
 window.__selectCalls = 0;
 function selectCore(i){
     state.sel = i;
-    flyTo(i);
     renderPanel(state);
 }
 async function select(i){
     const b = state.books[i];
     const needShard = !b.work_key;
-    // Increment immediately so interaction tests see select() was called
     window.__selectCalls++;
+    // Cancel any ongoing animation
+    if (state.connAnim) { cancelAnimationFrame(state.connAnim); state.connAnim = null; }
+    // Start loading connections (index.json) in parallel with shard
+    const connPromise = loadConnections(i);
     selectCore(i);
     updateHash();
-    // Load shard data on demand (async, non-blocking)
     if (needShard) {
         try {
             await loadIndex();
@@ -1141,10 +1301,125 @@ async function select(i){
             console.error("Failed to load shard for row " + i + ": " + e);
         }
     }
+    // Wait for connections and start camera animation
+    try {
+        await connPromise;
+    } catch(e) {
+        console.error("Failed to load connections for row " + i + ": " + e);
+        state.connError = String(e);
+    }
+    startConnAnimation(i);
 }
+
+function startConnAnimation(row){
+    const b = state.books[row];
+    if (!b) return;
+    // Compute target view: bounding box of selected book + neighbours, padded 22%
+    const neighbourRows = state.connLinks ? state.connLinks.map(l => l.row).filter(r => r !== row) : [];
+    const allRows = [row, ...neighbourRows];
+    let minX = b.x, maxX = b.x, minY = b.y, maxY = b.y;
+    for (const r of allRows) {
+        const rb = state.books[r];
+        if (!rb) continue;
+        minX = Math.min(minX, rb.x); maxX = Math.max(maxX, rb.x);
+        minY = Math.min(minY, rb.y); maxY = Math.max(maxY, rb.y);
+    }
+    const pad = 0.22;
+    const bw = maxX - minX, bh = maxY - minY;
+    minX -= bw * pad; maxX += bw * pad;
+    minY -= bh * pad; maxY += bh * pad;
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    // Fit scale into visible area
+    let minW = W, minH = H;
+    if (window.innerWidth < 760) {
+        // On mobile, subtract bottom sheet height
+        minH = Math.round(H * 0.6); // sheet takes 40%
+    }
+    const fitS = Math.min(minW * 0.9 / (maxX - minX), minH * 0.9 / (maxY - minY));
+    const targetS = Math.min(Math.max(fitS, view.fitS * 1.0), view.fitS * 60);
+    const startS = view.s;
+    const startCx = view.cx;
+    const startCy = view.cy;
+    const duration = 500;
+    const startT = performance.now();
+    state.connAnim = true;
+    window.__viewAnimating = true;
+    state.connAnimStart = performance.now();
+    function frame(){
+        if (!state.connAnim) return;
+        const elapsed = performance.now() - startT;
+        const t = Math.min(elapsed / duration, 1);
+        // Ease-in-out
+        const easing = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        view.s = startS + (targetS - startS) * easing;
+        view.cx = startCx + (cx - startCx) * easing;
+        view.cy = startCy + (cy - startCy) * easing;
+        view.userMoved = true;
+        scheduleRender();
+        if (t < 1) {
+            state.connAnim = requestAnimationFrame(frame);
+        } else {
+            state.connAnim = null;
+            window.__viewAnimating = false;
+            scheduleRender();
+        }
+    }
+    state.connAnim = requestAnimationFrame(frame);
+}
+
+async function loadConnections(selectedRow){
+    state.connLoading = true;
+    state.connError = null;
+    state.connLinks = [];
+    try {
+        await loadIndex();
+        if (!indexMap) throw new Error("index.json not available");
+        const b = state.books[selectedRow];
+        if (!b || !b.neighbours || b.neighbours.length === 0) {
+            state.connLoading = false;
+            return;
+        }
+        const links = [];
+        for (const entry of b.neighbours.slice(0, 8)) {
+            const row = indexMap[entry.id];
+            if (row === null || row === undefined) {
+                console.warn("Neighbour id missing from index.json: " + entry.id);
+                continue;
+            }
+            const nb = state.books[row];
+            if (!nb) continue;
+            const [x1, y1] = toScreen(b.x, b.y);
+            const [x2, y2] = toScreen(nb.x, nb.y);
+            const colorFrom = genreColor(b.genre);
+            const colorTo = genreColor(nb.genre);
+            const width = 1.5 + 3.5 * Math.min(Math.max((entry.score - 0.6) / 0.4, 0), 1);
+            links.push({ row: row, x1: x1, y1: y1, x2: x2, y2: y2, colorFrom: colorFrom, colorTo: colorTo, width: width, score: entry.score, title: nb.title, author: nb.author });
+        }
+        state.connLinks = links;
+        // Compute canvas pixel coordinates for __links exposure
+        window.__links = links.map(l => ({
+            row: l.row,
+            x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2,
+            colorFrom: l.colorFrom,
+            colorTo: l.colorTo,
+            width: l.width
+        }));
+        window.__sel = selectedRow;
+    } finally {
+        state.connLoading = false;
+    }
+}
+
 function clearSelection(){
+    state.connAnim = null;
+    window.__viewAnimating = false;
     state.sel = -1;
     state.hov = -1;
+    state.connLinks = [];
+    state.connError = null;
+    window.__links = [];
+    window.__sel = -1;
     history.replaceState(null, document.title, location.pathname + location.search);
     renderPanel(state);
     scheduleRender();
@@ -1234,6 +1509,18 @@ canvas.addEventListener('pointermove', e => {
         const mx = e.clientX - r.left, my = e.clientY - r.top;
         ensureGrid();
         const h = hitGrid(mx, my);
+        // Check if hovering a neighbour dot
+        let connHover = -1;
+        if (state.sel >= 0 && state.connLinks) {
+            for (const link of state.connLinks) {
+                const nb = state.books[link.row];
+                if (!nb) continue;
+                const [nx, ny] = toScreen(nb.x, nb.y);
+                const d = Math.hypot(mx - nx, my - ny);
+                if (d < 12) { connHover = link.row; break; }
+            }
+        }
+        if (connHover !== state.connHoverRow) { state.connHoverRow = connHover; renderPanel(state); }
         if (h !== state.hov) { state.hov = h; }
         if (h >= 0) {
             const book = state.books[h];
@@ -1241,7 +1528,7 @@ canvas.addEventListener('pointermove', e => {
             tip.style.left = Math.min(mx + 14, W - 230) + "px";
             tip.style.top = (my + 14) + "px";
             tip.textContent = book.title + " — " + book.author;
-        } else tip.style.display = "none";
+        } else if (connHover < 0) tip.style.display = "none";
     });
 });
 ['pointerup','pointercancel'].forEach(t => canvas.addEventListener(t, e => {
@@ -1258,7 +1545,34 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); const [px, py] = loc
 document.getElementById("zi").onclick = () => { zoomAt(1.5, W/2, H/2); };
 document.getElementById("zo").onclick = () => { zoomAt(1 / 1.5, W/2, H/2); };
 document.getElementById("zr").onclick = () => { resetView(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { clearAll(); toggleAbout(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (state.sel >= 0) { clearSelection(); } else { toggleAbout(); } } });
+
+// Panel row hover for connection highlight
+const sideContent = document.getElementById("sideContent");
+sideContent.addEventListener("mouseover", e => {
+    const row = e.target.closest(".list-row");
+    if (row) {
+        const rankEl = row.querySelector(".list-rank");
+        if (!rankEl) return;
+        const idx = parseInt(rankEl.textContent, 10) - 1;
+        const nn = (state.books[state.sel]?.neighbours || []).slice(0, 8);
+        const entry = nn[idx];
+        if (entry) {
+            const rowIdx = indexMap ? indexMap[entry.id] : null;
+            if (rowIdx !== null && rowIdx !== undefined && rowIdx !== state.connHoverRow) {
+                state.connHoverRow = rowIdx;
+                renderPanel(state);
+            }
+        }
+    }
+});
+sideContent.addEventListener("mouseout", e => {
+    const row = e.target.closest(".list-row");
+    if (row && state.connHoverRow !== -1) {
+        state.connHoverRow = -1;
+        renderPanel(state);
+    }
+});
 
 // ---------- S3: Phone view interactions ----------
 const sideEl = document.getElementById("side");
@@ -1630,6 +1944,9 @@ window.__allScreenPos = () => {
 window.__visibleCount = () => state.visibleCount;
 window.__selectCalls = window.__selectCalls || 0;
 window.__mapReady = false;
+window.__sel = -1;
+window.__links = [];
+window.__viewAnimating = false;
 
 const ro = new ResizeObserver(() => {
   sizeCanvas();
