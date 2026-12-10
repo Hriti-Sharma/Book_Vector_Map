@@ -139,7 +139,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <script>
 const BASE_URL=new URL((document.querySelector('meta[name="data-base"]')||{getAttribute:function(){return "/data/web/"}}).getAttribute("content"),document.baseURI).href;
-let state={coords:null,genreIds:null,coarseIds:null,fineIds:null,popularity:null,isChildrens:null,meta:null,regionNames:null,shards:null,clusterLabels:null,books:null,width:0,height:0,dpr:1,sel:-1,hov:-1,hidden:new Set(),childrensHidden:false,selectedGenres:new Set(),term:"",loaded:false,vibeActive:false,vibeResults:[],vibeHighlight:new Set(),visibleMask:null,visibleCount:0,x0:0,x1:0,y0:0,y1:0};
+let state={coords:null,genreIds:null,coarseIds:null,fineIds:null,popularity:null,isChildrens:null,meta:null,regionNames:null,clusterLabels:null,books:null,manifest:null,bookCount:null,width:0,height:0,dpr:1,sel:-1,hov:-1,hidden:new Set(),childrensHidden:false,selectedGenres:new Set(),term:"",loaded:false,vibeActive:false,vibeResults:[],vibeHighlight:new Set(),visibleMask:null,visibleCount:0,x0:0,x1:0,y0:0,y1:0};
 const VIBE_ENABLED = true;
 
 window.onerror = function(msg, url, line, col, error) {
@@ -157,16 +157,77 @@ window.onunhandledrejection = function(ev) {
 
 function prog(p,t){const el=document.getElementById("prog");const tEl=document.getElementById("progText");if(el)el.style.width=p+"%";if(tEl)tEl.textContent=t;}
 
-async function fetchWithRetry(path, maxRetries=3) {
-    const url = BASE_URL + path + (window.__DATA_V ? ("?v=" + window.__DATA_V) : "");
+// ---------- On-demand loading state ----------
+let indexMap = null;           // work_key -> row (loaded on demand)
+let rowToWorkKey = null;       // row -> work_key (built from indexMap)
+let indexLoading = false;
+let indexPromise = null;
+let q8DataLoaded = false;
+let q8Loading = false;
+let q8Promise = null;
+let shardCache = {};           // shardNum -> parsed shard array
+let shardsLoading = new Set(); // shardNums currently being fetched
+let shardsInFlightCount = 0;
+const MAX_SHARDS_IN_FLIGHT = 2;
+
+// Critical path tracking
+let criticalLoaded = 0;
+let criticalTotal = 0;
+let criticalBytes = 0;
+let slowLoadTimer = null;
+
+function showSlowConnection() {
+    if (slowLoadTimer) return;
+    const loader = document.getElementById("loader");
+    const progText = document.getElementById("progText");
+    if (progText) progText.textContent = "Still loading, slow connection… (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)";
+}
+
+function showCriticalError(file, msg) {
+    if (slowLoadTimer) { clearTimeout(slowLoadTimer); slowLoadTimer = null; }
+    const errMsg = document.getElementById("errMsg");
+    const err = document.getElementById("err");
+    if (errMsg) errMsg.textContent = "Failed to load " + file + ": " + msg;
+    if (err) err.style.display = "flex";
+    const loader = document.getElementById("loader");
+    if (loader) loader.classList.add("hidden");
+}
+
+// Fetch with retry + progress bytes tracking.
+// manifest.json is fetched WITHOUT ?v= cache busting (requirement #4).
+async function fetchWithRetry(path, maxRetries=3, trackBytes=true) {
+    const useHash = window.__DATA_V && path !== "manifest.json";
+    const url = BASE_URL + path + (useHash ? ("?v=" + window.__DATA_V) : "");
+    let lastErr = null;
     for(let i=0;i<maxRetries;i++){
         try{
             const res=await fetch(url);
-            if(res.ok) return res;
-        }catch(e){}
+            if(res.ok){
+                if (trackBytes) {
+                    const cl = res.headers.get("content-length");
+                    if (cl) criticalBytes += parseInt(cl, 10);
+                }
+                return res;
+            }
+            lastErr = new Error("HTTP " + res.status);
+        }catch(e){
+            lastErr = e;
+        }
         await new Promise(r=>setTimeout(r,500*(i+1)));
     }
-    throw new Error("Failed to fetch "+path+" after "+maxRetries+" retries");
+    throw lastErr || new Error("Failed to fetch "+path+" after "+maxRetries+" retries");
+}
+
+async function loadArrayWithRetry(path,dtype, trackBytes=true){
+    const res=await fetchWithRetry(path, 3, trackBytes);
+    const ab=await res.arrayBuffer();
+    switch(dtype){case"float32":return new Float32Array(ab);case"uint8":return new Uint8Array(ab);case"uint16":return new Uint16Array(ab);case"uint32":return new Uint32Array(ab);default:return new Uint8Array(ab);}
+}
+
+async function loadJSONWithRetry(path, trackBytes=true){
+    const res=await fetchWithRetry(path, 3, trackBytes);
+    const ab=await res.arrayBuffer();
+    return JSON.parse(new TextDecoder().decode(ab));
 }
 
 async function loadArray(path,dtype){
@@ -422,77 +483,101 @@ function forceSimpleRenderer(){
 }
 const FORCE_SIMPLE = forceSimpleRenderer();
 
+function updateTagline() {
+    if (state.bookCount) {
+        const el1 = document.getElementById("taglineCount");
+        const el2 = document.getElementById("aboutCount");
+        if (el1) el1.textContent = state.bookCount.toLocaleString();
+        if (el2) el2.textContent = state.bookCount.toLocaleString();
+    }
+}
+
 async function init(){
     try{
-        prog(10,"Loading coordinates 1/5…");
-        state.coords=await loadArray("coords.f32","float32");
-        const n=state.coords.length/2;
-        prog(20,"Loading metadata 2/5…");
-        state.genreIds=await loadArray("meta/genre_id.bin","uint8");
-        state.coarseIds=await loadArray("meta/coarse_cluster.bin","uint16");
-        state.fineIds=await loadArray("meta/fine_cluster.bin","uint16");
-        state.popularity=await loadArray("meta/popularity.bin","uint32");
-        state.isChildrens=await loadArray("meta/is_childrens.bin","uint8");
-        state.meta=await loadJSON("meta/meta.json");
-        state.regionNames=await loadJSON("region_names.json").catch(()=>null);
-        state.manifest=await loadJSON("manifest.json");
-        state.bookCount=state.manifest?state.manifest.num_books:null;
-        if(state.bookCount){
-            document.getElementById("taglineCount").textContent=state.bookCount.toLocaleString();
-            document.getElementById("aboutCount").textContent=state.bookCount.toLocaleString();
-        }
-        prog(30,"Loading quantized embeddings 3/5…");
-        const eqRes=await fetchWithRetry("embeddings_q8.bin");
-        const eqAb=await eqRes.arrayBuffer();
-        const eqView=new DataView(eqAb);
-        const scale=eqView.getFloat32(0,true);
-        const nRows=eqView.getInt32(4,true);
-        const nCols=eqView.getInt32(8,true);
-        state.q8Data=new Int8Array(eqAb,12,nRows*nCols);
-        state.q8Scale=scale;
-        state.q8Cols=nCols;
-        state.q8Ids=await loadJSON("embeddings_q8_ids.json");
-        prog(40,"Building book index 4/5…");
-        state.books=[];
-        for(let i=0;i<n;i++){
-            state.books.push({i:i,x:state.coords[i*2],y:state.coords[i*2+1],genre:state.genreIds[i],coarse:state.coarseIds[i],fine:state.fineIds[i],pop:state.popularity[i],isChild:state.isChildrens[i],title:"",author:"",subjects:[],blurb:"",coverId:null});
-        }
-        const xs=state.books.map(b=>b.x).sort((a,b)=>a-b);
-        const ys=state.books.map(b=>b.y).sort((a,b)=>a-b);
-        const p1=Math.floor(n*0.01),p99=Math.ceil(n*0.99);
-        state.x0=xs[p1];state.x1=xs[p99];state.y0=ys[p1];state.y1=ys[p99];
-        state.coarseCounts={};state.fineCounts={};
-        for(let i=0;i<n;i++){const b=state.books[i];state.coarseCounts[b.coarse]=(state.coarseCounts[b.coarse]||0)+1;state.fineCounts[b.fine]=(state.fineCounts[b.fine]||0)+1;}
-        prog(50,"Loading shards 5/5…");
-        const idx=await loadJSON("index.json");
-        if(!idx)throw new Error("index.json missing");
-        const shardSet=new Set();
-        Object.values(idx).forEach(r=>shardSet.add(Math.floor(r/1000)));
-        const shardPromises=[...shardSet].sort((a,b)=>a-b).map(sn=>loadJSON(`shards/shard_${String(sn).padStart(3,'0')}.json`));
-        const shards=await Promise.all(shardPromises);
-        state.shards={};
-        shards.forEach((shard,snIdx)=>{
-            shard.forEach(entry=>{
-                const bid=entry.id;
-                const row=idx[bid];
-                if(row===undefined)return;
-                const b=state.books[row];
-                b.title=entry.title;b.author=entry.author;b.subjects=entry.subjects||[];
-                b.blurb=entry.blurb||"";b.coverId=entry.cover_id||null;b.work_key=bid;
-                b.neighbours=entry.neighbours||[];
-                state.shards[bid]={row:row,data:entry};
-            });
-        });
+        slowLoadTimer = setTimeout(showSlowConnection, 15000);
 
-        prog(70,"Loading cluster labels…");
-        state.clusterLabels=await loadJSON("cluster_labels.json");
-        prog(80,"Initializing…");
+        const files = [
+            {name: "manifest.json", type: "json"},
+            {name: "coords.f32", type: "array"},
+            {name: "meta/genre_id.bin", type: "array"},
+            {name: "meta/coarse_cluster.bin", type: "array"},
+            {name: "meta/fine_cluster.bin", type: "array"},
+            {name: "meta/popularity.bin", type: "array"},
+            {name: "meta/is_childrens.bin", type: "array"},
+            {name: "meta/meta.json", type: "json"},
+            {name: "cluster_labels.json", type: "json"},
+            {name: "region_names.json", type: "json"}
+        ];
+        criticalTotal = files.length;
+        criticalLoaded = 0;
+        criticalBytes = 0;
+
+        for (const file of files) {
+            let val;
+            if (file.type === "json") {
+                val = await loadJSONWithRetry(file.name, true);
+            } else {
+                let dtype = "uint8";
+                if (file.name === "coords.f32") dtype = "float32";
+                else if (file.name.endsWith("coarse_cluster.bin") || file.name.endsWith("fine_cluster.bin")) dtype = "uint16";
+                else if (file.name.endsWith("popularity.bin")) dtype = "uint32";
+                val = await loadArrayWithRetry(file.name, dtype, true);
+            }
+
+            if (file.name === "manifest.json") {
+                state.manifest = val;
+                state.bookCount = state.manifest ? state.manifest.num_books : null;
+                updateTagline();
+            } else if (file.name === "coords.f32") {
+                state.coords = val;
+            } else if (file.name === "meta/genre_id.bin") {
+                state.genreIds = val;
+            } else if (file.name === "meta/coarse_cluster.bin") {
+                state.coarseIds = val;
+            } else if (file.name === "meta/fine_cluster.bin") {
+                state.fineIds = val;
+            } else if (file.name === "meta/popularity.bin") {
+                state.popularity = val;
+            } else if (file.name === "meta/is_childrens.bin") {
+                state.isChildrens = val;
+            } else if (file.name === "meta/meta.json") {
+                state.meta = val;
+            } else if (file.name === "cluster_labels.json") {
+                state.clusterLabels = val;
+            } else if (file.name === "region_names.json") {
+                state.regionNames = val || null;
+            }
+
+            criticalLoaded++;
+            const pct = Math.round(criticalLoaded / criticalTotal * 100);
+            prog(pct, "Loading map data " + criticalLoaded + "/" + criticalTotal + "… (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)");
+        }
+
+        const n = state.coords.length / 2;
+        state.books = [];
+        for (let i = 0; i < n; i++) {
+            state.books.push({
+                i: i, x: state.coords[i*2], y: state.coords[i*2+1],
+                genre: state.genreIds[i], coarse: state.coarseIds[i], fine: state.fineIds[i],
+                pop: state.popularity[i], isChild: state.isChildrens[i],
+                title: "", author: "", subjects: [], blurb: "", coverId: null, work_key: null, neighbours: []
+            });
+        }
+
+        const xs = state.books.map(b => b.x).sort((a,b) => a - b);
+        const ys = state.books.map(b => b.y).sort((a,b) => a - b);
+        const p1 = Math.floor(n * 0.01), p99 = Math.ceil(n * 0.99);
+        state.x0 = xs[p1]; state.x1 = xs[p99];
+        state.y0 = ys[p1]; state.y1 = ys[p99];
+        state.coarseCounts = {}; state.fineCounts = {};
+        for (let i = 0; i < n; i++) {
+            const b = state.books[i];
+            state.coarseCounts[b.coarse] = (state.coarseCounts[b.coarse] || 0) + 1;
+            state.fineCounts[b.fine] = (state.fineCounts[b.fine] || 0) + 1;
+        }
+
         state.visibleMask = new Uint8Array(n);
-        state.loaded=true;
-        prog(100,"Ready");
-        setTimeout(()=>{
-            document.getElementById("loader").classList.add("hidden");
-        },300);
+        state.loaded = true;
         computeBounds(state.coords);
         buildGrid();
         sizeCanvas();
@@ -502,12 +587,114 @@ async function init(){
         startFullRender();
         scheduleRender();
         window.__mapReady = true;
+
+        if (slowLoadTimer) { clearTimeout(slowLoadTimer); slowLoadTimer = null; }
+        prog(100, "Ready");
+        setTimeout(() => {
+            document.getElementById("loader").classList.add("hidden");
+        }, 300);
+
         hashToState();
-    }catch(e){
-        document.getElementById("errMsg").textContent=e.message||String(e);
-        document.getElementById("err").style.display="flex";
-        document.getElementById("loader").classList.add("hidden");
+    } catch (e) {
+        if (slowLoadTimer) { clearTimeout(slowLoadTimer); slowLoadTimer = null; }
+        showCriticalError("init", e.message || String(e));
     }
+}
+
+// ---------- On-demand index.json (work_key <-> row) ----------
+async function loadIndex() {
+    if (indexMap) return indexMap;
+    if (indexLoading) return indexPromise;
+    indexLoading = true;
+    indexPromise = (async () => {
+        try {
+            const idx = await loadJSONWithRetry("index.json", true);
+            indexMap = idx;
+            rowToWorkKey = {};
+            for (const [wk, row] of Object.entries(idx)) {
+                rowToWorkKey[row] = wk;
+            }
+            return indexMap;
+        } finally {
+            indexLoading = false;
+        }
+    })();
+    return indexPromise;
+}
+
+// ---------- On-demand shard loading (one shard at a time, max 2 in flight) ----------
+async function loadShardForRow(row) {
+    const shardNum = Math.floor(row / 1000);
+    if (shardCache[shardNum]) return shardCache[shardNum];
+    if (shardsLoading.has(shardNum)) {
+        while (shardsLoading.has(shardNum)) {
+            await new Promise(r => setTimeout(r, 50));
+        }
+        return shardCache[shardNum];
+    }
+    while (shardsInFlightCount >= MAX_SHARDS_IN_FLIGHT) {
+        await new Promise(r => setTimeout(r, 50));
+    }
+    shardsLoading.add(shardNum);
+    shardsInFlightCount++;
+    try {
+        const shard = await loadJSONWithRetry("shards/shard_" + String(shardNum).padStart(3, '0') + ".json", true);
+        shardCache[shardNum] = shard;
+        return shard;
+    } finally {
+        shardsLoading.delete(shardNum);
+        shardsInFlightCount--;
+    }
+}
+
+function applyShardData(row, shardNum) {
+    const shard = shardCache[shardNum];
+    if (!shard) return;
+    const wk = rowToWorkKey && rowToWorkKey[row];
+    if (!wk) return;
+    const entry = shard.find(e => e.id === wk);
+    if (!entry) return;
+    const b = state.books[row];
+    b.title = entry.title || "";
+    b.author = entry.author || "";
+    b.subjects = entry.subjects || [];
+    b.blurb = entry.blurb || "";
+    b.coverId = entry.cover_id || null;
+    b.work_key = wk;
+    b.neighbours = entry.neighbours || [];
+}
+
+// ---------- On-demand Q8 embeddings loading (only on first vibe search) ----------
+async function loadQ8Data() {
+    if (q8DataLoaded) return;
+    if (q8Loading) return q8Promise;
+    q8Loading = true;
+    const msg = document.getElementById("vibeMsg");
+    const progEl = document.getElementById("vibeProg");
+    q8Promise = (async () => {
+        try {
+            msg.textContent = "Downloading search data…";
+            progEl.style.width = "0%";
+            const res = await fetchWithRetry("embeddings_q8.bin", 3, true);
+            const ab = await res.arrayBuffer();
+            const eqView = new DataView(ab);
+            const scale = eqView.getFloat32(0, true);
+            const nRows = eqView.getInt32(4, true);
+            const nCols = eqView.getInt32(8, true);
+            state.q8Data = new Int8Array(ab, 12, nRows * nCols);
+            state.q8Scale = scale;
+            state.q8Cols = nCols;
+            progEl.style.width = "50%";
+            msg.textContent = "Downloading search data… (index)";
+            state.q8Ids = await loadJSONWithRetry("embeddings_q8_ids.json", true);
+            q8DataLoaded = true;
+            progEl.style.width = "100%";
+            msg.textContent = "Ready";
+        } finally {
+            q8Loading = false;
+        }
+    })();
+    return q8Promise;
 }
 
 function fitInitialView(){ /* superseded by computeBounds()+fitView() */ }
@@ -882,8 +1069,8 @@ function renderBookPanel(state){
         html += '<div class="list-heading" style="margin-top:14px">Similar books</div>';
         html += '<div class="list-wrap">';
         nn.forEach((entry, idx) => {
-            const row = state.shards[entry.id] ? state.shards[entry.id].row : null;
-            if(row === null) return;
+            const row = indexMap ? indexMap[entry.id] : null;
+            if(row === null || row === undefined) return;
             html += '<button class="list-row" onclick="select(' + row + ');flyTo(' + row + ');scheduleRender()" title="' + escapeHtml(entry.title) + '">' +
                 '<span class="list-rank">' + (idx + 1) + '.</span>' +
                 '<div><div class="list-title">' + escapeHtml(entry.title) + '</div><div class="list-author">' + escapeHtml(entry.author) + '</div></div>' +
@@ -935,10 +1122,25 @@ function selectCore(i){
     flyTo(i);
     renderPanel(state);
 }
-function select(i){
+async function select(i){
+    const b = state.books[i];
+    const needShard = !b.work_key;
+    // Increment immediately so interaction tests see select() was called
     window.__selectCalls++;
     selectCore(i);
     updateHash();
+    // Load shard data on demand (async, non-blocking)
+    if (needShard) {
+        try {
+            await loadIndex();
+            await loadShardForRow(i);
+            applyShardData(i, Math.floor(i / 1000));
+            renderPanel(state);
+            scheduleRender();
+        } catch(e) {
+            console.error("Failed to load shard for row " + i + ": " + e);
+        }
+    }
 }
 function clearSelection(){
     state.sel = -1;
@@ -972,6 +1174,7 @@ function buildGrid(){
     }
 }
 function hitGrid(mx, my){
+    ensureGrid();
     if(!grid) return -1;
     const dx = (mx - W/2) / view.s + view.cx;
     const dy = view.cy - (my - H/2) / view.s;
@@ -1094,9 +1297,46 @@ canvas.addEventListener('pointerup', e=>{
     if(sheetOpen && h < 0) setSheetOpen(false);
 });
 
-document.getElementById("q").addEventListener("input", e => {
+document.getElementById("q").addEventListener("input", async e => {
     state.term = e.target.value.trim().toLowerCase();
     if (state.term) {
+        // Try prefix search file first (on demand)
+        const prefix = state.term.substring(0, 2);
+        let prefixResults = null;
+        try {
+            const res = await fetchWithRetry("search/" + prefix + ".json", 2, true);
+            prefixResults = await res.json();
+        } catch (err) {
+            // No prefix file available, fall through to client-side filter
+        }
+        if (prefixResults && prefixResults.length) {
+            // Match prefix results to book rows via index.json
+            await loadIndex();
+            const matches = [];
+            for (const r of prefixResults) {
+                const row = indexMap ? indexMap[r.id] : null;
+                if (row !== null && row !== undefined && visible(state.books[row])) {
+                    matches.push(row);
+                }
+            }
+            if (matches.length === 1) { select(matches[0]); return; }
+            if (matches.length > 1) {
+                // Show search results panel
+                const side = document.getElementById("sideContent");
+                side.innerHTML = '<div class="list-heading">Search results</div><div class="list-wrap">' +
+                    matches.slice(0, 10).map((row, idx) => {
+                        const b = state.books[row];
+                        return '<button class="list-row" onclick="select(' + row + ');flyTo(' + row + ');scheduleRender()">' +
+                            '<span class="list-rank">' + (idx + 1) + '.</span>' +
+                            '<div><div class="list-title">' + escapeHtml(b.title) + '</div><div class="list-author">' + escapeHtml(b.author) + '</div></div>' +
+                            '<span class="list-score">—</span>' +
+                            '</button>';
+                    }).join('') +
+                    '</div>';
+                return;
+            }
+        }
+        // Client-side fallback filter (genre match always works, title/author need shard data)
         const m = state.books.map((b, i) => i).filter(i => matches(state.books[i]) && visible(state.books[i]));
         if (m.length === 0) {
             document.getElementById("sideContent").innerHTML = '<div class="muted">Not on this map: it covers popular books only.</div><a href="https://openlibrary.org/search?q=' + encodeURIComponent(state.term) + '" target="_blank" rel="noopener">Search Open Library for "' + escapeHtml(state.term) + '"</a>';
@@ -1186,6 +1426,12 @@ async function vibeSearch(){
         side.innerHTML = '<div class="muted">Vibe search is disabled.</div>';
         return; 
     }
+    await loadQ8Data();
+    if (!q8DataLoaded) {
+        const side = document.getElementById("sideContent");
+        side.innerHTML = '<div class="muted">Vibe search data unavailable — embeddings could not be loaded.</div>';
+        return;
+    }
     const q = document.getElementById("vibeQ").value.trim();
     if (!q) return;
     const side = document.getElementById("sideContent");
@@ -1231,11 +1477,12 @@ async function vibeSearch(){
         if (qv.some(x => !Number.isFinite(x))) throw new Error("NaN in query vector");
         const q8 = quantizeVec(qv);
         const n = state.q8Ids ? state.q8Ids.length : 0;
+        await loadIndex();
         const q8idToRow = {};
-        if (state.q8Ids) {
+        if (state.q8Ids && indexMap) {
             state.q8Ids.forEach((wk, i) => {
-                const shardRow = state.shards[wk] ? state.shards[wk].row : null;
-                if (shardRow !== null) q8idToRow[i] = shardRow;
+                const row = indexMap[wk];
+                if (row !== undefined) q8idToRow[i] = row;
             });
         }
         const best = [];
@@ -1253,12 +1500,23 @@ async function vibeSearch(){
         window.__lastVibeTop10 = best.slice(0,10).map(b=>({i:b.i, score: Math.round(b.score*10000)/10000}));
         const top20 = best.slice(0, 20);
         const highlight = new Set();
-        const results = [];
+        const resultRows = [];
         top20.forEach(b => {
             const row = q8idToRow[b.i];
             if (row === undefined || row === null) return;
             highlight.add(row);
-            results.push({ row: row, title: state.books[row].title, author: state.books[row].author, score: b.score });
+            resultRows.push({ row: row, score: b.score });
+        });
+        // Load shard data for result rows (on demand, one shard at a time)
+        for (const res of resultRows) {
+            if (!state.books[res.row].work_key) {
+                await loadShardForRow(res.row);
+                applyShardData(res.row, Math.floor(res.row / 1000));
+            }
+        }
+        const results = resultRows.map(res => {
+            const b = state.books[res.row];
+            return { row: res.row, title: b.title || "", author: b.author || "", score: res.score };
         });
         // Check for scoring failure
         if (results.length === 0) throw new Error("no results matched any book rows");
@@ -1312,7 +1570,7 @@ async function vibeSearch(){
     }
 }
 
-function hashToState(){
+async function hashToState(){
     try{
     const h = location.hash.slice(1);
     if (!h) return;
@@ -1331,13 +1589,16 @@ function hashToState(){
         if (k === "tx") tx = parseFloat(v);
         if (k === "ty") ty = parseFloat(v);
     });
-    if (wk && state.shards && state.shards[wk]) {
-        const row = state.shards[wk].row;
-        select(row);
-        if (z) {
-            view.s = z; view.cx = (tx || 0); view.cy = (ty || 0);
-            view.userMoved = true;
-            scheduleRender();
+    if (wk) {
+        await loadIndex();
+        const row = indexMap ? indexMap[wk] : null;
+        if (row !== null && row !== undefined) {
+            select(row);
+            if (z) {
+                view.s = z; view.cx = (tx || 0); view.cy = (ty || 0);
+                view.userMoved = true;
+                scheduleRender();
+            }
         }
     }
     } catch(e) {

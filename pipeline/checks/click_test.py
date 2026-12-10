@@ -51,7 +51,7 @@ def run_one(scheme, vp_name, dpr=None):
         def canvas_rect():
             return ej("(()=>{const r=document.getElementById('mapCanvas').getBoundingClientRect();return{l:r.left,t:r.top,w:r.width,h:r.height};})()")
         def side_title(): return ej("document.getElementById('sideContent').querySelector('h2')?.innerText || ''")
-        def side_neighbours(): return ej("Array.from(document.getElementById('sideContent')?.querySelectorAll('.nn')||[]).map(b=>b.innerText)")
+        def side_neighbours(): return ej("Array.from(document.getElementById('sideContent')?.querySelectorAll('.list-row')||[]).map(b=>b.querySelector('.list-title')?.innerText || b.innerText)")
         def tooltip_text(): return ej("document.getElementById('tip')?.textContent || ''")
         def select_calls(): return ej("window.__selectCalls || 0")
 
@@ -91,6 +91,12 @@ def run_one(scheme, vp_name, dpr=None):
             page.mouse.click(pageX, pageY)
             click_ms = (time.monotonic() - t0) * 1000
             print(f"    click_book_real({i}): click_ms={click_ms:.0f}", flush=True)
+            # Wait for async select() to complete (__selectCalls to increment)
+            t_wait = time.monotonic()
+            while time.monotonic() - t_wait < ACTION_TIMEOUT / 1000:
+                if ej("window.__selectCalls") != before:
+                    break
+                page.wait_for_timeout(10)
             title_ms = wait_panel_title()
             nn_ms = wait_neighbours()
             title = side_title()
@@ -98,7 +104,8 @@ def run_one(scheme, vp_name, dpr=None):
             nn_count = len(nbrs)
             after = select_calls()
             check(f"click_{label}_title", bool(title), f"title_ms={title_ms:.0f}" if title_ms else "timeout", f"title={title!r}")
-            check(f"click_{label}_neighbours", nn_count > 0, f"nn_ms={nn_ms:.0f}" if nn_ms is not None else "timeout", f"neighbours={nn_count} first={nbrs[0]!r}")
+            first_nbr = nbrs[0] if nbrs else "none"
+            check(f"click_{label}_neighbours", nn_count > 0, f"nn_ms={nn_ms:.0f}" if nn_ms is not None else "timeout", f"neighbours={nn_count} first={first_nbr!r}")
             check(f"click_{label}_no_freeze", click_ms <= 100, f"{click_ms:.0f} ms", f"freeze={click_ms > 100}")
             check(f"click_{label}_select_once", after - before == 1, f"select calls {before} -> {after}")
             page.wait_for_timeout(300)
