@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="A map of 48,981 popular English books mapped by semantic similarity">
 <meta name="twitter:image" content="https://hriti-sharma.github.io/Book_Vector_Map/og.png">
 <meta name="data-base" content="../data/web/">
-<script>window.__DATA_V = "__DATA_HASH__";</script>
+<script>window.__DATA_V = "dd83cc267b3da43d";</script>
 <title>Book Vector Map</title>
 <style>
 :root{--bg:#f7f6f2;--panel:#ffffff;--text:#1d1d1b;--muted:#6b6a64;--line:#dedcd4;--accent:#3b5bdb;--map:#14161a}
@@ -57,8 +57,8 @@ input[type=search]{flex:1;min-width:160px;max-width:340px;padding:8px 12px;borde
 #tip{position:absolute;pointer-events:none;background:#14161a;border:1px solid #444;color:#eee;padding:6px 10px;border-radius:8px;font-size:13px;display:none;max-width:220px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:20;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 #zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;z-index:15}
 #zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer}
-aside{position:relative;border-left:1px solid var(--line);background:var(--panel);color:var(--text);overflow:auto;min-height:0;display:flex;flex-direction:column;z-index:5}
-#sideContent{padding:16px;overflow:auto;flex:1 1 auto;min-height:0}
+aside{position:relative;border-left:1px solid var(--line);background:var(--panel);color:var(--text);overflow-y:auto;overflow-x:hidden;min-height:0;display:flex;flex-direction:column;z-index:5}
+#sideContent{padding:16px;overflow-y:auto;overflow-x:hidden;flex:1 1 auto;min-height:0}
 .sheetHandle{display:none}
 aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 .muted{color:var(--muted);font-size:13px}
@@ -94,7 +94,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
   .main{grid-template-columns:1fr}
   aside{position:fixed;left:0;right:0;bottom:0;height:40vh;max-height:40vh;transform:translateY(100%);transition:transform .25s ease;border-top:1px solid var(--line);z-index:30}
   aside.open{transform:translateY(0)}
-  #sideContent{padding:12px;overflow-y:auto}
+  #sideContent{padding:12px;overflow-y:auto;overflow-x:hidden}
   .sheetHandle{display:block;width:28px;height:4px;background:#8a8984;border-radius:2px;margin:8px auto 0}
   .sheetClose{top:8px;right:8px;width:44px;height:44px;font-size:28px;display:flex;align-items:center;justify-content:center;padding:0}
   .sheetClose{top:8px;right:8px;width:44px;height:44px;font-size:28px;display:flex;align-items:center;justify-content:center;padding:0}
@@ -113,16 +113,16 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
     outline:2px solid var(--accent);
     outline-offset:2px;
   }
-  /* Shared list row component: [rank 2rem | text 1fr | score auto] */
+  /* Shared list row component: [rank 1.6rem | dot 10px | text minmax(0,1fr) | score auto] */
   .list-wrap{display:flex;flex-direction:column;gap:2px}
-  .list-row{display:grid;grid-template-columns:2rem 1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);background:none;border:0;cursor:pointer;width:100%;text-align:left}
+  .list-row{display:grid;grid-template-columns:1.6rem 10px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);background:none;border:0;cursor:pointer;width:100%;text-align:left;min-width:0}
   .list-row:last-child{border-bottom:none}
-  .list-row .list-rank{font-size:12px;color:var(--muted);min-width:2rem;font-variant-numeric:tabular-nums}
-  .list-row .list-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin:0 6px;border:1px solid rgba(0,0,0,0.3)}
+  .list-row .list-rank{font-size:12px;color:var(--muted);min-width:1.6rem;font-variant-numeric:tabular-nums;min-width:0}
+  .list-row .list-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin:0;border:none;min-width:0}
   .list-row.hovered{background:rgba(59,91,219,0.15)}
-  .list-row .list-title{font-weight:600;color:var(--text);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .list-row .list-author{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .list-row .list-score{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .list-row .list-title{font-weight:600;color:var(--text);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .list-row .list-author{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .list-row .list-score{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;min-width:0}
   .list-row:hover{background:rgba(59,91,219,0.05)}
   .list-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .list-empty{color:var(--muted);font-size:13px;padding:10px 0;text-align:left}
@@ -141,7 +141,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <script>
 const BASE_URL=new URL((document.querySelector('meta[name="data-base"]')||{getAttribute:function(){return "/data/web/"}}).getAttribute("content"),document.baseURI).href;
-let state={coords:null,genreIds:null,coarseIds:null,fineIds:null,popularity:null,isChildrens:null,meta:null,regionNames:null,clusterLabels:null,books:null,manifest:null,bookCount:null,width:0,height:0,dpr:1,sel:-1,hov:-1,hidden:new Set(),childrensHidden:false,selectedGenres:new Set(),term:"",loaded:false,vibeActive:false,vibeResults:[],vibeHighlight:new Set(),visibleMask:null,visibleCount:0,x0:0,x1:0,y0:0,y1:0,connLinks:[],connLoading:false,connError:null,connAnim:null,connHoverRow:-1};
+let state={coords:null,genreIds:null,coarseIds:null,fineIds:null,popularity:null,isChildrens:null,meta:null,regionNames:null,clusterLabels:null,books:null,manifest:null,bookCount:null,width:0,height:0,dpr:1,sel:-1,hov:-1,hidden:new Set(),childrensHidden:false,selectedGenres:new Set(),term:"",loaded:false,vibeActive:false,vibeResults:[],vibeHighlight:new Set(),visibleMask:null,visibleCount:0,x0:0,x1:0,y0:0,y1:0,connLinks:[],connLoading:false,connError:null,connAnim:null,connHoverRow:-1,__hoverGenre:-1,__panGesture:false,__wheelGesture:false,__zoomGesture:false};
 const VIBE_ENABLED = true;
 
 window.onerror = function(msg, url, line, col, error) {
@@ -347,6 +347,12 @@ function paletteU32(){
   }
   return pal;
 }
+// Dot size in CSS px: constant, crisp, never scaled up from a bitmap.
+// clamp(3 + 0.8 * log2(scale / fitS), 3, 7)
+function dotRadiusCss(){
+  const r = view.fitS > 0 ? Math.log2(Math.max(view.s, 1e-6) / view.fitS) : 0;
+  return Math.min(7, Math.max(3, 3 + 0.8 * r));
+}
 function startFullRender(){
   ensureBitmap();
   if(!state.books || !state.meta){ fullActive = false; window.__fa = false; return; }
@@ -376,18 +382,45 @@ function startFullRender(){
   let n = 0;
   let skip = 0;
   const d32 = new Uint32Array(fullImg.data.buffer);
+  const dotRadCss = dotRadiusCss();
+  const dotRad = Math.max(1, Math.round(dotRadCss * renderDpr));
+  const dotRad2 = dotRad * dotRad;
+  // K4: Hover highlight - compute hovered genre index for 15% intensity of others
+  const hoverGenre = state.__hoverGenre;
+  const hoverGenreIdx = hoverGenre >= 0 ? state.meta.genre_names.indexOf(hoverGenre) : -1;
+  // Precompute 15% intensity palette for hover dimming
+  const hoverPal = new Uint32Array(state.meta.genre_names.length);
+  for(let g=0; g<state.meta.genre_names.length; g++){
+    const c = hexToRgb(genreColor(g));
+    const hr = Math.round(0.15*c.r + 0.85*bgR);
+    const hg = Math.round(0.15*c.g + 0.85*bgG);
+    const hb = Math.round(0.15*c.b + 0.85*bgB);
+    hoverPal[g] = (255<<24) | (hb<<16) | (hg<<8) | hr;
+  }
   for(let i=0;i<state.books.length;i++){
     const b = state.books[i];
     const isVisible = state.visibleMask && state.visibleMask[b.i] === 1;
     const sx = W/2 + (b.x - view.cx)*view.s;
     const sy = H/2 - (b.y - view.cy)*view.s;
-    if(sx < -baseRad-2 || sy < -baseRad-2 || sx > W+baseRad+2 || sy > H+baseRad+2) continue;
+    const margin = dotRadCss + 2;
+    if(sx < -margin || sy < -margin || sx > W + margin || sy > H + margin) continue;
     skip++;
     if(skip % sub !== 0) continue;
     fullOrder.push(i);
     fullPosX[i] = ((sx * r2 + 0.5) | 0);
     fullPosY[i] = ((sy * r2 + 0.5) | 0);
-    fullPosColor[i] = isVisible ? pal[b.genre] : fPal[b.genre];
+    // K4: if hovering a genre, non-hovered visible genres drawn at 15% intensity
+    let col;
+    if(isVisible){
+      if(hoverGenreIdx >= 0 && b.genre !== hoverGenreIdx){
+        col = hoverPal[b.genre]; // 15% intensity
+      } else {
+        col = pal[b.genre]; // full intensity
+      }
+    } else {
+      col = fPal[b.genre]; // 12% intensity for filtered out
+    }
+    fullPosColor[i] = col;
     n++;
   }
   fullTotal = n;
@@ -398,6 +431,7 @@ function startFullRender(){
   window.__fa = true;
   window.__fi = 0;
   window.__ft = fullTotal;
+  window.__dotRadCss = dotRadCss;
   fullStartT = performance.now();
 }
 function drawFullChunk(){
@@ -726,9 +760,15 @@ function renderChips(container, clickHandler){
         const e=document.createElement("span");
         e.className="chip";
         e.setAttribute("aria-pressed","false");
+        e.setAttribute("tabindex","0");
         const color=genreColorByName(g)||"#888888";
         e.innerHTML='<i style="background:'+color+'"></i>'+escapeHtml(g);
         e.onclick=()=>clickHandler(g);
+        // K4: Hover / keyboard focus highlights that genre on the map (15% intensity for others)
+        e.onmouseenter=()=>{ state.__hoverGenre = g; scheduleRender(); };
+        e.onmouseleave=()=>{ state.__hoverGenre = -1; scheduleRender(); };
+        e.onfocus=()=>{ state.__hoverGenre = g; scheduleRender(); };
+        e.onblur=()=>{ state.__hoverGenre = -1; scheduleRender(); };
         container.appendChild(e);
     });
 }
@@ -972,13 +1012,16 @@ function render(){
   ctx.fillRect(0, 0, W*renderDpr, H*renderDpr);
   window.__frameProfile.clear += performance.now() - tClear;
   const tBmp = performance.now();
+  const animating = state.connAnim || state.__panGesture || state.__wheelGesture || state.__zoomGesture;
   if(fullActive){
     if(lastFull){                         // show previous bitmap while the new one builds
       const k = view.s / lastFull.s;
       const tx = (W/2)*(1-k) + (lastFull.cx - view.cx)*view.s;
       const ty = (H/2)*(1-k) - (lastFull.cy - view.cy)*view.s;
       ctx.transform(k,0,0,k,tx,ty);
+      ctx.imageSmoothingEnabled = animating ? false : true;
       ctx.drawImage(bmCanvas, 0, 0, W, H);
+      ctx.imageSmoothingEnabled = true;
       ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
     }
     drawFullChunk();                      // incremental points into the accumulating ImageData
@@ -993,7 +1036,9 @@ function render(){
     const tx = (W/2)*(1-k) + (lastFull.cx - view.cx)*view.s;
     const ty = (H/2)*(1-k) - (lastFull.cy - view.cy)*view.s;
     ctx.transform(k,0,0,k,tx,ty);
+    ctx.imageSmoothingEnabled = animating ? false : true;
     ctx.drawImage(bmCanvas, 0, 0, W, H);
+    ctx.imageSmoothingEnabled = true;
     ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
     // Safety net: cached bitmap shows no points
     if(window.__pointsVisible === 0 && state.visibleCount > 0){
@@ -1023,24 +1068,27 @@ function drawConnections(){
   ctx.fillStyle = "rgba(16, 18, 22, 0.5)";
   ctx.fillRect(0, 0, W * renderDpr, H * renderDpr);
   window.__connLabelRects = [];
+  const [selX1, selY1] = toScreen(selB.x, selB.y);
   for (const link of state.connLinks) {
     const nb = state.books[link.row];
     if (!nb) continue;
+    const [x1, y1] = [selX1, selY1];
+    const [x2, y2] = toScreen(nb.x, nb.y);
     const cFrom = hexToRgb(link.colorFrom);
     const cTo = hexToRgb(link.colorTo);
-    const grad = ctx.createLinearGradient(link.x1 * renderDpr, link.y1 * renderDpr, link.x2 * renderDpr, link.y2 * renderDpr);
+    const grad = ctx.createLinearGradient(x1 * renderDpr, y1 * renderDpr, x2 * renderDpr, y2 * renderDpr);
     grad.addColorStop(0, `rgb(${cFrom.r},${cFrom.g},${cFrom.b})`);
     grad.addColorStop(1, `rgb(${cTo.r},${cTo.g},${cTo.b})`);
     ctx.beginPath();
-    ctx.moveTo(link.x1 * renderDpr, link.y1 * renderDpr);
-    ctx.lineTo(link.x2 * renderDpr, link.y2 * renderDpr);
+    ctx.moveTo(x1 * renderDpr, y1 * renderDpr);
+    ctx.lineTo(x2 * renderDpr, y2 * renderDpr);
     ctx.lineWidth = (link.width + 2) * renderDpr;
     ctx.lineCap = "round";
     ctx.strokeStyle = "rgba(10, 12, 16, 0.65)";
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(link.x1 * renderDpr, link.y1 * renderDpr);
-    ctx.lineTo(link.x2 * renderDpr, link.y2 * renderDpr);
+    ctx.moveTo(x1 * renderDpr, y1 * renderDpr);
+    ctx.lineTo(x2 * renderDpr, y2 * renderDpr);
     ctx.lineWidth = link.width * renderDpr;
     ctx.lineCap = "round";
     ctx.strokeStyle = grad;
@@ -1145,15 +1193,40 @@ function drawHaloText(text, x, y, font, alpha){
 }
 function zoomAt(factor, px, py) {
   fullActive = false;
+  state.__zoomGesture = true;
   const ns = Math.min(view.fitS*80, Math.max(view.fitS*0.7, view.s*factor));
   const wx = view.cx + (px-W/2)/view.s, wy = view.cy - (py-H/2)/view.s;
   view.s = ns;
   view.cx = wx - (px-W/2)/ns;  view.cy = wy + (py-H/2)/ns;
   view.userMoved = true;
   requestFull();
+  setTimeout(()=>{ state.__zoomGesture = false; }, 150);
 }
-function panBy(dx, dy) { fullActive = false; view.cx -= dx/view.s; view.cy += dy/view.s; view.userMoved = true; requestFull(); }
-function resetView() { fullActive = false; view.userMoved = false; fitView(); requestFull(); }
+function panBy(dx, dy) { fullActive = false; state.__panGesture = true; view.cx -= dx/view.s; view.cy += dy/view.s; view.userMoved = true; requestFull(); setTimeout(()=>{ state.__panGesture = false; }, 150); }
+function resetView() {
+  fullActive = false;
+  view.userMoved = false;
+  fitView();
+  // Clear selection, lines, labels, vibe, hash
+  state.sel = -1;
+  state.hov = -1;
+  state.connLinks = [];
+  state.connError = null;
+  state.connHoverRow = -1;
+  state.vibeActive = false;
+  state.vibeResults = [];
+  state.vibeHighlight = new Set();
+  window.__links = [];
+  window.__sel = -1;
+  window.__connHoverRow = -1;
+  history.replaceState(null, document.title, location.pathname + location.search);
+  // Clear vibe UI
+  const vibeMsg = document.getElementById("vibeMsg");
+  const vibeProg = document.getElementById("vibeProg");
+  if (vibeMsg) vibeMsg.textContent = "Ready";
+  if (vibeProg) vibeProg.style.width = "0%";
+  requestFull();
+}
 function requestFull(){
   if(fullTimer) clearTimeout(fullTimer);
   fullPending = true;
@@ -1286,8 +1359,6 @@ async function select(i){
     window.__selectCalls++;
     // Cancel any ongoing animation
     if (state.connAnim) { cancelAnimationFrame(state.connAnim); state.connAnim = null; }
-    // Start loading connections (index.json) in parallel with shard
-    const connPromise = loadConnections(i);
     selectCore(i);
     updateHash();
     if (needShard) {
@@ -1301,9 +1372,9 @@ async function select(i){
             console.error("Failed to load shard for row " + i + ": " + e);
         }
     }
-    // Wait for connections and start camera animation
+    // Load connections AFTER shard data is available (so neighbours are known)
     try {
-        await connPromise;
+        await loadConnections(i);
     } catch(e) {
         console.error("Failed to load connections for row " + i + ": " + e);
         state.connError = String(e);
@@ -1337,7 +1408,7 @@ function startConnAnimation(row){
         minH = Math.round(H * 0.6); // sheet takes 40%
     }
     const fitS = Math.min(minW * 0.9 / (maxX - minX), minH * 0.9 / (maxY - minY));
-    const targetS = Math.min(Math.max(fitS, view.fitS * 1.0), view.fitS * 60);
+    const targetS = Math.min(Math.max(fitS, view.fitS * 1.0), view.fitS * 8);
     const startS = view.s;
     const startCx = view.cx;
     const startCy = view.cy;
@@ -1362,10 +1433,51 @@ function startConnAnimation(row){
         } else {
             state.connAnim = null;
             window.__viewAnimating = false;
+            // Update __links with fresh coordinates for the new view
+            if (state.connLinks && state.sel >= 0) {
+                const selB = state.books[state.sel];
+                const [sx, sy] = toScreen(selB.x, selB.y);
+                window.__links = state.connLinks.map(l => {
+                    const nb = state.books[l.row];
+                    if (!nb) return null;
+                    const [nx, ny] = toScreen(nb.x, nb.y);
+                    return { row: l.row, x1: sx, y1: sy, x2: nx, y2: ny, colorFrom: l.colorFrom, colorTo: l.colorTo, width: l.width };
+                }).filter(Boolean);
+            }
+            // Full re-render at final view within 150ms after animation ends
+            setTimeout(()=>{ requestFull(); }, 100);
             scheduleRender();
         }
     }
     state.connAnim = requestAnimationFrame(frame);
+}
+
+async function preloadVisibleNeighbours(){
+    try {
+        await loadIndex();
+        const visibleBooks = [];
+        for (let i = 0; i < state.books.length; i++) {
+            const p = toScreen(state.books[i].x, state.books[i].y);
+            if (p[0] >= 0 && p[0] < W && p[1] >= 0 && p[1] < H) {
+                visibleBooks.push(i);
+            }
+        }
+        // Limit to first 150 visible books to keep pre-load fast
+        const sample = visibleBooks.slice(0, 150);
+        const shardsNeeded = new Set();
+        for (const i of sample) {
+            shardsNeeded.add(Math.floor(i / 1000));
+        }
+        for (const shardNum of shardsNeeded) {
+            await loadShardForRow(shardNum * 1000);
+        }
+        for (const i of sample) {
+            applyShardData(i, Math.floor(i / 1000));
+        }
+        scheduleRender();
+    } catch(e) {
+        console.error("Preload neighbours failed:", e);
+    }
 }
 
 async function loadConnections(selectedRow){
@@ -1535,13 +1647,16 @@ canvas.addEventListener('pointermove', e => {
     ptrs.delete(e.pointerId); lastDist = 0;
     if (dragStart && !dragMoved) {
         const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        // Ignore clicks outside the canvas bounds
+        if (mx < 0 || mx >= W || my < 0 || my >= H) { clearSelection(); dragStart = null; dragMoved = false; return; }
         ensureGrid();
-        const h = hitGrid(e.clientX - r.left, e.clientY - r.top);
+        const h = hitGrid(mx, my);
         if (h >= 0) select(h); else clearSelection();
     }
     dragStart = null; dragMoved = false;
 }));
-canvas.addEventListener('wheel', e => { e.preventDefault(); const [px, py] = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), px, py); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); state.__wheelGesture = true; const [px, py] = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), px, py); setTimeout(()=>{ state.__wheelGesture = false; }, 150); }, { passive: false });
 document.getElementById("zi").onclick = () => { zoomAt(1.5, W/2, H/2); };
 document.getElementById("zo").onclick = () => { zoomAt(1 / 1.5, W/2, H/2); };
 document.getElementById("zr").onclick = () => { resetView(); };
@@ -1947,6 +2062,7 @@ window.__mapReady = false;
 window.__sel = -1;
 window.__links = [];
 window.__viewAnimating = false;
+Object.defineProperty(window, "__hoverGenre", { get: () => state.__hoverGenre });
 
 const ro = new ResizeObserver(() => {
   sizeCanvas();
