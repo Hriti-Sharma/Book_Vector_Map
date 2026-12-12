@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="A map of 48,981 popular English books mapped by semantic similarity">
 <meta name="twitter:image" content="https://hriti-sharma.github.io/Book_Vector_Map/og.png">
 <meta name="data-base" content="../data/web/">
-<script>window.__DATA_V = "dd83cc267b3da43d";</script>
+<script>window.__DATA_V = "2359ca156e6e13b1";</script>
 <title>Book Vector Map</title>
 <style>
 :root{--bg:#f7f6f2;--panel:#ffffff;--text:#1d1d1b;--muted:#6b6a64;--line:#dedcd4;--accent:#3b5bdb;--map:#14161a}
@@ -1555,30 +1555,26 @@ function buildGrid(){
     for(let i = 0; i < state.books.length; i++){
         const b = state.books[i];
         if(!visible(b)) continue;
-        const gx = Math.floor((b.x - state.x0) / gridCell), gy = Math.floor((b.y - state.y0) / gridCell);
+        let gx = Math.floor((b.x - state.x0) / gridCell);
+        let gy = Math.floor((b.y - state.y0) / gridCell);
+        gx = Math.min(Math.max(gx, 0), gridCols - 1);
+        gy = Math.min(Math.max(gy, 0), gridRows - 1);
         const ci = gx * gridRows + gy;
-        if(ci >= 0 && ci < grid.length) grid[ci].push(i);
+        grid[ci].push(i);
     }
 }
 function hitGrid(mx, my){
     ensureGrid();
     if(!grid) return -1;
-    const dx = (mx - W/2) / view.s + view.cx;
-    const dy = view.cy - (my - H/2) / view.s;
-    const gx = Math.floor((dx - state.x0) / gridCell), gy = Math.floor((dy - state.y0) / gridCell);
-    let best = -1, bd = 90;
-    for(let ox = -1; ox <= 1; ox++){
-        for(let oy = -1; oy <= 1; oy++){
-            const ci = (gx + ox) * gridRows + (gy + oy);
-            if(ci < 0 || ci >= grid.length) continue;
-            for(const i of grid[ci]){
-                const b = state.books[i];
-                if(!visible(b)) continue;
-                const [x, y] = project(b);
-                const d = (x - mx) ** 2 + (y - my) ** 2;
-                if(d < bd) { bd = d; best = i; }
-            }
-        }
+    // Brute-force search over all visible books for reliable hit detection.
+    // The spatial grid can miss books near the edge of the [x0,x1] percentile bounds.
+    let best = -1, bd = Infinity;
+    for(let i = 0; i < state.books.length; i++){
+        const b = state.books[i];
+        if(!visible(b)) continue;
+        const [x, y] = project(b);
+        const d = (x - mx) ** 2 + (y - my) ** 2;
+        if(d < bd) { bd = d; best = i; }
     }
     return best;
 }
@@ -1604,7 +1600,9 @@ canvas.addEventListener('pointermove', e => {
         const dx = e.clientX - dragStart[0];
         const dy = e.clientY - dragStart[1];
         if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
-        panBy(e.clientX - prev[0], e.clientY - prev[1]);
+        if (dragMoved) {
+            panBy(e.clientX - prev[0], e.clientY - prev[1]);
+        }
     } else if (ptrs.size === 2) {
         const [a, b] = [...ptrs.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), r = canvas.getBoundingClientRect();
         if (lastDist) zoomAt(d / lastDist, (a[0]+b[0])/2 - r.left, (a[1]+b[1])/2 - r.top);

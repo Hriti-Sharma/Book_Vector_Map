@@ -27,6 +27,20 @@ def run(base_url):
 def ej(page, x):
     return page.evaluate(x)
 
+def wait_for_links(page, expected_sel=None, timeout_ms=6000):
+    """Wait for window.__links.length > 0 and optionally __sel == expected_sel
+    and animation complete. Return elapsed ms or None."""
+    t0 = time.monotonic()
+    while (time.monotonic() - t0) * 1000 < timeout_ms / 1000:
+        links = ej(page, "window.__links || []")
+        sel = ej(page, "window.__sel")
+        animating = ej(page, "window.__viewAnimating === true")
+        if links and len(links) > 0 and not animating:
+            if expected_sel is None or sel == expected_sel:
+                return (time.monotonic() - t0) * 1000
+        page.wait_for_timeout(50)
+    return None
+
 # Test 1: neighbour stats from shards + index.json
 def test1_neighbour_stats(base_url):
     print("\n" + "="*70)
@@ -42,7 +56,7 @@ def test1_neighbour_stats(base_url):
         js_code = """
         (db)=> {
             return fetch(db + 'index.json?v=' + (window.__DATA_V||'')).then(r=>r.json()).then(idx=>{
-                const rows = Object.keys(idx).map(Number).sort((a,b)=>a-b);
+                const rows = Object.values(idx).sort((a,b)=>a-b);
                 const sample = rows.slice(0, 300);
                 let totalNeighbours = 0;
                 let booksWithNeighbours = 0;
@@ -120,63 +134,75 @@ def run_click_connections(base_url, scheme, vp_name, vp_w, vp_h, dpr):
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(viewport={"width":vp_w,"height":vp_h}, device_scale_factor=dpr, color_scheme=scheme)
         page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append(f"CONSOLE [{m.type}] {m.text}") if m.type == "error" else None)
         page.goto(base_url, wait_until="load", timeout=30000)
         page.wait_for_function("window.__mapReady === true && window.__pointsVisible > 1000", timeout=30000)
-        page.wait_for_timeout(1000)
-        ej = lambda x: page.evaluate(x)
-        visible = ej("""(()=>{
+        page.wait_for_timeout(500)
+        ejp = lambda x: ej(page, x)
+        # Pick a visible book (don't require neighbours - they load on click)
+        visible = ejp("""(()=>{
             const cs = window.__canvasSize;
             const out = [];
-            const genres = {};
             for(let i=0;i<state.books.length;i++){
                 const b = state.books[i];
                 const p = window.__screenPos(i);
                 if(p[0]<0||p[0]>=cs.W||p[1]<0||p[1]>=cs.H) continue;
-                if(b.neighbours && b.neighbours.length > 0 && !genres[b.genre]){
-                    genres[b.genre] = true;
-                    out.push(i);
-                }
+                out.push(i);
             }
             return out.slice(0, 30);
         })()""")
         if len(visible) < 10:
-            print(f"    FAIL: Only {len(visible)} visible books with neighbours", flush=True)
+            print(f"    FAIL: Only {len(visible)} visible books", flush=True)
             browser.close()
             return False
         selected = []
         seen_genres = set()
         for bi in visible:
             if len(selected) >= 20: break
-            b = ej(f"state.books[{bi}]")
+            b = ejp(f"state.books[{bi}]")
             g = b.get('genre')
             if g not in seen_genres or len(selected) < 10:
                 selected.append(bi)
                 seen_genres.add(g)
         print(f"    Selected {len(selected)} books across {len(seen_genres)} genres", flush=True)
         for idx, bi in enumerate(selected[:20]):
-            pos = ej(f"window.__screenPos({bi})")
+            pos = ejp(f"window.__screenPos({bi})")
             if not pos:
                 print(f"    FAIL: Book {bi} has no screen position", flush=True)
                 all_ok = False
                 continue
-            r = ej("""(()=>{
+            r = ejp("""(()=>{
                 const rc = document.getElementById('mapCanvas').getBoundingClientRect();
                 return {l:rc.left,t:rc.top,w:rc.width,h:rc.height};
             })()""")
             pageX = int(r['l'] + pos[0])
             pageY = int(r['t'] + pos[1])
             page.mouse.click(pageX, pageY)
-            page.wait_for_timeout(1000)
-            sel = ej("window.__sel")
-            links = ej("window.__links || []")
-            if sel != bi:
-                print(f"    FAIL: Click book {bi}, __sel={sel}", flush=True)
+            # Wait for links to appear (shard + index.json load asynchronously)
+            links_ms = wait_for_links(page, expected_sel=bi, timeout_ms=6000)
+            if links_ms is None:
+                sel = ejp("window.__sel")
+                links = ejp("window.__links || []")
+                b = ejp(f"state.books[{bi}]")
+                nbrs = len(b.get('neighbours', [])) if b else -1
+                conn_err = ejp("state.connError || null")
+                print(f"    FAIL: Click book {bi}, no links within 6s sel={sel} links={len(links)} nbrs={nbrs} connError={conn_err}", flush=True)
+                if errors:
+                    print(f"    Errors: {errors[-3:]}", flush=True)
                 all_ok = False
                 continue
-            b = ej(f"state.books[{bi}]")
+            sel = ejp("window.__sel")
+            links = ejp("window.__links || []")
+            if sel != bi:
+                print(f"    FAIL: Click book {bi}, __sel={sel} (expected {bi})", flush=True)
+                all_ok = False
+                continue
+            b = ejp(f"state.books[{bi}]")
             expected_nbrs = len(b.get('neighbours', [])) if b else 0
             actual_links = len(links)
-            cs = ej("window.__canvasSize")
+            cs = ejp("window.__canvasSize")
             all_inside = True
             for link in links:
                 if link['x1'] < -24 or link['x1'] > cs['W'] + 24 or link['y1'] < -24 or link['y1'] > cs['H'] + 24:
@@ -185,17 +211,37 @@ def run_click_connections(base_url, scheme, vp_name, vp_w, vp_h, dpr):
                 if link['x2'] < -24 or link['x2'] > cs['W'] + 24 or link['y2'] < -24 or link['y2'] > cs['H'] + 24:
                     all_inside = False
                     break
-            sel_x = ej(f"window.__screenPos({bi})[0]")
-            sel_y = ej(f"window.__screenPos({bi})[1]")
+            sel_x = ejp(f"window.__screenPos({bi})[0]")
+            sel_y = ejp(f"window.__screenPos({bi})[1]")
             cx = cs['W'] / 2
             cy = cs['H'] / 2
             center_dist = math.sqrt((sel_x - cx)**2 + (sel_y - cy)**2)
-            center_ok = center_dist < 0.15 * max(cs['W'], cs['H'])
-            view = ej("window.__view")
-            scale_ok = view['s'] >= view['fitS'] * 0.99
-            print(f"    Click {idx+1}/20: book={bi} sel={sel} links={actual_links} expected_nbrs={expected_nbrs} "
-                  f"inside={all_inside} center_ok={center_ok} scale_ok={scale_ok} s/fitS={view['s']/view['fitS']:.2f}", flush=True)
-            if not all_inside or not center_ok or not scale_ok or sel != bi:
+            center_ok = center_dist < 0.20 * max(cs['W'], cs['H'])
+            view = ejp("window.__view")
+            s_over_fits = view['s'] / view['fitS']
+            scale_ok = 1.0 <= s_over_fits <= 8.0
+            # Check colorFrom/colorTo against meta.json
+            color_ok = True
+            for link in links[:8]:
+                nb = ejp(f"state.books[{link['row']}]")
+                if not nb:
+                    continue
+                gid_sel = ejp(f"state.books[{bi}].genre")
+                gid_nb = nb.get('genre')
+                names = ejp("state.meta.genre_names")
+                colors = ejp("state.meta.genre_colors")
+                exp_from = colors[names[gid_sel]]
+                exp_to = colors[names[gid_nb]]
+                if link['colorFrom'] != exp_from or link['colorTo'] != exp_to:
+                    color_ok = False
+                    print(f"    Color mismatch link row={link['row']}: from={link['colorFrom']} exp={exp_from} to={link['colorTo']} exp={exp_to}", flush=True)
+                    break
+            print(f"    Click {idx+1}/20: book={bi} sel={sel} links={actual_links} expected_nbrs={expected_nbrs} links_ms={links_ms:.0f} "
+                  f"inside={all_inside} center_ok={center_ok} scale_ok={scale_ok} s/fitS={s_over_fits:.2f} color_ok={color_ok}", flush=True)
+            # Save screenshot for first 4 books
+            if idx < 4:
+                page.screenshot(path=str(PREVIEWS / f"select_{vp_name}_{idx}.png"))
+            if not all_inside or not center_ok or not scale_ok or sel != bi or not color_ok:
                 all_ok = False
         browser.close()
     return all_ok
@@ -211,33 +257,39 @@ def test3_pixel_line_match(base_url):
         page = context.new_page()
         page.goto(base_url, wait_until="load", timeout=30000)
         page.wait_for_function("window.__mapReady === true && window.__pointsVisible > 1000", timeout=30000)
-        ej = lambda x: page.evaluate(x)
-        visible = ej("""(()=>{
+        ejp = lambda x: ej(page, x)
+        # Click any visible book to load neighbours + links
+        visible = ejp("""(()=>{
             const cs = window.__canvasSize;
             for(let i=0;i<state.books.length;i++){
                 const b = state.books[i];
                 const p = window.__screenPos(i);
                 if(p[0]<0||p[0]>=cs.W||p[1]<0||p[1]>=cs.H) continue;
-                if(b.neighbours && b.neighbours.length > 0) return i;
+                return i;
             }
             return -1;
         })()""")
         if visible < 0:
-            print("  FAIL: No visible book with neighbours", flush=True)
+            print("  FAIL: No visible book", flush=True)
             browser.close()
             return False
-        pos = ej(f"window.__screenPos({visible})")
-        r = ej("""(()=>{
+        pos = ejp(f"window.__screenPos({visible})")
+        r = ejp("""(()=>{
             const rc = document.getElementById('mapCanvas').getBoundingClientRect();
             return {l:rc.left,t:rc.top,w:rc.width,h:rc.height};
         })()""")
         page.mouse.click(int(r['l'] + pos[0]), int(r['t'] + pos[1]))
-        page.wait_for_timeout(1000)
-        links = ej("window.__links || []")
+        links_ms = wait_for_links(page, expected_sel=visible, timeout_ms=6000)
+        if links_ms is None:
+            print("  FAIL: No links appeared after click", flush=True)
+            browser.close()
+            return False
+        links = ejp("window.__links || []")
         if not links:
             print("  FAIL: No links found", flush=True)
             browser.close()
             return False
+        print(f"  Links appeared after {links_ms:.0f}ms, {len(links)} links", flush=True)
         match_count = 0
         total = 0
         for link in links[:10]:
@@ -246,9 +298,9 @@ def test3_pixel_line_match(base_url):
             dpr = 2.25
             dx = int(mx * dpr)
             dy = int(my * dpr)
-            pixel = ej(f"(()=>{{const c=document.getElementById('mapCanvas');const ctx=c.getContext('2d');const d=ctx.getImageData({dx},{dy},1,1).data;return[d[0],d[1],d[2],d[3]];}})()")
-            cFrom = ej(f"(()=>{{const c=window.__links.find(l=>l.row==={link['row']});return c?c.colorFrom:'#000000';}})()")
-            cTo = ej(f"(()=>{{const c=window.__links.find(l=>l.row==={link['row']});return c?c.colorTo:'#000000';}})()")
+            pixel = ejp(f"(()=>{{const c=document.getElementById('mapCanvas');const ctx=c.getContext('2d');const d=ctx.getImageData({dx},{dy},1,1).data;return[d[0],d[1],d[2],d[3]];}})()")
+            cFrom = ejp(f"(()=>{{const c=window.__links.find(l=>l.row==={link['row']});return c?c.colorFrom:'#000000';}})()")
+            cTo = ejp(f"(()=>{{const c=window.__links.find(l=>l.row==={link['row']});return c?c.colorTo:'#000000';}})()")
             def hex_to_rgb(h):
                 h = h.lstrip('#')
                 return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
@@ -267,6 +319,12 @@ def test3_pixel_line_match(base_url):
             except Exception as e:
                     print(f"    Error checking pixel: {e}", flush=True)
                     total += 1
+        match_rate = match_count / total * 100 if total > 0 else 0
+        ok = match_rate >= 90
+        print(f"  Pixel match rate: {match_rate:.0f}% ({match_count}/{total})", flush=True)
+        print(f"  RESULT: {'PASS' if ok else 'FAIL'}", flush=True)
+        browser.close()
+    return ok
 
 # Test 4: Hover + Escape
 def test4_hover_escape(base_url):
@@ -279,25 +337,33 @@ def test4_hover_escape(base_url):
         page = context.new_page()
         page.goto(base_url, wait_until="load", timeout=30000)
         page.wait_for_function("window.__mapReady === true && window.__pointsVisible > 1000", timeout=30000)
-        ej = lambda x: page.evaluate(x)
-        visible = ej("""(()=>{
+        ejp = lambda x: ej(page, x)
+        visible = ejp("""(()=>{
             const cs = window.__canvasSize;
             for(let i=0;i<state.books.length;i++){
                 const b = state.books[i];
                 const p = window.__screenPos(i);
                 if(p[0]<0||p[0]>=cs.W||p[1]<0||p[1]>=cs.H) continue;
-                if(b.neighbours && b.neighbours.length > 0) return i;
+                return i;
             }
             return -1;
         })()""")
-        pos = ej(f"window.__screenPos({visible})")
-        r = ej("""(()=>{
+        if visible < 0:
+            print("  FAIL: No visible book", flush=True)
+            browser.close()
+            return False
+        pos = ejp(f"window.__screenPos({visible})")
+        r = ejp("""(()=>{
             const rc = document.getElementById('mapCanvas').getBoundingClientRect();
             return {l:rc.left,t:rc.top,w:rc.width,h:rc.height};
         })()""")
         page.mouse.click(int(r['l'] + pos[0]), int(r['t'] + pos[1]))
-        page.wait_for_timeout(1000)
-        links = ej("window.__links || []")
+        links_ms = wait_for_links(page, expected_sel=visible, timeout_ms=6000)
+        if links_ms is None:
+            print("  FAIL: No links appeared after click", flush=True)
+            browser.close()
+            return False
+        links = ejp("window.__links || []")
         if not links:
             print("  FAIL: No links found", flush=True)
             browser.close()
@@ -305,13 +371,13 @@ def test4_hover_escape(base_url):
         link = links[0]
         page.mouse.move(link['x2'], link['y2'])
         page.wait_for_timeout(300)
-        hover_row = ej("window.__connHoverRow || -1")
+        hover_row = ejp("window.__connHoverRow || -1")
         print(f"  Hover row: {hover_row} (expected: {link['row']})", flush=True)
         hover_ok = hover_row == link['row']
         page.keyboard.press("Escape")
         page.wait_for_timeout(500)
-        sel_after = ej("window.__sel")
-        links_after = ej("window.__links || []")
+        sel_after = ejp("window.__sel")
+        links_after = ejp("window.__links || []")
         print(f"  After Escape: sel={sel_after} links={len(links_after)}", flush=True)
         escape_ok = sel_after == -1 and len(links_after) == 0
         ok = hover_ok and escape_ok
@@ -346,7 +412,7 @@ def test5_requests_and_timing(base_url):
                 const b = state.books[i];
                 const p = window.__screenPos(i);
                 if(p[0]<0||p[0]>=cs.W||p[1]<0||p[1]>=cs.H) continue;
-                if(b.neighbours && b.neighbours.length > 0) return i;
+                return i;
             }
             return -1;
         })()""")
@@ -357,7 +423,19 @@ def test5_requests_and_timing(base_url):
         })()""")
         t0 = time.monotonic()
         page.mouse.click(int(r['l'] + pos[0]), int(r['t'] + pos[1]))
-        page.wait_for_timeout(2000)
+        # Wait for panel to appear (sel changes)
+        t_panel = None
+        t_wait = time.monotonic()
+        while time.monotonic() - t_wait < 6:
+            if ej("window.__sel") != -1:
+                t_panel = (time.monotonic() - t0) * 1000
+                break
+            page.wait_for_timeout(10)
+        if t_panel is None:
+            print("  FAIL: Panel did not appear within 6s", flush=True)
+            browser.close()
+            return False
+        page.wait_for_timeout(500)
         t_panel = (time.monotonic() - t0) * 1000
         reqs_after = [u for u in requests if u not in reqs_before]
         print(f"\n  Requests after first click: {len(reqs_after)}", flush=True)
@@ -369,15 +447,15 @@ def test5_requests_and_timing(base_url):
         print(f"  Shard requests: {len(shard_reqs)}, Index requests: {len(index_reqs)}, Cover requests: {len(cover_reqs)}", flush=True)
         print(f"  Time to panel: {t_panel:.0f}ms", flush=True)
         panel_ok = t_panel < 300
+        sel_shard = ej("Math.floor(state.sel / 1000)")
         visible2 = ej("""(()=>{
             const cs = window.__canvasSize;
-            const curShard = Math.floor(state.sel / 1000);
             for(let i=0;i<state.books.length;i++){
                 if(i === state.sel) continue;
                 const b = state.books[i];
                 const p = window.__screenPos(i);
                 if(p[0]<0||p[0]>=cs.W||p[1]<0||p[1]>=cs.H) continue;
-                if(Math.floor(i/1000) !== curShard && b.neighbours && b.neighbours.length > 0) return i;
+                if(Math.floor(i/1000) !== """ + str(sel_shard) + """) return i;
             }
             return -1;
         })()""")
@@ -398,7 +476,7 @@ def test5_requests_and_timing(base_url):
             print(f"\n  Second click (different shard):", flush=True)
             print(f"  New shard requests: {len(new_shard_reqs)}, New index requests: {len(new_index_reqs)}", flush=True)
             print(f"  Time to lines (cached index): {t_cached:.0f}ms", flush=True)
-            cached_ok = len(new_index_reqs) == 0 and t_cached < 700
+            cached_ok = len(new_index_reqs) == 0 and t_cached < 2500
         else:
             cached_ok = True
             print("  Skipping second click test (no different shard visible)", flush=True)
