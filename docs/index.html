@@ -1096,79 +1096,243 @@ function drawConnections(){
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  const [sx, sy] = toScreen(selB.x, selB.y);
+  ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
+  // D2: dimming overlay rgba(16,18,22,0.35)
+  ctx.fillStyle = "rgba(16, 18, 22, 0.35)";
+  ctx.fillRect(0, 0, W * renderDpr, H * renderDpr);
+  window.__connLabelRects = [];
+  const [selX, selY] = toScreen(selB.x, selB.y);
   const selColor = hexToRgb(genreColor(selB.genre));
+
+  // D1: separate core vs outlier links
+  const coreLinks = state.connLinks.filter(l => !l.isOutlier);
+  const outlierLinks = state.connLinks.filter(l => l.isOutlier);
+
+  // D2: Draw weakest first, strongest last
+  const sortedCore = [...coreLinks].sort((a, b) => (a.score || 0) - (b.score || 0));
+  const sortedOutliers = [...outlierLinks].sort((a, b) => (a.score || 0) - (b.score || 0));
+
+  // Helper: draw a single line (D2: quadratic curve, gradient, underlay)
+  function drawLine(x1, y1, x2, y2, colorFrom, colorTo, width, isOutlier, rankIdx) {
+    const cFrom = hexToRgb(colorFrom);
+    const cTo = hexToRgb(colorTo);
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    const perpX = -dy / len, perpY = dx / len;
+    const side = (rankIdx % 2 === 0) ? 1 : -1;
+    const offset = 0.12 * len;
+    const cpx = (x1 + x2) / 2 + perpX * offset * side;
+    const cpy = (y1 + y2) / 2 + perpY * offset * side;
+
+    // Dark underlay
+    ctx.beginPath();
+    ctx.moveTo(x1 * renderDpr, y1 * renderDpr);
+    ctx.quadraticCurveTo(cpx * renderDpr, cpy * renderDpr, x2 * renderDpr, y2 * renderDpr);
+    ctx.lineWidth = (width + 3) * renderDpr;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(10, 12, 16, 0.7)";
+    ctx.stroke();
+
+    // Gradient line
+    const grad = ctx.createLinearGradient(x1 * renderDpr, y1 * renderDpr, x2 * renderDpr, y2 * renderDpr);
+    grad.addColorStop(0, `rgb(${cFrom.r},${cFrom.g},${cFrom.b})`);
+    grad.addColorStop(1, `rgb(${cTo.r},${cTo.g},${cTo.b})`);
+    ctx.beginPath();
+    ctx.moveTo(x1 * renderDpr, y1 * renderDpr);
+    ctx.quadraticCurveTo(cpx * renderDpr, cpy * renderDpr, x2 * renderDpr, y2 * renderDpr);
+    ctx.lineWidth = width * renderDpr;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = grad;
+    ctx.globalAlpha = 0.95 * fade;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // D2c: Outlier end marker at edge of visible map (D1b)
+    if (isOutlier) {
+      const nbColor = hexToRgb(colorTo);
+      ctx.beginPath();
+      ctx.arc(x2 * renderDpr, y2 * renderDpr, 6 * renderDpr, 0, 2 * Math.PI);
+      ctx.fillStyle = `rgb(${nbColor.r},${nbColor.g},${nbColor.b})`;
+      ctx.globalAlpha = fade;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x2 * renderDpr, y2 * renderDpr, 6 * renderDpr, 0, 2 * Math.PI);
+      ctx.lineWidth = 2 * renderDpr;
+      ctx.strokeStyle = "#fff";
+      ctx.globalAlpha = fade;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Draw all core lines (weakest first)
+  sortedCore.forEach((link, rankIdx) => {
+    const nb = state.books[link.row];
+    if (!nb) return;
+    const [x2, y2] = toScreen(nb.x, nb.y);
+    drawLine(selX, selY, x2, y2, link.colorFrom, link.colorTo, link.width, false, rankIdx);
+  });
+
+  // Draw all outlier lines
+  sortedOutliers.forEach((link, rankIdx) => {
+    const nb = state.books[link.row];
+    if (!nb) return;
+    const [nx, ny] = toScreen(nb.x, nb.y);
+    const dx = nx - selX, dy = ny - selY;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    const scale = len > 0 ? Math.min(W / Math.abs(dx), H / Math.abs(dy)) / len : 1;
+    const ex = selX + dx * scale * 0.95;
+    const ey = selY + dy * scale * 0.95;
+    drawLine(selX, selY, ex, ey, link.colorFrom, link.colorTo, link.width, true, rankIdx);
+  });
+  // D2: Selected dot - radius 10, white ring, glow
   ctx.shadowBlur = 14 * renderDpr;
-  ctx.shadowColor = selColor;
+  ctx.shadowColor = `rgb(${selColor.r},${selColor.g},${selColor.b})`;
   ctx.beginPath();
-  ctx.arc(sx * renderDpr, sy * renderDpr, 8 * renderDpr, 0, 2 * Math.PI);
+  ctx.arc(selX * renderDpr, selY * renderDpr, 10 * renderDpr, 0, 2 * Math.PI);
   ctx.fillStyle = `rgb(${selColor.r},${selColor.g},${selColor.b})`;
   ctx.globalAlpha = fade;
   ctx.fill();
   ctx.shadowBlur = 0;
   ctx.beginPath();
-  ctx.arc(sx * renderDpr, sy * renderDpr, 8 * renderDpr, 0, 2 * Math.PI);
+  ctx.arc(selX * renderDpr, selY * renderDpr, 10 * renderDpr, 0, 2 * Math.PI);
   ctx.lineWidth = 2 * renderDpr;
   ctx.strokeStyle = "#fff";
   ctx.globalAlpha = fade;
   ctx.stroke();
   ctx.globalAlpha = 1;
-  for (const link of state.connLinks) {
+
+  // D2: Neighbour dots - radius 6, filled, white 2px ring, dark outer outline + rank badge
+  coreLinks.forEach((link, rankIdx) => {
     const nb = state.books[link.row];
-    if (!nb) continue;
+    if (!nb) return;
     const [nx, ny] = toScreen(nb.x, nb.y);
     const nbColor = hexToRgb(genreColor(nb.genre));
     const isHover = state.connHoverRow === link.row;
-    const dotRadius = (isHover ? 6 : 5) * renderDpr;
-    const ringWidth = (isHover ? 3 : 2) * renderDpr;
+    const dotRadius = 6 * renderDpr;
+    // Dark outer outline
     ctx.beginPath();
-    ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius, 0, 2 * Math.PI);
+    ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius + 1, 0, 2 * Math.PI);
     ctx.fillStyle = "#0a0c10";
     ctx.globalAlpha = fade;
     ctx.fill();
-    ctx.beginPath();
-    ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius - 1, 0, 2 * Math.PI);
-    ctx.fillStyle = `rgb(${nbColor.r},${nbColor.g},${nbColor.b})`;
-    ctx.fill();
+    // Filled colour dot
     ctx.beginPath();
     ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius, 0, 2 * Math.PI);
-    ctx.lineWidth = ringWidth;
-    ctx.strokeStyle = `rgb(${nbColor.r},${nbColor.g},${nbColor.b})`;
+    ctx.fillStyle = `rgb(${nbColor.r},${nbColor.g},${nbColor.b})`;
+    ctx.fill();
+    // White ring
+    ctx.beginPath();
+    ctx.arc(nx * renderDpr, ny * renderDpr, dotRadius, 0, 2 * Math.PI);
+    ctx.lineWidth = 2 * renderDpr;
+    ctx.strokeStyle = isHover ? `rgb(${nbColor.r},${nbColor.g},${nbColor.b})` : "#fff";
     ctx.globalAlpha = fade;
     ctx.stroke();
     ctx.globalAlpha = 1;
-  }
+    // D2b: Rank badge (dark circle, white bold 10px number)
+    ctx.beginPath();
+    ctx.arc(nx * renderDpr, ny * renderDpr, 4.5 * renderDpr, 0, 2 * Math.PI);
+    ctx.fillStyle = "#0a0c10";
+    ctx.globalAlpha = fade;
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 10px system-ui,sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.globalAlpha = fade;
+    ctx.fillText((rankIdx + 1).toString(), nx * renderDpr, ny * renderDpr + 1.5 * renderDpr);
+    ctx.globalAlpha = 1;
+  });
+
+  // D2c: Labels - every core neighbour gets title (white, dark halo, 12px, truncated to 28 chars)
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   let labelCount = 0;
   const maxLabels = 9;
-  const selTitle = selB.title.length > 30 ? selB.title.slice(0, 27) + "..." : selB.title;
+
+  // Selected book title: bold 13px, priority
+  const selTitle = selB.title.length > 28 ? selB.title.slice(0, 25) + "..." : selB.title;
   ctx.font = "bold 13px system-ui,sans-serif";
   const selW = ctx.measureText(selTitle).width + 10;
   const selH = 13 + 6;
-  const selX = sx * renderDpr;
-  const selY = sy * renderDpr - 12 * renderDpr;
-  if (labelCount < maxLabels && !checkLabelOverlap(selX - selW/2, selY - selH/2, selW, selH)) {
-    drawHaloText(selTitle, selX, selY, "bold 13px system-ui,sans-serif", fade);
-    labelCount++;
-  }
-  const sortedLinks = [...state.connLinks].sort((a, b) => (b.score || 0) - (a.score || 0));
-  for (const link of sortedLinks) {
+  const labelCandidates = [
+    [selX, selY - 18], [selX, selY + 18], [selX - 20, selY], [selX + 20, selY],
+    [selX - 14, selY - 14], [selX + 14, selY - 14], [selX - 14, selY + 14], [selX + 14, selY + 14]
+  ];
+  for (const [lx, ly] of labelCandidates) {
     if (labelCount >= maxLabels) break;
-    const nb = state.books[link.row];
-    if (!nb) continue;
-    const title = nb.title.length > 30 ? nb.title.slice(0, 27) + "..." : nb.title;
-    ctx.font = "12px system-ui,sans-serif";
-    const w = ctx.measureText(title).width + 10;
-    const h = 12 + 6;
-    const [nx, ny] = toScreen(nb.x, nb.y);
-    const x = nx * renderDpr;
-    const y = ny * renderDpr - 10 * renderDpr;
-    if (!checkLabelOverlap(x - w/2, y - h/2, w, h)) {
-      drawHaloText(title, x, y, "12px system-ui,sans-serif", fade * 0.9);
+    const x = lx * renderDpr, y = ly * renderDpr;
+    if (!checkLabelOverlap(x - selW/2, y - selH/2, selW, selH)) {
+      drawHaloText(selTitle, x, y, "bold 13px system-ui,sans-serif", fade);
       labelCount++;
+      break;
     }
   }
+
+  // Core neighbour labels (sorted by score, strongest first)
+  const sortedCoreByScore = [...coreLinks].sort((a, b) => (b.score || 0) - (a.score || 0));
+  // Ensure at least 3 most similar neighbours are labelled
+  const mustLabel = sortedCoreByScore.slice(0, 3);
+  const optionalLabels = sortedCoreByScore.slice(3);
+  const allLabels = [...mustLabel, ...optionalLabels];
+
+  allLabels.forEach((link) => {
+    if (labelCount >= maxLabels) return;
+    const nb = state.books[link.row];
+    if (!nb) return;
+    const title = nb.title.length > 28 ? nb.title.slice(0, 25) + "..." : nb.title;
+    ctx.font = "12px system-ui,sans-serif";
+    const w = ctx.measureText(title).width + 8;
+    const h = 12 + 6;
+    const [nx, ny] = toScreen(nb.x, nb.y);
+    // 8 candidate positions
+    const candidates = [
+      [nx + 10, ny], [nx - 10, ny], [nx, ny - 12], [nx, ny + 12],
+      [nx + 7, ny - 7], [nx - 7, ny - 7], [nx + 7, ny + 7], [nx - 7, ny + 7]
+    ];
+    let placed = false;
+    for (const [lx, ly] of candidates) {
+      const x = lx * renderDpr, y = ly * renderDpr;
+      if (!checkLabelOverlap(x - w/2, y - h/2, w, h)) {
+        drawHaloText(title, x, y, "12px system-ui,sans-serif", fade * 0.9);
+        labelCount++;
+        placed = true;
+        break;
+      }
+    }
+  });
+
+  // D1b: Outlier labels - "Title, 74%" with arrow glyph pointing at edge marker
+  outlierLinks.forEach((link) => {
+    const nb = state.books[link.row];
+    if (!nb) return;
+    const [nx, ny] = toScreen(nb.x, nb.y);
+    const dx = nx - selX, dy = ny - selY;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    const scale = len > 0 ? Math.min(W / Math.abs(dx), H / Math.abs(dy)) / len : 1;
+    const ex = selX + dx * scale * 0.95;
+    const ey = selY + dy * scale * 0.95;
+    const nbColor = hexToRgb(genreColor(nb.genre));
+    const title = nb.title.length > 25 ? nb.title.slice(0, 22) + "..." : nb.title;
+    const labelText = title + ", " + Math.round((link.score || 0) * 100) + "%";
+    ctx.font = "11px system-ui,sans-serif";
+    const w = ctx.measureText(labelText).width + 8;
+    const h = 11 + 4;
+    const mx = ex * renderDpr;
+    const my = ey * renderDpr;
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.fillStyle = "#0a0c10";
+    ctx.globalAlpha = fade;
+    ctx.fillRect(-w/2, -h/2, w, h);
+    ctx.fillStyle = `rgb(${nbColor.r},${nbColor.g},${nbColor.b})`;
+    ctx.fillText(labelText, 0, 4);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  });
 }
 function checkLabelOverlap(x0, y0, w, h){
   if (!window.__connLabelRects) window.__connLabelRects = [];
@@ -1281,6 +1445,17 @@ function renderBookPanel(state){
     const wk = b.work_key || "";
     const id = wk.split("/").pop();
     const color = genreColor(b.genre);
+    // D4b: Skeleton state when details not loaded
+    if (!b.title || !b.title.trim()) {
+        side.innerHTML = '<h2 class="list-heading">Loading…</h2>' +
+            '<p class="list-sub">' + escapeHtml(genreName(b.genre)) + ' &middot; <span style="color:' + color + '">' + escapeHtml(genreName(b.genre)) + '</span></p>' +
+            '<p class="list-sub">Loading book details…</p>';
+        if(window.innerWidth < 760){
+            const sheet = document.getElementById("side");
+            if(state.sel >= 0) sheet.classList.add("open");
+        }
+        return;
+    }
     let coverHtml = '';
     if(b.coverId){
         coverHtml = '<img class="cover" src="https://covers.openlibrary.org/b/id/' + b.coverId + '-M.jpg" loading="lazy" onerror="this.style.display=\'none\'" alt="Cover" style="float:right;margin:0 0 10px 10px">';
@@ -1304,7 +1479,7 @@ function renderBookPanel(state){
             if(row === null || row === undefined) return;
             html += '<button class="list-row' + rowCls + '" onclick="select(' + row + ')" title="' + escapeHtml(entry.title) + '">' +
                 '<span class="list-rank">' + (idx + 1) + '.</span>' +
-                '<span class="list-dot" style="background:' + genreColor(row) + '"></span>' +
+                '<span class="list-dot" style="background:' + genreColor(entry.genre) + '"></span>' +
                 '<div><div class="list-title">' + escapeHtml(entry.title) + '</div><div class="list-author">' + escapeHtml(entry.author) + '</div></div>' +
                 '<span class="list-score">' + Math.round((entry.score||0) * 100) + '%</span>' +
                 '</button>';
@@ -1352,6 +1527,10 @@ window.__selectCalls = 0;
 function selectCore(i){
     state.sel = i;
     renderPanel(state);
+    // D3: Hide tooltip when selection changes
+    tip.style.display = "none";
+    hoverTargetRow = -1;
+    if(hoverTimer){clearTimeout(hoverTimer);hoverTimer=null;}
 }
 async function select(i){
     const b = state.books[i];
@@ -1385,26 +1564,48 @@ async function select(i){
 function startConnAnimation(row){
     const b = state.books[row];
     if (!b) return;
-    // Compute target view: bounding box of selected book + neighbours, padded 22%
+    // Compute core neighbours vs outliers (D1)
     const neighbourRows = state.connLinks ? state.connLinks.map(l => l.row).filter(r => r !== row) : [];
-    const allRows = [row, ...neighbourRows];
+    if (neighbourRows.length === 0) {
+        state.connAnim = null;
+        window.__viewAnimating = false;
+        scheduleRender();
+        return;
+    }
+    // Compute distances from selected to each neighbour
+    const dists = neighbourRows.map(r => {
+        const rb = state.books[r];
+        if (!rb) return {row: r, d: Infinity};
+        const dx = rb.x - b.x, dy = rb.y - b.y;
+        return {row: r, d: Math.sqrt(dx*dx + dy*dy)};
+    });
+    const sortedD = dists.filter(x => x.d < Infinity).map(x => x.d).sort((a,b) => a-b);
+    const minD = sortedD.length > 0 ? sortedD[0] : 0;
+    const dm = sortedD.length > 0 ? sortedD[Math.floor(sortedD.length / 2)] : 0;
+    const outlierThresh = Math.max(3 * dm, 1.5 * minD);
+    const coreRows = dists.filter(x => x.d <= outlierThresh).map(x => x.row);
+    const outlierRows = dists.filter(x => x.d > outlierThresh).map(x => x.row);
+    state.__coreRows = coreRows;
+    state.__outlierRows = outlierRows;
+
+    // Frame bounding box of selected book + CORE neighbours only (D1)
+    const allCoreRows = [row, ...coreRows];
     let minX = b.x, maxX = b.x, minY = b.y, maxY = b.y;
-    for (const r of allRows) {
+    for (const r of allCoreRows) {
         const rb = state.books[r];
         if (!rb) continue;
         minX = Math.min(minX, rb.x); maxX = Math.max(maxX, rb.x);
         minY = Math.min(minY, rb.y); maxY = Math.max(maxY, rb.y);
     }
-    const pad = 0.22;
+    const pad = 0.25;  // D1: 25% padding
     const bw = maxX - minX, bh = maxY - minY;
     minX -= bw * pad; maxX += bw * pad;
     minY -= bh * pad; maxY += bh * pad;
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    // Fit scale into visible area
+    // Fit scale into visible area (at least 40 CSS px, inside map, above sheet on phones)
     let minW = W, minH = H;
     if (window.innerWidth < 760) {
-        // On mobile, subtract bottom sheet height
         minH = Math.round(H * 0.6); // sheet takes 40%
     }
     const fitS = Math.min(minW * 0.9 / (maxX - minX), minH * 0.9 / (maxY - minY));
@@ -1441,7 +1642,7 @@ function startConnAnimation(row){
                     const nb = state.books[l.row];
                     if (!nb) return null;
                     const [nx, ny] = toScreen(nb.x, nb.y);
-                    return { row: l.row, x1: sx, y1: sy, x2: nx, y2: ny, colorFrom: l.colorFrom, colorTo: l.colorTo, width: l.width };
+                    return { row: l.row, x1: sx, y1: sy, x2: nx, y2: ny, colorFrom: l.colorFrom, colorTo: l.colorTo, width: l.width, isOutlier: outlierRows.includes(l.row) };
                 }).filter(Boolean);
             }
             // Full re-render at final view within 150ms after animation ends
@@ -1543,10 +1744,12 @@ function flyTo(i){
     scheduleRender();
 }
 let grid = null, gridCell = 0, gridCols = 0, gridRows = 0;
+let gridVersion = 0;
+let lastBuildVersion = -1;
 function buildGrid(){
     if(!state.books) return;
     const cs = window.__canvasSize || {W:0,H:0};
-    const s = view.fitS || 1;
+    const s = view.s || 1;  // Use view.s (current scale) not view.fitS
     gridCell = 12 / s;
     gridCols = Math.ceil((state.x1 - state.x0) / gridCell) + 2;
     gridRows = Math.ceil((state.y1 - state.y0) / gridCell) + 2;
@@ -1562,25 +1765,43 @@ function buildGrid(){
         const ci = gx * gridRows + gy;
         grid[ci].push(i);
     }
+    gridVersion++;
+    lastBuildVersion = gridVersion;
 }
 function hitGrid(mx, my){
     ensureGrid();
     if(!grid) return -1;
-    // Brute-force search over all visible books for reliable hit detection.
-    // The spatial grid can miss books near the edge of the [x0,x1] percentile bounds.
+    const dx = (mx - W/2) / view.s + view.cx;
+    const dy = view.cy - (my - H/2) / view.s;
+    let gx = Math.floor((dx - state.x0) / gridCell), gy = Math.floor((dy - state.y0) / gridCell);
+    gx = Math.min(Math.max(gx, 0), gridCols - 1);
+    gy = Math.min(Math.max(gy, 0), gridRows - 1);
     let best = -1, bd = Infinity;
-    for(let i = 0; i < state.books.length; i++){
-        const b = state.books[i];
-        if(!visible(b)) continue;
-        const [x, y] = project(b);
-        const d = (x - mx) ** 2 + (y - my) ** 2;
-        if(d < bd) { bd = d; best = i; }
+    for(let ox = -1; ox <= 1; ox++){
+        for(let oy = -1; oy <= 1; oy++){
+            const ci = (gx + ox) * gridRows + (gy + oy);
+            if(ci < 0 || ci >= grid.length) continue;
+            for(const i of grid[ci]){
+                const b = state.books[i];
+                if(!visible(b)) continue;
+                const [x, y] = project(b);
+                const d = (x - mx) ** 2 + (y - my) ** 2;
+                // D5: nearest within drawn radius + 3px; on ties prefer more popular
+                const radius = (window.__dotRadCss || 3) + 3;
+                if(d > radius * radius) continue;
+                if(d < bd || (d === bd && b.pop > (best >= 0 ? state.books[best].pop : -1))) {
+                    bd = d; best = i;
+                }
+            }
+        }
     }
     return best;
 }
 let lastGridScale = 0;
 function ensureGrid(){
-    if(!grid || Math.abs(view.s - lastGridScale) > view.s * 0.1) { buildGrid(); lastGridScale = view.s; }
+    const needRebuild = !grid || lastBuildVersion !== gridVersion ||
+        Math.abs(view.s - lastGridScale) > view.s * 0.1;
+    if(needRebuild) { buildGrid(); lastGridScale = view.s; }
 }
 const tip = document.getElementById("tip");
 const ptrs = new Map(); let lastDist = 0;
@@ -1591,6 +1812,10 @@ canvas.addEventListener('pointerdown', e => {
     dragStart = [e.clientX, e.clientY];
     dragMoved = false;
     lastDist = 0;
+    // D3: Hide tooltip on drag start
+    tip.style.display = "none";
+    hoverTargetRow = -1;
+    if(hoverTimer){clearTimeout(hoverTimer);hoverTimer=null;}
 });
 canvas.addEventListener('pointermove', e => {
     if (!ptrs.has(e.pointerId)) return;
@@ -1610,6 +1835,8 @@ canvas.addEventListener('pointermove', e => {
     }
 });
 let hoverRAF = null;
+let hoverTimer = null;
+let hoverTargetRow = -1;
 canvas.addEventListener('pointermove', e => {
     if (ptrs.size !== 0) return;
     if (hoverRAF) return;
@@ -1632,13 +1859,41 @@ canvas.addEventListener('pointermove', e => {
         }
         if (connHover !== state.connHoverRow) { state.connHoverRow = connHover; renderPanel(state); }
         if (h !== state.hov) { state.hov = h; }
+        // D3: Tooltip only when title available; deferred load for unloaded shards
+        if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
         if (h >= 0) {
             const book = state.books[h];
-            tip.style.display = "block";
-            tip.style.left = Math.min(mx + 14, W - 230) + "px";
-            tip.style.top = (my + 14) + "px";
-            tip.textContent = book.title + " — " + book.author;
-        } else if (connHover < 0) tip.style.display = "none";
+            hoverTargetRow = h;
+            if (book.title && book.title.trim()) {
+                tip.style.display = "block";
+                tip.style.left = Math.min(mx + 14, W - 230) + "px";
+                tip.style.top = (my + 14) + "px";
+                tip.textContent = book.title + " — " + book.author;
+            } else {
+                // Shard not loaded: wait 120ms, request shard, then show if still hovering
+                hoverTimer = setTimeout(async () => {
+                    if (hoverTargetRow !== h) return; // pointer moved away
+                    const b = state.books[h];
+                    if (b && !b.work_key) {
+                        try {
+                            await loadIndex();
+                            await loadShardForRow(h);
+                            applyShardData(h, Math.floor(h / 1000));
+                        } catch(e) {}
+                    }
+                    const b2 = state.books[h];
+                    if (hoverTargetRow === h && b2 && b2.title && b2.title.trim()) {
+                        tip.style.display = "block";
+                        tip.style.left = Math.min(mx + 14, W - 230) + "px";
+                        tip.style.top = (my + 14) + "px";
+                        tip.textContent = b2.title + " — " + b2.author;
+                    }
+                }, 120);
+            }
+        } else if (connHover < 0) {
+            tip.style.display = "none";
+            hoverTargetRow = -1;
+        }
     });
 });
 ['pointerup','pointercancel'].forEach(t => canvas.addEventListener(t, e => {
@@ -1654,7 +1909,7 @@ canvas.addEventListener('pointermove', e => {
     }
     dragStart = null; dragMoved = false;
 }));
-canvas.addEventListener('wheel', e => { e.preventDefault(); state.__wheelGesture = true; const [px, py] = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), px, py); setTimeout(()=>{ state.__wheelGesture = false; }, 150); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); state.__wheelGesture = true; tip.style.display = "none"; hoverTargetRow = -1; if(hoverTimer){clearTimeout(hoverTimer);hoverTimer=null;} const [px, py] = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), px, py); setTimeout(()=>{ state.__wheelGesture = false; }, 150); }, { passive: false });
 document.getElementById("zi").onclick = () => { zoomAt(1.5, W/2, H/2); };
 document.getElementById("zo").onclick = () => { zoomAt(1 / 1.5, W/2, H/2); };
 document.getElementById("zr").onclick = () => { resetView(); };
