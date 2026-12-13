@@ -81,7 +81,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 #about button{position:absolute;top:16px;right:16px;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
 #about a{color:var(--accent)}
 @media (max-width:759px){
-  header{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;max-height:130px;overflow:hidden}
+  header{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;padding:10px 12px;max-height:200px;overflow:visible}
   .titleRow{flex-direction:row;align-items:center;gap:8px}
   #q,#vibe{width:100%;max-width:none}
   #vibe{width:100%;flex-direction:column;align-items:stretch;max-width:none}
@@ -999,6 +999,20 @@ function drawLabelsOverlays(){
   window.__labelCount = labelCount;
   window.__frameProfile.labels += performance.now() - t0;
 }
+function drawHoverRing(){
+  if(state.hov < 0 || !state.books) return;
+  const b = state.books[state.hov];
+  if(!b || !visible(b)) return;
+  const [x, y] = project(b);
+  if(x < 0 || x > W || y < 0 || y > H) return;
+  const r = 9; // hover ring radius in CSS px
+  ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2 * renderDpr;
+  ctx.beginPath();
+  ctx.arc(x * renderDpr, y * renderDpr, r * renderDpr, 0, 2 * Math.PI);
+  ctx.stroke();
+}
 function render(){
   if(!state.loaded) return;
   // Force simple renderer via ?render=simple
@@ -1049,6 +1063,7 @@ function render(){
   }
   window.__frameProfile.bitmap += performance.now() - tBmp;
   drawLabelsOverlays();
+  drawHoverRing();
   drawConnections();
   window.__frameProfile.count++;
   const t1 = performance.now();
@@ -1777,6 +1792,7 @@ function hitGrid(mx, my){
     gx = Math.min(Math.max(gx, 0), gridCols - 1);
     gy = Math.min(Math.max(gy, 0), gridRows - 1);
     let best = -1, bd = Infinity;
+    const hitRadius = lastPointerType === "touch" ? 16 : 8;
     for(let ox = -1; ox <= 1; ox++){
         for(let oy = -1; oy <= 1; oy++){
             const ci = (gx + ox) * gridRows + (gy + oy);
@@ -1786,9 +1802,8 @@ function hitGrid(mx, my){
                 if(!visible(b)) continue;
                 const [x, y] = project(b);
                 const d = (x - mx) ** 2 + (y - my) ** 2;
-                // D5: nearest within drawn radius + 3px; on ties prefer more popular
-                const radius = (window.__dotRadCss || 3) + 3;
-                if(d > radius * radius) continue;
+                // D5: nearest within hit radius; on ties prefer more popular
+                if(d > hitRadius * hitRadius) continue;
                 if(d < bd || (d === bd && b.pop > (best >= 0 ? state.books[best].pop : -1))) {
                     bd = d; best = i;
                 }
@@ -1798,15 +1813,17 @@ function hitGrid(mx, my){
     return best;
 }
 let lastGridScale = 0;
+let lastPointerType = "mouse";
 function ensureGrid(){
     const needRebuild = !grid || lastBuildVersion !== gridVersion ||
-        Math.abs(view.s - lastGridScale) > view.s * 0.1;
+        Math.abs(view.s - lastGridScale) > 0.001;
     if(needRebuild) { buildGrid(); lastGridScale = view.s; }
 }
 const tip = document.getElementById("tip");
 const ptrs = new Map(); let lastDist = 0;
 let dragStart = null, dragMoved = false;
 canvas.addEventListener('pointerdown', e => {
+    lastPointerType = e.pointerType || "mouse";
     try { canvas.setPointerCapture(e.pointerId); } catch(e) {}
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     dragStart = [e.clientX, e.clientY];

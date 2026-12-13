@@ -157,13 +157,8 @@ def run_click_connections(base_url, scheme, vp_name, vp_w, vp_h, dpr):
             wait_for_idle(page)
             links_ms = wait_for_links(page, expected_sel=bi, timeout_ms=6000)
             if links_ms is None:
-                # Fallback: try direct select via JS (ensures loadConnections runs)
-                ejp(f"select({bi})")
-                wait_for_idle(page)
-                links_ms = wait_for_links(page, expected_sel=bi, timeout_ms=10000)
-                if links_ms is None:
-                    print(f"    FAIL: Click book {bi}, no links within 10s sel={ejp('window.__sel')}", flush=True)
-                    continue
+                print(f"    FAIL: Click book {bi}, no links within 6s sel={ejp('window.__sel')}", flush=True)
+                continue
             sel = ejp("window.__sel")
             links = ejp("window.__links || []")
             if sel != bi:
@@ -236,14 +231,15 @@ def test3_pixel_line_match(base_url):
         if not visible:
             print("  FAIL: No visible book", flush=True); browser.close(); return False
         bi, sx, sy = visible[0]
-        ejp(f"select({bi})")
+        r = ejp("(()=>{const rc=document.getElementById('mapCanvas').getBoundingClientRect();return{l:rc.left,t:rc.top,w:rc.width,h:rc.height};})()")
+        page.mouse.click(int(r['l'] + sx), int(r['t'] + sy))
         wait_for_idle(page)
         if wait_for_links(page, expected_sel=bi, timeout_ms=10000) is None:
             print("  FAIL: No links after click", flush=True); browser.close(); return False
         links = ejp("window.__links || []")
         if not links:
             print("  FAIL: No links found", flush=True); browser.close(); return False
-        print(f"  Links after {len(links)} links", flush=True)
+        print("  Links after {len(links)} links", flush=True)
         match_count = 0; total = 0
         for link in links[:10]:
             mx = (link['x1'] + link['x2']) / 2; my = (link['y1'] + link['y2']) / 2
@@ -284,7 +280,8 @@ def test4_hover_escape(base_url):
         if not visible:
             print("  FAIL: No visible book", flush=True); browser.close(); return False
         bi, sx, sy = visible[0]
-        ejp(f"select({bi})")
+        r = ejp("(()=>{const rc=document.getElementById('mapCanvas').getBoundingClientRect();return{l:rc.left,t:rc.top,w:rc.width,h:rc.height};})()")
+        page.mouse.click(int(r['l'] + sx), int(r['t'] + sy))
         wait_for_idle(page)
         if wait_for_links(page, expected_sel=bi, timeout_ms=10000) is None:
             print("  FAIL: No links after click", flush=True); browser.close(); return False
