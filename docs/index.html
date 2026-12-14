@@ -178,6 +178,8 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
   #legend{display:none}
 
+  #switch{display:none}
+
   #filtersBtn{display:inline-flex}
 
   #filtersbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -286,9 +288,9 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or theme…" aria-label="Search books"><span id="searchCount"></span> title, author or theme…" aria-label="Search books"><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)…" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
 
-<div id="filtersbar" role="navigation" aria-label="Genre filters"><div id="legend"></div></div>
+<div id="filtersbar" role="navigation" aria-label="Genre filters"><div id="legend"></div><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children&#39;s books</span></div>
 
-<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children's books</span></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
+<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
 
 <div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">×</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
 
@@ -1718,7 +1720,9 @@ function setupLegend(){
 
     renderChips(lg, toggleGenre);
 
-    const sw=document.createElement("span");
+    if(window.innerWidth >= 760){
+
+        const sw=document.createElement("span");
 
     sw.id="switch";
 
@@ -1736,7 +1740,7 @@ function setupLegend(){
 
     sw.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleChildrens(); } };
 
-    lg.appendChild(sw);
+    }
 
     const tb=document.createElement("button");
 
@@ -2461,7 +2465,7 @@ function drawConnections(){
 
     const side = (rankIdx % 2 === 0) ? 1 : -1;
 
-    const offset = 0.12 * len;
+    const offset = 0.0 * len;
 
     const cpx = (x1 + x2) / 2 + perpX * offset * side;
 
@@ -2511,7 +2515,7 @@ function drawConnections(){
 
     ctx.strokeStyle = grad;
 
-    ctx.globalAlpha = 0.95 * fade;
+    ctx.globalAlpha = fade;
 
     ctx.stroke();
 
@@ -3679,7 +3683,7 @@ async function loadConnections(selectedRow){
 
             const colorTo = genreColor(nb.genre);
 
-            const width = 1.5 + 3.5 * Math.min(Math.max((entry.score - 0.6) / 0.4, 0), 1);
+            const width = 4.0 + 3.0 * Math.min(Math.max((entry.score - 0.6) / 0.4, 0), 1);
 
             // I3b: outlier = neighbour whose dot lies off the visible map area
 
@@ -4478,7 +4482,7 @@ function toggleFiltersSheet(){
 
 }
 
-document.getElementById("filtersBtn").onclick = toggleFiltersSheet;
+document.getElementById("filtersBtn").onclick = ()=>{document.getElementById("filtersSheet").style.display="flex";};
 
 const ssw = document.getElementById("sheetSwitch");
 

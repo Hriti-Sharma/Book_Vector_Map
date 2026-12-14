@@ -22,6 +22,7 @@ def run(base_url):
                 ok = False
             key = f"filters_{scheme}_{vp_name}"
             results[key] = ok
+            time.sleep(0.5)  # prevent browser startup conflicts
     return results
 
 def run_filter_test(base_url, scheme, vp_name, vp_w, vp_h):
@@ -31,7 +32,7 @@ def run_filter_test(base_url, scheme, vp_name, vp_w, vp_h):
     mobile = vp_w < 760
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(viewport={"width":vp_w,"height":vp_h}, device_scale_factor=1, color_scheme=scheme)
+        context = browser.new_context(viewport={"width":vp_w,"height":vp_h}, device_scale_factor=1, color_scheme=scheme, has_touch=mobile)
         page = context.new_page()
         page.goto(base_url, wait_until="load", timeout=30000)
         page.wait_for_function("window.__mapReady === true && window.__pointsVisible > 1000", timeout=30000)
