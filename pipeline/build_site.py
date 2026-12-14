@@ -59,7 +59,7 @@ def build(out="docs", site_url=""):
     out_path.mkdir(parents=True, exist_ok=True)
 
     # Copy index.html with rewritten data-base for dist deployment
-    idx = (WEB / "index.html").read_text()
+    idx = (WEB / "index.html").read_text(encoding='utf-8')
     idx = idx.replace('<meta name="data-base" content="../data/web/">', '<meta name="data-base" content="data/web/">')
     idx = idx.replace('<meta name="data-base" content="/data/web/">', '<meta name="data-base" content="data/web/">')
     if 'data-base' not in idx:
@@ -88,7 +88,7 @@ def build(out="docs", site_url=""):
     content_hash = content_hash.hexdigest()[:16]
     idx = idx.replace('window.__DATA_V = "__DATA_HASH__";',
                       f'window.__DATA_V = "{content_hash}";')
-    (out_path / "index.html").write_text(idx)
+    (out_path / "index.html").write_text(idx, encoding='utf-8')
 
     # Site URL placeholder (stored for deployment records)
     (out_path / "site-url.txt").write_text(site_url + "\n")
