@@ -14,6 +14,7 @@ SCHEMES = ("light", "dark")
 VIEWPORTS = {
     "1600x900": {"width": 1600, "height": 900},
     "1280x720": {"width": 1280, "height": 720},
+    "1600x730": {"width": 1600, "height": 730},
     "390x844":  {"width": 390,  "height": 844},
 }
 PREVIEWS = Path("data/previews"); PREVIEWS.mkdir(parents=True, exist_ok=True)

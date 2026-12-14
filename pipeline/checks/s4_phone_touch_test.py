@@ -23,6 +23,15 @@ VIEWPORTS = [
 
 def run_one(base_url=BASE_URL):
     print(f"\n{'='*70}\nV7 PHONE TOUCH TEST: {base_url}\n{'='*70}", flush=True)
+    try:
+        return _run_one_inner(base_url)
+    except Exception as e:
+        print(f"\n  Assertion failures: 1 (exception)", flush=True)
+        print(f"    FAIL: exception: {type(e).__name__}: {e}", flush=True)
+        print(f"RESULT: FAIL", flush=True)
+        return False
+
+def _run_one_inner(base_url):
     failures = []
     def check(test, ok, measured="", detail=""):
         status = "PASS" if ok else "FAIL"

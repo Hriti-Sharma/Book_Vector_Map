@@ -15,7 +15,11 @@ def run(base_url):
     results = {}
     for scheme in SCHEMES:
         for vp_name, vp in VIEWPORTS.items():
-            ok = run_filter_test(base_url, scheme, vp_name, vp["width"], vp["height"])
+            try:
+                ok = run_filter_test(base_url, scheme, vp_name, vp["width"], vp["height"])
+            except Exception as e:
+                print(f"  RESULT: FAIL (exception: {type(e).__name__})", flush=True)
+                ok = False
             key = f"filters_{scheme}_{vp_name}"
             results[key] = ok
     return results
