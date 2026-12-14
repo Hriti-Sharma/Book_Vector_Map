@@ -1,13 +1,25 @@
-"""Generate preview images from exported data/web files."""
-import json
+"""Generate preview images from exported data/web files.
+
+All paths are computed from the repository root (this file lives in pipeline/),
+never the current directory. The script aborts if the repository root is not
+D:/BooksVM.
+"""
+import json, sys
 import numpy as np
 from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-WEB_DIR = Path('D:/BooksVM/data/web')
-PREVIEWS_DIR = Path('D:/BooksVM/data/previews')
+# Repository root: this file lives in pipeline/, so parents[1] is the root.
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_ROOT = Path("D:/BooksVM").resolve()
+if ROOT != EXPECTED_ROOT:
+    print(f"ABORT: repository root is {ROOT}, expected {EXPECTED_ROOT}", file=sys.stderr)
+    sys.exit(1)
+
+WEB_DIR = ROOT / "data" / "web"
+PREVIEWS_DIR = ROOT / "data" / "previews"
 PREVIEWS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Load coords

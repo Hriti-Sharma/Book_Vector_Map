@@ -81,7 +81,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 #about button{position:absolute;top:16px;right:16px;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
 #about a{color:var(--accent)}
 @media (max-width:759px){
-  header{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;max-height:130px;overflow:hidden}
+  header{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;padding:10px 12px;max-height:200px;overflow:visible}
   .titleRow{flex-direction:row;align-items:center;gap:8px}
   #q,#vibe{width:100%;max-width:none}
   #vibe{width:100%;flex-direction:column;align-items:stretch;max-width:none}
@@ -90,6 +90,14 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
   #legend{display:none}
   #filtersBtn{display:inline-flex}
   #filtersbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  /* F3: chip minimum tap target 44x44px on mobile */
+  #sheetChips .chip, #filtersBtn{
+    min-width:44px;
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
   #filtersCount{flex:1}
   .main{grid-template-columns:1fr}
   aside{position:fixed;left:0;right:0;bottom:0;height:40vh;max-height:40vh;transform:translateY(100%);transition:transform .25s ease;border-top:1px solid var(--line);z-index:30}
@@ -135,7 +143,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 <div id="err"><h2 style="margin:0 0 8px">Failed to load</h2><p id="errMsg"></p><button onclick="location.reload()">Retry</button></div>
 <header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or theme…" aria-label="Search books"><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)…" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
 <div id="filtersbar" role="navigation" aria-label="Genre filters"><div id="legend"></div></div>
-<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children's books</span></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
+<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children's books</span></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
 <div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">×</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
 <div id="about"><button onclick="toggleAbout()">×</button><h2>About Book Vector Map</h2><p>A map of <span id="aboutCount"></span> popular English books — a subset of Open Library focused on widely held English-language titles.</p><p>Data courtesy of <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p><p>Embeddings generated with <code>BAAI/bge-small-en-v1.5</code> (sentence-transformers). Positions projected with UMAP to 2D.</p><p>Clustering: KMeans with 200 fine clusters; coarse level built from fine centroids using weighted KMeans (22 clusters).</p><h3>How to read the map</h3><ul><li>Each dot is a book. Distance on the map reflects semantic similarity.</li><li>Colors show genre (from Open Library subjects). Toggle genres using the chips below the header.</li><li>Zoom out to see coarse cluster labels; zoom in for fine cluster labels.</li><li>Click a book to see details and neighbours. Hover for a quick tooltip.</li><li>Use the search box to find titles or authors. Use "Vibe search" for semantic queries.</li></ul><p><a href="https://github.com/inder/dashboard-prototype-2" target="_blank" rel="noopener">View on GitHub</a></p></div>
 
@@ -262,6 +270,14 @@ function genreTextColor(name){
     const lum=(0.2126*c.r+0.7152*c.g+0.0722*c.b)/255;
     return lum>0.6? "#1d1d1b" : "#ffffff";
 }
+// G5: trim a blurb to the last whole word within maxLen and add "..." (never cut mid-word)
+function trimBlurb(text, maxLen){
+    if(!text) return "";
+    if(text.length <= maxLen) return text;
+    const cut = text.lastIndexOf(" ", maxLen);
+    const end = cut > 0 ? cut : maxLen;
+    return text.slice(0, end).replace(/\s+$/, "") + "...";
+}
 function showError(msg){
     try{
         const el=document.getElementById("errMsg");
@@ -323,6 +339,63 @@ let fullPosColor = null;      // precomputed colors
 let fullIdx = 0;              // next index to draw
 let fullTotal = 0;
 const FULL_CHUNK = 10000;     // points drawn per frame during a full render
+// F2: Dot overlay canvas - dots rendered here are drawn at 1:1 scale on top of the bitmap,
+// so they stay crisp (fixed CSS size) regardless of zoom/scale.
+let dotOverlay = null, dotOverlayCtx = null;
+function ensureDotOverlay(){
+  if(dotOverlay) return;
+  dotOverlay = document.createElement('canvas');
+  dotOverlayCtx = dotOverlay.getContext('2d');
+}
+function resizeDotOverlay(){
+  ensureDotOverlay();
+  const ow = Math.max(1,Math.round(W*renderDpr)), oh = Math.max(1,Math.round(H*renderDpr));
+  if(dotOverlay.width!==ow||dotOverlay.height!==oh){ dotOverlay.width=ow; dotOverlay.height=oh; }
+}
+function drawDotOverlay(){
+  if(!state.books || !state.meta) return;
+  resizeDotOverlay();
+  const rW = dotOverlay.width, rH = dotOverlay.height;
+  dotOverlayCtx.setTransform(1,0,0,1,0,0);
+  dotOverlayCtx.clearRect(0,0,rW,rH);
+  const img = dotOverlayCtx.createImageData(rW, rH);
+  const d32 = new Uint32Array(img.data.buffer);
+  const pal = paletteU32();
+  const dotRad = Math.max(1, Math.round(dotSizeCss() / 2 * renderDpr));
+  const rad2 = dotRad * dotRad;
+  const r2 = renderDpr;
+  for(let i=0;i<state.books.length;i++){
+    const b = state.books[i];
+    if(!visible(b)) continue;
+    const [sx, sy] = toScreen(b.x, b.y);
+    const cx = Math.round(sx * r2), cy = Math.round(sy * r2);
+    if(cx < -dotRad || cx >= rW + dotRad || cy < -dotRad || cy >= rH + dotRad) continue;
+    const col = pal[b.genre];
+    for(let dy = -dotRad; dy <= dotRad; dy++){
+      for(let dx = -dotRad; dx <= dotRad; dx++){
+        if(dx*dx + dy*dy > rad2) continue;
+        const x = cx + dx, y = cy + dy;
+        if(x < 0 || x >= rW || y < 0 || y >= rH) continue;
+        d32[y * rW + x] = col;
+      }
+    }
+  }
+  dotOverlayCtx.putImageData(img, 0, 0);
+}
+function drawHoverRing(){
+  if(state.hov < 0 || !state.books) return;
+  const b = state.books[state.hov];
+  if(!b || !visible(b)) return;
+  const [x, y] = project(b);
+  if(x < 0 || x > W || y < 0 || y > H) return;
+  const r = 9;
+  ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2 * renderDpr;
+  ctx.beginPath();
+  ctx.arc(x * renderDpr, y * renderDpr, r * renderDpr, 0, 2 * Math.PI);
+  ctx.stroke();
+}
 // per-frame profiling (ms, accumulated); exposed as window.__frameProfile
 window.__frameProfile = {points:0, labels:0, bitmap:0, clear:0, full:0, dom:0, count:0, fullCount:0, other:0, frend:0};
 let fullStartT = 0;
@@ -348,10 +421,13 @@ function paletteU32(){
   return pal;
 }
 // Dot size in CSS px: constant, crisp, never scaled up from a bitmap.
-// clamp(3 + 0.8 * log2(scale / fitS), 3, 7)
-function dotRadiusCss(){
+// Dot diameter in CSS px: clamp(3 + 0.8 * log2(scale / fitS), 3, 6.5); radius = size/2
+function dotSizeCss(){
   const r = view.fitS > 0 ? Math.log2(Math.max(view.s, 1e-6) / view.fitS) : 0;
-  return Math.min(7, Math.max(3, 3 + 0.8 * r));
+  return Math.min(6.5, Math.max(3, 3 + 0.8 * r));
+}
+function dotRadiusCss(){
+  return dotSizeCss() / 2;
 }
 function startFullRender(){
   ensureBitmap();
@@ -450,7 +526,7 @@ function drawFullChunk(){
     const cx = fullPosX[i];
     const cy = fullPosY[i];
     if(cx < 0 || cx >= rW || cy < 0 || cy >= rH) continue;
-    d32[cy * rW + cx] = fullPosColor[i];
+    // F2: dots drawn in overlay (drawDotOverlay), not in bitmap - skip here\n    // d32[cy * rW + cx] = fullPosColor[i];
   }
   fullIdx = end;
   window.__fi = fullIdx;
@@ -959,20 +1035,26 @@ function drawLabelsOverlays(){
     }
   }
   if(state.sel >= 0){
-    const addBook = (b, sel) => {
+    const addBook = (b, sel, titleOverride) => {
       const [x, y] = project(b);
-      const t = b.title;
+      const t = titleOverride || b.title;
       const f = sel ? "bold 13px system-ui,sans-serif" : "11px system-ui,sans-serif";
       const old = ctx.font; ctx.font = f; const w = ctx.measureText(t).width + 10; ctx.font = old;
       cands.push({kind: "book", id: b.i, x: x, y: y, w: w, h: 20, text: t, size: sel ? 13 : 11, priority: sel ? 1e9 : (state.fineCounts[b.fine] || 0), lo: 0, hi: 99, sel: !!sel});
     };
     addBook(state.books[state.sel], true);
-    nearest(state.sel, 8).forEach(j => addBook(state.books[j], false));
+    if(state.connLinks){
+      state.connLinks.forEach(link => {
+        const nb = state.books[link.row];
+        if(nb) addBook(nb, false, link.title || nb.title);
+      });
+    }
   }
   cands.sort((a, b) => b.priority - a.priority);
   let labelCount = 0;
   cands.forEach(c => {
     if(labelCount >= maxLabels) return;
+    if(!c.text) return;
     const font = (c.sel ? "bold " : "") + c.size + "px system-ui,sans-serif";
     const old = ctx.font; ctx.font = font; const w = ctx.measureText(c.text).width + 10; ctx.font = old;
     const h = c.size + 6;
@@ -997,6 +1079,7 @@ function drawLabelsOverlays(){
   });
   state.labelCount = labelCount;
   window.__labelCount = labelCount;
+  window.__labels = window.__drawnLabels;
   window.__frameProfile.labels += performance.now() - t0;
 }
 function render(){
@@ -1049,6 +1132,12 @@ function render(){
   }
   window.__frameProfile.bitmap += performance.now() - tBmp;
   drawLabelsOverlays();
+  drawHoverRing();
+  drawDotOverlay();           // F2: draw crisp dots on top of bitmap
+  ctx.setTransform(renderDpr,0,0,renderDpr,0,0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(dotOverlay, 0, 0, W, H);  // F2: blit crisp dot overlay (no smoothing)
+  ctx.imageSmoothingEnabled = true;
   drawConnections();
   window.__frameProfile.count++;
   const t1 = performance.now();
@@ -1069,38 +1158,9 @@ function drawConnections(){
   ctx.fillRect(0, 0, W * renderDpr, H * renderDpr);
   window.__connLabelRects = [];
   const [selX1, selY1] = toScreen(selB.x, selB.y);
-  for (const link of state.connLinks) {
-    const nb = state.books[link.row];
-    if (!nb) continue;
-    const [x1, y1] = [selX1, selY1];
-    const [x2, y2] = toScreen(nb.x, nb.y);
-    const cFrom = hexToRgb(link.colorFrom);
-    const cTo = hexToRgb(link.colorTo);
-    const grad = ctx.createLinearGradient(x1 * renderDpr, y1 * renderDpr, x2 * renderDpr, y2 * renderDpr);
-    grad.addColorStop(0, `rgb(${cFrom.r},${cFrom.g},${cFrom.b})`);
-    grad.addColorStop(1, `rgb(${cTo.r},${cTo.g},${cTo.b})`);
-    ctx.beginPath();
-    ctx.moveTo(x1 * renderDpr, y1 * renderDpr);
-    ctx.lineTo(x2 * renderDpr, y2 * renderDpr);
-    ctx.lineWidth = (link.width + 2) * renderDpr;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "rgba(10, 12, 16, 0.65)";
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x1 * renderDpr, y1 * renderDpr);
-    ctx.lineTo(x2 * renderDpr, y2 * renderDpr);
-    ctx.lineWidth = link.width * renderDpr;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = grad;
-    ctx.globalAlpha = 0.95 * fade;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-  ctx.setTransform(renderDpr, 0, 0, renderDpr, 0, 0);
-  // D2: dimming overlay rgba(16,18,22,0.35)
-  ctx.fillStyle = "rgba(16, 18, 22, 0.35)";
-  ctx.fillRect(0, 0, W * renderDpr, H * renderDpr);
-  window.__connLabelRects = [];
+  // G2 fix: draw each link exactly once as a curve via drawLine() below.
+  // The previous straight-line underlay+overdraw pass here duplicated every stroke
+  // (far neighbours showed two curves), so it is removed.
   const [selX, selY] = toScreen(selB.x, selB.y);
   const selColor = hexToRgb(genreColor(selB.genre));
 
@@ -1282,7 +1342,7 @@ function drawConnections(){
     if (labelCount >= maxLabels) return;
     const nb = state.books[link.row];
     if (!nb) return;
-    const title = nb.title.length > 28 ? nb.title.slice(0, 25) + "..." : nb.title;
+    const title = (link.title || nb.title).length > 28 ? (link.title || nb.title).slice(0, 25) + "..." : (link.title || nb.title);
     ctx.font = "12px system-ui,sans-serif";
     const w = ctx.measureText(title).width + 8;
     const h = 12 + 6;
@@ -1363,14 +1423,16 @@ function zoomAt(factor, px, py) {
   view.s = ns;
   view.cx = wx - (px-W/2)/ns;  view.cy = wy + (py-H/2)/ns;
   view.userMoved = true;
+  gridDirty = true;
   requestFull();
   setTimeout(()=>{ state.__zoomGesture = false; }, 150);
 }
-function panBy(dx, dy) { fullActive = false; state.__panGesture = true; view.cx -= dx/view.s; view.cy += dy/view.s; view.userMoved = true; requestFull(); setTimeout(()=>{ state.__panGesture = false; }, 150); }
+function panBy(dx, dy) { fullActive = false; state.__panGesture = true; view.cx -= dx/view.s; view.cy += dy/view.s; view.userMoved = true; gridDirty = true; requestFull(); setTimeout(()=>{ state.__panGesture = false; }, 150); }
 function resetView() {
   fullActive = false;
   view.userMoved = false;
   fitView();
+  gridDirty = true;
   // Clear selection, lines, labels, vibe, hash
   state.sel = -1;
   state.hov = -1;
@@ -1465,7 +1527,7 @@ function renderBookPanel(state){
     let html = coverHtml +
         '<h2 class="list-heading">' + escapeHtml(b.title) + '</h2>' +
         '<p class="list-sub">' + escapeHtml(b.author) + ' &middot; <span style="color:' + color + '">' + escapeHtml(genreName(b.genre)) + '</span></p>';
-    if(b.blurb) html += '<p style="text-align:left;margin:10px 0">' + escapeHtml(b.blurb) + '</p>';
+    if(b.blurb) html += '<p style="text-align:left;margin:10px 0">' + escapeHtml(trimBlurb(b.blurb, 200)) + '</p>';
     if(b.subjects && b.subjects.length) html += '<p class="list-sub" style="margin-top:6px">Subjects: ' + b.subjects.slice(0, 8).map(s => escapeHtml(s)).join(", ") + '</p>';
     const nn = (b.neighbours || []).slice(0, 8);
     const nnCount = b.neighbours ? b.neighbours.length : 0;
@@ -1479,7 +1541,7 @@ function renderBookPanel(state){
             if(row === null || row === undefined) return;
             html += '<button class="list-row' + rowCls + '" onclick="select(' + row + ')" title="' + escapeHtml(entry.title) + '">' +
                 '<span class="list-rank">' + (idx + 1) + '.</span>' +
-                '<span class="list-dot" style="background:' + genreColor(entry.genre) + '"></span>' +
+                '<span class="list-dot" style="background:' + entry.colorTo + '"></span>' +
                 '<div><div class="list-title">' + escapeHtml(entry.title) + '</div><div class="list-author">' + escapeHtml(entry.author) + '</div></div>' +
                 '<span class="list-score">' + Math.round((entry.score||0) * 100) + '%</span>' +
                 '</button>';
@@ -1562,6 +1624,7 @@ async function select(i){
 }
 
 function startConnAnimation(row){
+    gridDirty = true;
     const b = state.books[row];
     if (!b) return;
     // Compute core neighbours vs outliers (D1)
@@ -1707,7 +1770,8 @@ async function loadConnections(selectedRow){
             const colorFrom = genreColor(b.genre);
             const colorTo = genreColor(nb.genre);
             const width = 1.5 + 3.5 * Math.min(Math.max((entry.score - 0.6) / 0.4, 0), 1);
-            links.push({ row: row, x1: x1, y1: y1, x2: x2, y2: y2, colorFrom: colorFrom, colorTo: colorTo, width: width, score: entry.score, title: nb.title, author: nb.author });
+            entry.colorTo = colorTo;
+            links.push({ row: row, x1: x1, y1: y1, x2: x2, y2: y2, colorFrom: colorFrom, colorTo: colorTo, width: width, score: entry.score, title: entry.title || nb.title, author: entry.author || nb.author });
         }
         state.connLinks = links;
         // Compute canvas pixel coordinates for __links exposure
@@ -1746,11 +1810,13 @@ function flyTo(i){
 let grid = null, gridCell = 0, gridCols = 0, gridRows = 0;
 let gridVersion = 0;
 let lastBuildVersion = -1;
+let gridDirty = true;
+let lastBuildViewS = 0;
 function buildGrid(){
     if(!state.books) return;
     const cs = window.__canvasSize || {W:0,H:0};
     const s = view.s || 1;  // Use view.s (current scale) not view.fitS
-    gridCell = 12 / s;
+    gridCell = 16 / s;  // F1b: grid cell >= 16 CSS px so the 3x3 neighbourhood covers the 16px touch radius
     gridCols = Math.ceil((state.x1 - state.x0) / gridCell) + 2;
     gridRows = Math.ceil((state.y1 - state.y0) / gridCell) + 2;
     grid = new Array(gridCols * gridRows);
@@ -1767,6 +1833,8 @@ function buildGrid(){
     }
     gridVersion++;
     lastBuildVersion = gridVersion;
+    gridDirty = false;
+    lastBuildViewS = s;
 }
 function hitGrid(mx, my){
     ensureGrid();
@@ -1786,8 +1854,8 @@ function hitGrid(mx, my){
                 if(!visible(b)) continue;
                 const [x, y] = project(b);
                 const d = (x - mx) ** 2 + (y - my) ** 2;
-                // D5: nearest within drawn radius + 3px; on ties prefer more popular
-                const radius = (window.__dotRadCss || 3) + 3;
+                // F1: hit radius 8px mouse / 16px touch (by pointerType)
+                const radius = lastPointerType === "touch" ? 16 : 8;
                 if(d > radius * radius) continue;
                 if(d < bd || (d === bd && b.pop > (best >= 0 ? state.books[best].pop : -1))) {
                     bd = d; best = i;
@@ -1799,15 +1867,20 @@ function hitGrid(mx, my){
 }
 let lastGridScale = 0;
 function ensureGrid(){
-    const needRebuild = !grid || lastBuildVersion !== gridVersion ||
-        Math.abs(view.s - lastGridScale) > view.s * 0.1;
-    if(needRebuild) { buildGrid(); lastGridScale = view.s; }
+    if(gridDirty || !grid){
+        const t0 = performance.now();
+        buildGrid();
+        const buildMs = performance.now() - t0;
+        if(buildMs > 1) console.warn("VMR: grid rebuild took " + buildMs.toFixed(2) + "ms");
+    }
 }
 const tip = document.getElementById("tip");
 const ptrs = new Map(); let lastDist = 0;
+let lastPointerType = "mouse";  // F1: track pointer type for hit radius 8px mouse / 16px touch
 let dragStart = null, dragMoved = false;
 canvas.addEventListener('pointerdown', e => {
     try { canvas.setPointerCapture(e.pointerId); } catch(e) {}
+    lastPointerType = e.pointerType || "mouse";
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     dragStart = [e.clientX, e.clientY];
     dragMoved = false;
@@ -1905,7 +1978,15 @@ canvas.addEventListener('pointermove', e => {
         if (mx < 0 || mx >= W || my < 0 || my >= H) { clearSelection(); dragStart = null; dragMoved = false; return; }
         ensureGrid();
         const h = hitGrid(mx, my);
-        if (h >= 0) select(h); else clearSelection();
+        if (h >= 0) {
+            // F4b: show skeleton synchronously in pointerup, before any await
+            window.__debugLastHit = h;
+            state.sel = h;
+            window.__debugLastSel = state.sel;
+            renderPanel(state);
+            scheduleRender();
+            select(h);
+        } else clearSelection();
     }
     dragStart = null; dragMoved = false;
 }));
@@ -1913,7 +1994,13 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); state.__wheelGesture
 document.getElementById("zi").onclick = () => { zoomAt(1.5, W/2, H/2); };
 document.getElementById("zo").onclick = () => { zoomAt(1 / 1.5, W/2, H/2); };
 document.getElementById("zr").onclick = () => { resetView(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (state.sel >= 0) { clearSelection(); } else { toggleAbout(); } } });
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        const q = document.getElementById("q");
+        if (q && q.value.trim()) { q.value = ""; state.term = ""; clearSearchHover(); if(searchDebounceTimer){clearTimeout(searchDebounceTimer);searchDebounceTimer=null;} rebuildVisible(); const side = document.getElementById("sideContent"); side.innerHTML = ""; return; }
+        if (state.sel >= 0) { clearSelection(); } else { toggleAbout(); }
+    }
+});
 
 // Panel row hover for connection highlight
 const sideContent = document.getElementById("sideContent");
@@ -1970,6 +2057,17 @@ if(sheetHandle){
         else if(sheetOpen && dy < -60){ setSheetOpen(false); sheetDragStart = 0; }
     }, {passive:true});
     window.addEventListener("pointerup", ()=>{ sheetDragStart = 0; });
+  // Swipe down on the filters sheet to close it (mobile)
+  const fs = document.getElementById("filtersSheet");
+  if(fs){ let fsDragStart = 0;
+    fs.addEventListener("pointerdown", e=>{ if(fs.style.display === "flex") fsDragStart = e.clientY; });
+    window.addEventListener("pointermove", e=>{
+      if(fsDragStart === 0) return;
+      const dy = e.clientY - fsDragStart;
+      if(dy > 80 && fs.style.display === "flex"){ fs.style.display = "none"; fsDragStart = 0; }
+    }, {passive:true});
+    window.addEventListener("pointerup", ()=>{ fsDragStart = 0; });
+  }
 }
 // Close sheet when tapping map outside points
 canvas.addEventListener('pointerup', e=>{
@@ -1979,55 +2077,80 @@ canvas.addEventListener('pointerup', e=>{
     if(sheetOpen && h < 0) setSheetOpen(false);
 });
 
+// G1 helpers for search results
+function selectSearchRow(row){ state.hov = -1; select(row); }
+function hoverSearchRow(row){ state.hov = row; scheduleRender(); }
+function clearSearchHover(){ if(state.hov>=0){state.hov=-1;scheduleRender();} }
+// G1: debounced search - wait for user to pause typing before fetching
+let searchDebounceTimer = null;
 document.getElementById("q").addEventListener("input", async e => {
     state.term = e.target.value.trim().toLowerCase();
-    if (state.term) {
-        // Try prefix search file first (on demand)
-        const prefix = state.term.substring(0, 2);
-        let prefixResults = null;
+    const side = document.getElementById("sideContent");
+    clearSearchHover();
+    if (searchDebounceTimer) { clearTimeout(searchDebounceTimer); searchDebounceTimer = null; }
+    if (!state.term) { side.innerHTML = ""; rebuildVisible(); return; }
+    searchDebounceTimer = setTimeout(async () => {
+        searchDebounceTimer = null;
+        const term = state.term;
+        const prefix = term.substring(0, 2);
+        let prefixResults = [];
         try {
-            const res = await fetchWithRetry("search/" + prefix + ".json", 2, true);
+            const res = await fetchWithRetry("search/" + prefix + ".json", 1, true);
             prefixResults = await res.json();
-        } catch (err) {
-            // No prefix file available, fall through to client-side filter
+            if (!Array.isArray(prefixResults)) prefixResults = [];
+        } catch (err) { prefixResults = []; }
+        if (state.term !== term) return;
+        const matches = [];
+        for (const r of prefixResults) {
+            const row = r.row;
+            if (row === null || row === undefined || row < 0 || row >= (state.books ? state.books.length : 0)) continue;
+            const hay = ((r.title || "") + " " + (r.author || "")).toLowerCase();
+            let score = 0;
+            if (hay === term) score = 3;
+            else if (hay.startsWith(term)) score = 2;
+            else if (term.length >= 3 && hay.includes(term)) score = 1;
+            if (score > 0) matches.push({ r, score });
         }
-        if (prefixResults && prefixResults.length) {
-            // Match prefix results to book rows via index.json
-            await loadIndex();
-            const matches = [];
-            for (const r of prefixResults) {
-                const row = indexMap ? indexMap[r.id] : null;
-                if (row !== null && row !== undefined && visible(state.books[row])) {
-                    matches.push(row);
-                }
-            }
-            if (matches.length === 1) { select(matches[0]); return; }
-            if (matches.length > 1) {
-                // Show search results panel
-                const side = document.getElementById("sideContent");
-                side.innerHTML = '<div class="list-heading">Search results</div><div class="list-wrap">' +
-                    matches.slice(0, 10).map((row, idx) => {
-                        const b = state.books[row];
-                        return '<button class="list-row" onclick="select(' + row + ');flyTo(' + row + ');scheduleRender()">' +
-                            '<span class="list-rank">' + (idx + 1) + '.</span>' +
-                            '<div><div class="list-title">' + escapeHtml(b.title) + '</div><div class="list-author">' + escapeHtml(b.author) + '</div></div>' +
-                            '<span class="list-score">—</span>' +
-                            '</button>';
-                    }).join('') +
-                    '</div>';
-                return;
-            }
-        }
-        // Client-side fallback filter (genre match always works, title/author need shard data)
-        const m = state.books.map((b, i) => i).filter(i => matches(state.books[i]) && visible(state.books[i]));
-        if (m.length === 0) {
-            document.getElementById("sideContent").innerHTML = '<div class="muted">Not on this map: it covers popular books only.</div><a href="https://openlibrary.org/search?q=' + encodeURIComponent(state.term) + '" target="_blank" rel="noopener">Search Open Library for "' + escapeHtml(state.term) + '"</a>';
+        matches.sort((a, b) => b.score - a.score || (a.r.title || "").localeCompare(b.r.title || ""));
+        const matchRows = matches.map(x => x.r);
+        if (matchRows.length === 0) {
+            side.innerHTML = '<div class="list-empty">Not on this map: it covers popular books only.</div>';
             return;
         }
-        if (m.length === 1) { select(m[0]); return; }
-    }
-    rebuildVisible();
+        side.innerHTML = '<div class="list-heading">Search results (' + matchRows.length + ')</div><div class="list-wrap" id="searchWrap">' +
+            matchRows.slice(0, 10).map((r, idx) => {
+                let gColor = "#888888";
+                try {
+                    const gn = state.meta ? state.meta.genre_names[r.genre] : null;
+                    if (gn) gColor = state.meta.genre_colors[gn] || "#888888";
+                } catch(err){}
+                return '<button class="list-row" data-row="' + r.row + '" ' +
+                    'onclick="selectSearchRow(' + r.row + ')" ' +
+                    'onmouseover="hoverSearchRow(' + r.row + ')" ' +
+                    'onmouseout="clearSearchHover()" ' +
+                    'title="' + escapeHtml(r.title) + '">' +
+                    '<span class="list-rank">' + (idx + 1) + '.</span>' +
+                    '<span class="list-dot" style="background:' + gColor + '"></span>' +
+                    '<div><div class="list-title">' + escapeHtml(r.title) + '</div><div class="list-author">' + escapeHtml(r.author) + '</div></div>' +
+                    '</button>';
+            }).join('') +
+            '</div>';
+    }, 300);
 });
+document.getElementById("q").addEventListener("keypress", e => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        const wrap = document.getElementById("searchWrap");
+        if (wrap) {
+            const first = wrap.querySelector(".list-row");
+            if (first) {
+                const row = parseInt(first.getAttribute("data-row"), 10);
+                if (!isNaN(row)) selectSearchRow(row);
+            }
+        }
+    }
+});
+
 document.getElementById("aboutBtn").onclick = () => toggleAbout();
 function toggleAbout(){
     const a = document.getElementById("about");
@@ -2299,6 +2422,8 @@ window.__screenPos = (rowIndex) => {
     const b = state.books[rowIndex];
     return toScreen(b.x, b.y);
 };
+// F1: expose hitGrid for testing
+window.__testHitGrid = function(mx, my){ ensureGrid(); return hitGrid(mx, my); };
 window.__allScreenPos = () => {
     if (!state.books) return null;
     const out = [];

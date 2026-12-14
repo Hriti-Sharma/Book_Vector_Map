@@ -1,23 +1,62 @@
 """M7a: Build dist site for GitHub Pages deployment.
 
-Usage: python pipeline/build_site.py --out docs --site-url <placeholder>
+Usage: python pipeline/build_site.py [--out docs] [--site-url <placeholder>]
 
-Copies web/ and data/web/ into the output directory, rewrites index.html for
-deployment (data-base path, content-hash cache busting), and copies the og.png
-and apple-touch-icon assets.
+Copies web/ and data/web/ into the output directory (under the repository root),
+rewrites index.html for deployment (data-base path, content-hash cache busting),
+and copies the og.png and apple-touch-icon assets.
+
+All paths are computed from the repository root, never the current directory.
+The script aborts if the repository root is not D:/BooksVM or if a resolved
+output path lies outside it. Only the contents of the output directory are
+deleted (never the directory itself), and every deleted item is printed.
 """
-import argparse, json, shutil, gzip, hashlib
+import argparse, json, shutil, gzip, hashlib, sys
 from pathlib import Path
 
-BASE = Path("D:\\BooksVM")
-WEB = BASE / "web"
-DATA_WEB = BASE / "data" / "web"
+# Repository root: this file lives in pipeline/, so parents[1] is the root.
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_ROOT = Path("D:/BooksVM").resolve()
 
-def build(out="dist", site_url=""):
-    out_path = Path(out)
-    if out_path.exists():
-        shutil.rmtree(out_path)
-    out_path.mkdir(parents=True)
+WEB = ROOT / "web"
+DATA_WEB = ROOT / "data" / "web"
+
+
+def _require_root():
+    if ROOT != EXPECTED_ROOT:
+        print(f"ABORT: repository root is {ROOT}, expected {EXPECTED_ROOT}", file=sys.stderr)
+        sys.exit(1)
+
+
+def _require_inside(path: Path, label: str) -> Path:
+    p = path.resolve()
+    try:
+        p.relative_to(ROOT)
+    except ValueError:
+        print(f"ABORT: resolved {label} path {p} lies outside repository root {ROOT}", file=sys.stderr)
+        sys.exit(1)
+    return p
+
+
+def _delete_contents(dir_path: Path):
+    """Delete only the contents of dir_path (its own output), printing each item."""
+    if not dir_path.exists():
+        return
+    for child in dir_path.iterdir():
+        print(f"  delete: {child}")
+        if child.is_dir() and not child.is_symlink():
+            shutil.rmtree(child)
+        else:
+            child.unlink()
+
+
+def build(out="docs", site_url=""):
+    _require_root()
+    out_path = _require_inside(ROOT / out, "output")
+
+    # Delete only the contents of the output directory (its own output).
+    _delete_contents(out_path)
+    out_path.mkdir(parents=True, exist_ok=True)
 
     # Copy index.html with rewritten data-base for dist deployment
     idx = (WEB / "index.html").read_text()
@@ -79,7 +118,7 @@ def build(out="dist", site_url=""):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build dist site for deployment")
-    parser.add_argument("--out", default="dist", help="output directory")
+    parser.add_argument("--out", default="docs", help="output directory (resolved under the repository root)")
     parser.add_argument("--site-url", default="", help="site URL placeholder for deployment records")
     args = parser.parse_args()
     build(out=args.out, site_url=args.site_url)

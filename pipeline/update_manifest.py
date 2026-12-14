@@ -1,7 +1,14 @@
-import json, hashlib
+import json, hashlib, sys
 from pathlib import Path
 
-WEB_DIR = Path('D:\\BooksVM\\data\\web')
+# Repository root: this file lives in pipeline/, so parents[1] is the root.
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_ROOT = Path("D:/BooksVM").resolve()
+if ROOT != EXPECTED_ROOT:
+    print(f"ABORT: repository root is {ROOT}, expected {EXPECTED_ROOT}", file=sys.stderr)
+    sys.exit(1)
+
+WEB_DIR = ROOT / "data" / "web"
 m = json.load(open(WEB_DIR / 'manifest.json', encoding='utf-8'))
 
 # Add preview images to manifest
