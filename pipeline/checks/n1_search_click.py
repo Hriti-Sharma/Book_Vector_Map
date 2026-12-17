@@ -70,9 +70,6 @@ def load_records():
         sf = DATA_DIR / (short + ".json")
         if not sf.exists():
             continue
-        shard = json.loads(sf.read_text(encoding="utf-8"))
-        if not shard or shard[0].get("id") != rid:
-            continue
         title = r.get("title", "")
         if any(x["id"] == rid for x in required):
             continue

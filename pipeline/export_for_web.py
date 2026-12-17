@@ -199,31 +199,82 @@ def export_shards(df, neighbours_map) -> Dict:
     return {"shard_files": shard_files, "id_to_row": id_to_row}
 
 
+def normalize_key(text):
+    """Normalize a text key for search prefix lookup.
+
+    Rules (must match the page-side normalization in web/index.html):
+    1. Lowercase
+    2. Strip leading articles: "the ", "a ", "an "
+    3. Strip non-alphanumeric characters
+    4. Unicode NFKD to ASCII where possible
+    5. Fall back to "__" for anything non-Latin / non-ASCII
+    6. Take first 2 chars, pad with "_" if shorter
+    """
+    import unicodedata
+
+    if not text:
+        return "__"
+
+    s = str(text).lower().strip()
+
+    # Strip leading articles
+    for article in ("the ", "a ", "an "):
+        if s.startswith(article):
+            s = s[len(article):]
+            break
+
+    # NFKD -> ASCII (strip accents/diacritics)
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if ord(c) < 128)
+
+    # Keep only alphanumeric
+    s = "".join(c for c in s if c.isalnum())
+
+    if not s:
+        return "__"
+
+    # First 2 chars, pad with "_" if shorter
+    key = s[:2]
+    if len(key) < 2:
+        key = key + "_" * (2 - len(key))
+
+    return key
+
+
 def export_search_index(df) -> str:
     t0 = time.time()
 
     search_dir = WEB_DIR / "search"
     search_dir.mkdir(exist_ok=True)
 
+    # Clear old search files
+    for old_f in search_dir.glob("*.json"):
+        old_f.unlink()
+
     prefix_index = {}
     for _, r in df.iterrows():
-        text = (str(r['title']) + " " + str(r['author'])).lower()
-        prefix = text[:2]
-        if len(prefix) < 2:
-            continue
-        if prefix not in prefix_index:
-            prefix_index[prefix] = []
-        prefix_index[prefix].append({
-            "id": r['work_key'],
-            "title": r['title'],
-            "author": r['author'],
-        })
+        title_key = normalize_key(r['title'])
+        author_key = normalize_key(r['author'])
+        for key in (title_key, author_key):
+            if key not in prefix_index:
+                prefix_index[key] = []
+            # Avoid duplicate entries for same id+key
+            if not any(e['id'] == r['work_key'] for e in prefix_index[key]):
+                prefix_index[key].append({
+                    "id": r['work_key'],
+                    "title": r['title'],
+                    "author": r['author'],
+                })
 
     for prefix, entries in prefix_index.items():
-        safe_prefix = "".join(c if c.isalnum() else "_" for c in prefix)
-        path = search_dir / f"{safe_prefix}.json"
+        path = search_dir / f"{prefix}.json"
         with open(path, "w") as f:
             json.dump(entries, f)
+
+    dt = time.time() - t0
+    total_size = sum((search_dir / f).stat().st_size for f in search_dir.iterdir() if f.is_file())
+    print(f"  search index ({len(prefix_index)} prefixes): {total_size / 1e6:.2f} MB ({dt:.1f}s)")
+    return str(search_dir)
 
     dt = time.time() - t0
     total_size = sum((search_dir / f).stat().st_size for f in search_dir.iterdir() if f.is_file())

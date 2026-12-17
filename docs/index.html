@@ -4437,6 +4437,21 @@ function hoverSearchRow(row){ state.hov = row; scheduleRender(); }
 function clearSearchHover(){ if(state.hov>=0){state.hov=-1;scheduleRender();} }
 
 // G1: debounced search - wait for user to pause typing before fetching
+// Normalization must match pipeline/export_for_web.py normalize_key()
+function normalizeKey(text) {
+    if (!text) return "__";
+    let s = String(text).toLowerCase().trim();
+    for (const article of ["the ", "a ", "an "]) {
+        if (s.startsWith(article)) { s = s.slice(article.length); break; }
+    }
+    s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    s = s.replace(/[^a-z0-9]/g, "");
+    if (!s) return "__";
+    let key = s.slice(0, 2);
+    while (key.length < 2) key += "_";
+    return key;
+}
+
 let searchDebounceTimer = null;
 document.getElementById("q").addEventListener("input", async e => {
     state.term = e.target.value.trim().toLowerCase();
@@ -4447,7 +4462,7 @@ document.getElementById("q").addEventListener("input", async e => {
     searchDebounceTimer = setTimeout(async () => {
         searchDebounceTimer = null;
         const term = state.term;
-        const prefix = term.substring(0, 2);
+        const prefix = normalizeKey(term);
         let prefixResults = [];
         try {
             const res = await fetchWithRetry("search/" + prefix + ".json", 1, true);
