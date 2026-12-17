@@ -98,7 +98,7 @@ input[type=search]{flex:1;min-width:160px;max-width:340px;padding:8px 12px;borde
 
 #badge{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:16px;margin-left:6px}
 
-#filtersSheet{display:none;position:fixed;left:0;right:0;bottom:0;top:40%;background:var(--panel);border-top:1px solid var(--line);z-index:40;padding:16px;overflow-y:auto}
+#filtersSheet{display:none;position:fixed;left:0;right:0;bottom:0;top:40%;background:var(--panel);border-top:1px solid var(--line);z-index:9999;padding:16px;overflow-y:auto}
 
 #filtersSheet h3{margin:0 0 8px;font-size:14px}
 
@@ -286,7 +286,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <div id="err"><h2 style="margin:0 0 8px">Failed to load</h2><p id="errMsg"></p><button onclick="location.reload()">Retry</button></div>
 
-<header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or theme…" aria-label="Search books"><span id="searchCount"></span> title, author or theme…" aria-label="Search books"><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)…" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
+<header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or theme…" aria-label="Search books" autocomplete="off"><span id="searchCount" aria-live="polite"></span><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)…" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
 
 <div id="filtersbar" role="navigation" aria-label="Genre filters"><div id="legend"></div><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children&#39;s books</span></div>
 
@@ -718,67 +718,56 @@ function resizeDotOverlay(){
 
 }
 
-function drawDotOverlay(){
+let dotSprites = {};  // genre color + dpr -> offscreen canvas sprite
 
-  if(!state.books || !state.meta) return;
-
-  resizeDotOverlay();
-
-  const rW = dotOverlay.width, rH = dotOverlay.height;
-
-  dotOverlayCtx.setTransform(1,0,0,1,0,0);
-
-  dotOverlayCtx.clearRect(0,0,rW,rH);
-
-  const img = dotOverlayCtx.createImageData(rW, rH);
-
-  const d32 = new Uint32Array(img.data.buffer);
-
-  const pal = paletteU32();
-
-  const dotRad = Math.max(1, Math.round(dotSizeCss() / 2 * renderDpr));
-
-  const rad2 = dotRad * dotRad;
-
-  const r2 = renderDpr;
-
-  for(let i=0;i<state.books.length;i++){
-
-    const b = state.books[i];
-
-    if(!visible(b)) continue;
-
-    const [sx, sy] = toScreen(b.x, b.y);
-
-    const cx = Math.round(sx * r2), cy = Math.round(sy * r2);
-
-    if(cx < -dotRad || cx >= rW + dotRad || cy < -dotRad || cy >= rH + dotRad) continue;
-
-    const col = pal[b.genre];
-
-    for(let dy = -dotRad; dy <= dotRad; dy++){
-
-      for(let dx = -dotRad; dx <= dotRad; dx++){
-
-        if(dx*dx + dy*dy > rad2) continue;
-
-        const x = cx + dx, y = cy + dy;
-
-        if(x < 0 || x >= rW || y < 0 || y >= rH) continue;
-
-        d32[y * rW + x] = col;
-
-      }
-
-    }
-
-  }
-
-  dotOverlayCtx.putImageData(img, 0, 0);
-
+function getDotSprite(genre, dpr){
+  if(!state.meta) return null;
+  const gColor = genreColor(genre);
+  const key = gColor + '|' + dpr;
+  if(dotSprites[key]) return dotSprites[key];
+  const cssDiameter = Math.min(6.5, Math.max(3.0, 3.0));
+  const devDiameter = Math.max(2, Math.round(cssDiameter * dpr));
+  const radius = devDiameter / 2;
+  const sprite = document.createElement('canvas');
+  sprite.width = devDiameter;
+  sprite.height = devDiameter;
+  const sCtx = sprite.getContext('2d');
+  const c = hexToRgb(gColor);
+  sCtx.beginPath();
+  sCtx.arc(radius, radius, radius - 0.5, 0, 2 * Math.PI);
+  sCtx.fillStyle = 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')';
+  sCtx.globalAlpha = 1;
+  sCtx.fill();
+  sCtx.globalCompositeOperation = 'destination-out';
+  sCtx.beginPath();
+  sCtx.arc(radius, radius, radius - 0.5, 0, 2 * Math.PI);
+  sCtx.fill();
+  sCtx.globalCompositeOperation = 'source-over';
+  dotSprites[key] = sprite;
+  return sprite;
 }
 
-function drawHoverRing(){
+function drawDotOverlay(){
+  if(!state.books || !state.meta) return;
+  resizeDotOverlay();
+  const rW = dotOverlay.width, rH = dotOverlay.height;
+  dotOverlayCtx.setTransform(1,0,0,1,0,0);
+  dotOverlayCtx.clearRect(0,0,rW,rH);
+  const dpr = renderDpr;
+  const dotRad = Math.max(1, Math.round(3.0 / 2 * dpr));
+  for(let i=0;i<state.books.length;i++){
+    const b = state.books[i];
+    if(!visible(b)) continue;
+    const [sx, sy] = toScreen(b.x, b.y);
+    const cx = Math.round(sx * dpr), cy = Math.round(sy * dpr);
+    if(cx < -dotRad || cx >= rW + dotRad || cy < -dotRad || cy >= rH + dotRad) continue;
+    const sprite = getDotSprite(b.genre, dpr);
+    if(sprite){
+      const offset = Math.round(sprite.width / 2);
+      dotOverlayCtx.drawImage(sprite, cx - offset, cy - offset);
+    }
+  }
+}function drawHoverRing(){
 
   if(state.hov < 0 || !state.books) return;
 
@@ -1718,52 +1707,35 @@ function setupLegend(){
 
     if(!state.meta) return;
 
-    renderChips(lg, toggleGenre);
-
     if(window.innerWidth >= 760){
+        renderChips(lg, toggleGenre);
 
         const sw=document.createElement("span");
+        sw.id="switch";
+        sw.className="switch";
+        sw.setAttribute("role","checkbox");
+        sw.setAttribute("aria-checked","false");
+        sw.tabIndex=0;
+        sw.innerHTML='<span class="thumb"></span>Hide children&#39;s books';
+        sw.onclick=()=>toggleChildrens();
+        sw.onkeydown=e=>{ if(e.key=="Enter"||e.key==" "){ e.preventDefault(); toggleChildrens(); } };
+        lg.appendChild(sw);
 
-    sw.id="switch";
-
-    sw.className="switch";
-
-    sw.setAttribute("role","checkbox");
-
-    sw.setAttribute("aria-checked","false");
-
-    sw.tabIndex=0;
-
-    sw.innerHTML='<span class="thumb"></span>Hide children&#39;s books';
-
-    sw.onclick=()=>toggleChildrens();
-
-    sw.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleChildrens(); } };
-
+        const tb=document.createElement("button");
+        tb.id="showAll";
+        tb.type="button"; tb.className="showall"; tb.textContent="Show all";
+        tb.onclick=showAllFilters;
+        lg.appendChild(tb);
     }
 
-    const tb=document.createElement("button");
-
-    tb.id="showAll";
-
-    tb.type="button"; tb.className="showall"; tb.textContent="Show all";
-
-    tb.onclick=showAllFilters;
-
-    lg.appendChild(tb);
-
     const count=document.createElement("span");
-
     count.id="filtersCount"; count.className="muted";
-
     lg.appendChild(count);
 
     const sc=document.getElementById("sheetChips");
-
     if(sc) renderChips(sc, toggleGenre);
 
     updateFilterUI();
-
 }
 
 function visible(b){
@@ -2169,7 +2141,7 @@ function drawLabelsOverlays(){
 
     labelCount++;
 
-    window.__drawnLabels.push(c.text);
+    window.__drawnLabels.push({text: c.text, x: c.x, y: c.y, w: w, h: h});
 
     const alpha = fadeAlpha(view.s, c.lo, c.hi);
 
@@ -2216,12 +2188,24 @@ function drawLabelsOverlays(){
   window.__labels = window.__drawnLabels;
 
   window.__labelRects = drawnRects.slice();
+  // M2: Expose badge and dot rectangles of the selected group
+  const badgeEl = document.getElementById('badge');
+  if (badgeEl) {
+    const br = badgeEl.getBoundingClientRect();
+    window.__badgeRect = {x: br.left, y: br.top, w: br.width, h: br.height};
+  }
+  if (selB) {
+    const [sx, sy] = project(selB);
+    const dotRad = dotRadiusCss() * renderDpr;
+    window.__dotRect = {x: sx - dotRad, y: sy - dotRad, w: dotRad * 2, h: dotRad * 2};
+  }
 
   window.__frameProfile.labels += performance.now() - t0;
 
 }
 
-// J2: draw search-result markers (rings, radius 10, white outline + genre colour) above the dim overlay
+// J2: draw search-result markers (rings, radius 10, white outline + genre colour, transparent centre) above the dim overlay
+// Positions are recomputed each frame from stored row via toScreen() so they move with pan/zoom.
 function drawSearchMarkers(){
   const sm = window.__searchMarkers || [];
   if(sm.length === 0) return;
@@ -2229,24 +2213,27 @@ function drawSearchMarkers(){
   const dpr = renderDpr;
   const hoverRow = state.hoverSearchRow || -1;
   for(const m of sm){
+    const b = state.books[m.row];
+    if(!b) continue;
+    const [mx,my] = toScreen(b.x, b.y);
+    m.x = mx; m.y = my;  // keep stored position current for hit testing
     const highlighted = (m.row === hoverRow);
     const r = highlighted ? 13 : 10;
     ctx2.save();
-    ctx2.translate(m.x * dpr, m.y * dpr);
+    ctx2.translate(mx * dpr, my * dpr);
     ctx2.globalAlpha = highlighted ? 1 : 0.85;
-    // white outline ring
+    // white outline stroke (ring)
     ctx2.beginPath();
     ctx2.arc(0, 0, (r + 2) * dpr, 0, 2 * Math.PI);
-    ctx2.fillStyle = "#ffffff";
-    ctx2.fill();
-    // genre colour fill ring
-    ctx2.beginPath();
-    ctx2.arc(0, 0, r * dpr, 0, 2 * Math.PI);
-    ctx2.fillStyle = m.color;
-    ctx2.fill();
     ctx2.lineWidth = 2 * dpr;
     ctx2.strokeStyle = "#ffffff";
     ctx2.stroke();
+    // genre colour fill ring (annulus between r and r+2)
+    ctx2.beginPath();
+    ctx2.arc(0, 0, (r + 2) * dpr, 0, 2 * Math.PI);
+    ctx2.arc(0, 0, r * dpr, 0, 2 * Math.PI, true);
+    ctx2.fillStyle = m.color;
+    ctx2.fill();
     ctx2.restore();
   }
 }
@@ -3097,6 +3084,12 @@ function renderPanel(state){
 
             renderVibePanel(side);
 
+        } else if(state.term){
+
+            // A search is active: keep showing the search results instead of
+            // stomping them with the previously selected book's panel.
+            renderSearchResults(state);
+
         } else if(state.sel >= 0){
 
             renderBookPanel(state);
@@ -3335,11 +3328,15 @@ function selectCore(i){
 
 async function select(i){
 
-    const b = state.books[i];
+    const b = state.books && state.books[i];
+    if (!b) {
+        console.error("select: row " + i + " not found in state.books");
+        return;
+    }
 
     const needShard = !b.work_key;
 
-    window.__selectCalls++;
+    const myCall = ++window.__selectCalls;
 
     // Cancel any ongoing animation
 
@@ -3356,6 +3353,9 @@ async function select(i){
             await loadIndex();
 
             await loadShardForRow(i);
+
+            // Ignore stale completions: a newer select() may have run in the meantime
+            if (myCall !== window.__selectCalls) return;
 
             applyShardData(i, Math.floor(i / 1000));
 
@@ -4334,9 +4334,103 @@ canvas.addEventListener('pointerup', e=>{
 
 
 
+// Render the current search results into the side panel. Used both by the
+// debounced search handler and by renderPanel so an active search keeps
+// showing its results instead of being stomped by a previously selected book.
+
+function renderSearchResults(state){
+    const side = document.getElementById("sideContent");
+    const entries = window.__searchEntries || [];
+    const term = state.term || "";
+    const matches = [];
+    for (const r of entries) {
+        const row = r.row;
+        if (row === null || row === undefined || row < 0 || row >= (state.books ? state.books.length : 0)) continue;
+        const hay = ((r.title || "") + " " + (r.author || "")).toLowerCase();
+        let score = 0;
+        if (hay === term) score = 3;
+        else if (hay.startsWith(term)) score = 2;
+        else if (term.length >= 3 && hay.includes(term)) score = 1;
+        if (score > 0) matches.push({ r, score });
+    }
+    matches.sort((a, b) => b.score - a.score || (a.r.title || "").localeCompare(b.r.title || ""));
+    const matchRows = matches.map(x => x.r);
+    if (matchRows.length === 0) {
+        side.innerHTML = '<div class="list-empty">Not on this map: it covers popular books only.</div>';
+        return matchRows;
+    }
+    side.innerHTML = '<div class="list-heading">Search results (' + matchRows.length + ')</div><div class="list-wrap" id="searchWrap">' +
+        matchRows.slice(0, 10).map((r, idx) => {
+            let gColor = "#888888";
+            try {
+                const gn = state.meta ? state.meta.genre_names[r.genre] : null;
+                if (gn) gColor = state.meta.genre_colors[gn] || "#888888";
+            } catch(err){}
+            return '<button class="list-row" data-row="' + r.row + '" data-id="' + escapeHtml(r.id) + '" data-click-row="' + r.row + '" ' +
+                'onmouseover="hoverSearchRow(' + r.row + ')" ' +
+                'onmouseout="clearSearchHover()" ' +
+                'title="' + escapeHtml(r.title) + '">' +
+                '<span class="list-rank">' + (idx + 1) + '.</span>' +
+                '<span class="list-dot" style="background:' + gColor + '"></span>' +
+                '<div><div class="list-title">' + escapeHtml(r.title) + '</div><div class="list-author">' + escapeHtml(r.author) + '</div></div>' +
+                '</button>';
+        }).join('') +
+        '</div>';
+    // Inline error message for search mismatches (replaces alert)
+    side.innerHTML += '<div id="searchErr" style="display:none;color:#c00;padding:8px;font-size:13px"></div>';
+    // Delegated click handler on the search results list (one handler, no inline onclick)
+    const wrap = document.getElementById('searchWrap');
+    if (wrap && !wrap.__clickBound) {
+        wrap.__clickBound = true;
+        wrap.addEventListener('click', function(e){
+            const btn = e.target.closest('.list-row');
+            if (!btn) return;
+            const row = parseInt(btn.getAttribute('data-click-row'), 10);
+            if (!isNaN(row)) selectSearchRow(row);
+        });
+    }
+    // count text near the search box
+    const cnt = document.getElementById("searchCount");
+    if(cnt) cnt.textContent = matchRows.length > 50 ? ("showing "+Math.min(matchRows.length,50)+" of "+matchRows.length) : (matchRows.length + " results");
+    return matchRows;
+}
+
 // G1 helpers for search results
 
-function selectSearchRow(row){ state.hov = -1; select(row); }
+function selectSearchRow(row){
+    state.hov = -1;
+    // L2d: Resolve by id through index.json for robustness; verify title matches.
+    // If shard data hasn't loaded yet (id null), just select the row - select()
+    // will load shard data on demand.
+    const entry = window.__searchEntries && window.__searchEntries.find(e => e.row === row);
+    if (entry && entry.id) {
+        // Map OL id back to row via reverse index built from search results
+        let resolvedRow = row;
+        if (window.__idToRow && window.__idToRow[entry.id] !== undefined) {
+            resolvedRow = window.__idToRow[entry.id];
+        }
+        const b = state.books[resolvedRow];
+        if (b && b.work_key && b.id !== entry.id && b.title !== entry.title) {
+            // Genuine mismatch: show inline message, log, do not select
+            const msg = document.getElementById('searchErr');
+            if (msg) { msg.textContent = 'Could not open this book'; msg.style.display = 'block'; }
+            console.error('Search result title mismatch: clicked=' + entry.title + ' opened=' + (b ? b.title : 'none'));
+            return;
+        }
+        row = resolvedRow;
+    }
+    // Clear the active search so the book panel can be shown once the row is selected
+    state.term = "";
+    const q = document.getElementById("q");
+    if (q) { q.value = ""; }
+    window.__searchEntries = null;
+    window.__idToRow = {};
+    window.__searchMarkers = [];
+    state.connHoverRow = -1;
+    const cnt = document.getElementById("searchCount");
+    if (cnt) cnt.textContent = "";
+    select(row);
+}
 
 function hoverSearchRow(row){ state.hov = row; scheduleRender(); }
 
@@ -4361,41 +4455,16 @@ document.getElementById("q").addEventListener("input", async e => {
             if (!Array.isArray(prefixResults)) prefixResults = [];
         } catch (err) { prefixResults = []; }
         if (state.term !== term) return;
-        const matches = [];
+        // L2d: Store search entries and build id->row index for robust click resolution
+        window.__searchEntries = prefixResults;
+        window.__idToRow = {};
         for (const r of prefixResults) {
-            const row = r.row;
-            if (row === null || row === undefined || row < 0 || row >= (state.books ? state.books.length : 0)) continue;
-            const hay = ((r.title || "") + " " + (r.author || "")).toLowerCase();
-            let score = 0;
-            if (hay === term) score = 3;
-            else if (hay.startsWith(term)) score = 2;
-            else if (term.length >= 3 && hay.includes(term)) score = 1;
-            if (score > 0) matches.push({ r, score });
+            if (r.id) window.__idToRow[r.id] = r.row;
         }
-        matches.sort((a, b) => b.score - a.score || (a.r.title || "").localeCompare(b.r.title || ""));
-        const matchRows = matches.map(x => x.r);
-        if (matchRows.length === 0) {
-            side.innerHTML = '<div class="list-empty">Not on this map: it covers popular books only.</div>';
-            return;
-        }
-        side.innerHTML = '<div class="list-heading">Search results (' + matchRows.length + ')</div><div class="list-wrap" id="searchWrap">' +
-            matchRows.slice(0, 10).map((r, idx) => {
-                let gColor = "#888888";
-                try {
-                    const gn = state.meta ? state.meta.genre_names[r.genre] : null;
-                    if (gn) gColor = state.meta.genre_colors[gn] || "#888888";
-                } catch(err){}
-                return '<button class="list-row" data-row="' + r.row + '" ' +
-                    'onclick="selectSearchRow(' + r.row + ')" ' +
-                    'onmouseover="hoverSearchRow(' + r.row + ')" ' +
-                    'onmouseout="clearSearchHover()" ' +
-                    'title="' + escapeHtml(r.title) + '">' +
-                    '<span class="list-rank">' + (idx + 1) + '.</span>' +
-                    '<span class="list-dot" style="background:' + gColor + '"></span>' +
-                    '<div><div class="list-title">' + escapeHtml(r.title) + '</div><div class="list-author">' + escapeHtml(r.author) + '</div></div>' +
-                    '</button>';
-            }).join('') +
-            '</div>';
+        // L2d: query counter to ignore results of outdated queries
+        window.__searchQueryId = (window.__searchQueryId || 0) + 1;
+        const myQueryId = window.__searchQueryId;
+        const matchRows = renderSearchResults(state);
         // J2: build search-result map markers (up to 50), drawn above the dim overlay
         window.__searchMarkers = [];
         const showN = Math.min(matchRows.length, 50);
@@ -4412,6 +4481,42 @@ document.getElementById("q").addEventListener("input", async e => {
         // count text near the search box
         const cnt = document.getElementById("searchCount");
         if(cnt) cnt.textContent = matchRows.length > 50 ? ("showing "+showN+" of "+matchRows.length) : (matchRows.length + " results");
+
+        // L3b: Move camera on search
+        if(matchRows.length === 1){
+            const b = state.books[matchRows[0].row];
+            if(b){
+                const targetS = 6 * view.fitS;
+                view.s = targetS;
+                view.cx = b.x;
+                view.cy = b.y;
+                view.userMoved = true;
+                gridDirty = true;
+                requestFull();
+                scheduleRender();
+            }
+        } else if(matchRows.length >= 2 && matchRows.length <= 12){
+            const pts = matchRows.slice(0,12).map(r => {
+                const b = state.books[r.row];
+                return b ? [b.x, b.y] : null;
+            }).filter(p => p);
+            if(pts.length >= 2){
+                const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+                const x0 = Math.min(...xs), x1 = Math.max(...xs);
+                const y0 = Math.min(...ys), y1 = Math.max(...ys);
+                const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+                const span = Math.max(x1 - x0, y1 - y0);
+                const targetS = Math.min(8 * view.fitS, Math.max(1 * view.fitS, Math.min(W, H) / (span * 1.22) / view.fitS));
+                view.s = targetS;
+                view.cx = cx;
+                view.cy = cy;
+                view.userMoved = true;
+                gridDirty = true;
+                requestFull();
+                scheduleRender();
+            }
+        }
+        // more than 12: no camera move
     }, 300);
 });
 document.getElementById("q").addEventListener("keypress", e => {
@@ -4477,12 +4582,17 @@ document.getElementById("vibeQ").addEventListener("keypress", e => {
 function toggleFiltersSheet(){
 
     const s = document.getElementById("filtersSheet");
-
-    s.style.display = s.style.display === "flex" ? "none" : "flex";
-
+    const ab = document.getElementById("aboutBtn");
+    if(s.style.display === "flex"){
+        s.style.display = "none";
+        if(ab) ab.style.pointerEvents = "auto";
+    } else {
+        s.style.display = "flex";
+        if(ab) ab.style.pointerEvents = "none";
+    }
 }
 
-document.getElementById("filtersBtn").onclick = ()=>{document.getElementById("filtersSheet").style.display="flex";};
+document.getElementById("filtersBtn").onclick = ()=>{const s=document.getElementById("filtersSheet");const ab=document.getElementById("aboutBtn");s.style.display="flex";if(ab)ab.style.pointerEvents="none";};
 
 const ssw = document.getElementById("sheetSwitch");
 

@@ -1,4 +1,4 @@
-"""D9 RELEASE GATE."""
+"""D9 RELEASE GATE - L7: verify_export runs once at start, 15-min timeout."""
 from __future__ import annotations
 import os, sys, subprocess, time
 from pathlib import Path
@@ -12,21 +12,21 @@ URLS = [
 ]
 
 SCHEMES = ("light", "dark")
-TIMEOUT = 300
+TIMEOUT = 900
 
 def run_cmd(cmd, env_extra, label, timeout=TIMEOUT):
     env = os.environ.copy()
     env.update(env_extra)
     t0 = time.monotonic()
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, cwd=str(ROOT))
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, cwd=str(ROOT), encoding='utf-8', errors='replace')
         elapsed = time.monotonic() - t0
         output = proc.stdout + "\nSTDERR:\n" + proc.stderr
         ok = proc.returncode == 0
         measured = ""
         for line in output.splitlines():
             if line.strip().startswith("RESULT:"):
-                measured = line.strip()
+                measured = f"{line.strip()} elapsed={elapsed:.0f}s"
                 break
         if not measured:
             measured = f"rc={proc.returncode} elapsed={elapsed:.0f}s"
@@ -56,26 +56,24 @@ def main():
     rows = []
     all_pass = True
 
-    # ---- verify_export.py (missing -> FAIL) ----
+    # L7: verify_export.py runs ONCE at start (data check, URL-independent)
     ve = CHECKS / "verify_export.py"
     if not ve.exists():
-        for url_name, url in URLS:
-            for scheme in SCHEMES:
-                rows.append(("verify_export", url, "n/a", "n/a", scheme, "FAIL", "verify_export.py missing"))
-                all_pass = False
+        rows.append(("verify_export", "n/a", "n/a", "n/a", "n/a", "FAIL", "verify_export.py missing"))
+        all_pass = False
     else:
-        for url_name, url in URLS:
-            for scheme in SCHEMES:
-                ok, measured, out = run_cmd(
-                    [sys.executable, str(ve), url],
-                    {"BASE_URL": url},
-                    "verify_export",
-                )
-                status, meas = parse_result(out)
-                rows.append(("verify_export", url, "n/a", "n/a", scheme, status, meas))
-                if status != "PASS":
-                    all_pass = False
-    # ---- view_test.py ----
+        ok, measured, out = run_cmd(
+            [sys.executable, str(ve)],
+            {},
+            "verify_export",
+            timeout=TIMEOUT,
+        )
+        status, meas = parse_result(out)
+        rows.append(("verify_export", "n/a", "n/a", "n/a", "n/a", status, meas))
+        if status != "PASS":
+            all_pass = False
+
+    # view_test.py
     view_vps = [("1600x900", 1600, 900), ("1280x720", 1280, 720), ("390x844", 390, 844), ("1600x730", 1600, 730)]
     for url_name, url in URLS:
         for scheme in SCHEMES:
@@ -89,7 +87,7 @@ def main():
                 rows.append(("view_test", url, vp_name, "1", scheme, status, meas))
                 if status != "PASS":
                     all_pass = False
-    # ---- click_test.py ----
+    # click_test.py
     click_vps = [("1600x900",), ("1280x720",), ("390x844",)]
     for url_name, url in URLS:
         for scheme in SCHEMES:
@@ -103,7 +101,7 @@ def main():
                 rows.append(("click_test", url, vp_name, "1", scheme, status, meas))
                 if status != "PASS":
                     all_pass = False
-    # ---- connections_test.py ----
+    # connections_test.py
     for url_name, url in URLS:
         for scheme in SCHEMES:
             ok, measured, out = run_cmd(
@@ -115,7 +113,7 @@ def main():
             rows.append(("connections_test", url, "1600x730", "1", scheme, status, meas))
             if status != "PASS":
                 all_pass = False
-    # ---- page_interaction_test.py ----
+    # page_interaction_test.py
     pi_vps = [("1600x900",), ("1280x720",), ("390x844",)]
     for url_name, url in URLS:
         for scheme in SCHEMES:
@@ -129,7 +127,7 @@ def main():
                 rows.append(("page_interaction", url, vp_name, "1", scheme, status, meas))
                 if status != "PASS":
                     all_pass = False
-    # ---- DPR gate ----
+    # DPR gate
     dpr_vps = [("1600x730", 1600, 730), ("1600x900", 1600, 900), ("390x844", 390, 844)]
     dprs_str = "1,1.25,1.5,1.75,2,2.25,2.5,3"
     for url_name, url in URLS:
@@ -156,7 +154,7 @@ def main():
                 rows.append(("view_dpr_gate", url, vp_name, dprs_str, scheme, status, meas))
                 if status != "PASS":
                     all_pass = False
-    # ---- mobile touch tests ----
+    # mobile touch tests
     for url_name, url in URLS:
         ok, measured, out = run_cmd(
             [sys.executable, str(CHECKS / "s4_phone_touch_test.py")],
@@ -167,7 +165,7 @@ def main():
         rows.append(("mobile_touch", url, "390x844", "3", "light", status, meas))
         if status != "PASS":
             all_pass = False
-    # ---- filter tests ----
+    # filter tests
     for url_name, url in URLS:
         for scheme in SCHEMES:
             ok, measured, out = run_cmd(
@@ -179,7 +177,7 @@ def main():
             rows.append(("filter_test", url, "1600x900/390x844", "1", scheme, status, meas))
             if status != "PASS":
                 all_pass = False
-    # ---- Print ONE table ----
+    # Print ONE table
     print("\n" + "=" * 130)
     print("RELEASE GATE RESULTS")
     print("=" * 130)

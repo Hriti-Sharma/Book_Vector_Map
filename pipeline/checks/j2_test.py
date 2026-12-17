@@ -26,9 +26,23 @@ def type_query(page, q):
         el.type(ch, delay=15)
         page.wait_for_timeout(20)
     page.wait_for_timeout(400)
-def pixel_at(page, sx, sy):
-    r = canvas_rect(page)
-    return ej(page, f"(()=>{{const c=document.getElementById('mapCanvas');const ctx=c.getContext('2d');const d=ctx.getImageData(Math.round({sx}*window.devicePixelRatio),Math.round({sy}*window.devicePixelRatio),1,1).data;return[d[0],d[1],d[2]];}})()")
+def pixel_at_from_img(img, sx, sy, img_w, img_h):
+    """Sample pixel from screenshot image."""
+    x = max(0, min(img_w-1, int(round(sx))))
+    y = max(0, min(img_h-1, int(round(sy))))
+    return img.getpixel((x, y))
+
+def marker_present_at_img(img, cx, cy, img_w, img_h):
+    """Check if marker ring pixels are present near center (cx, cy) in screenshot image."""
+    bg = (20, 22, 26)
+    for dx in range(-14, 15, 2):
+        for dy in range(-14, 15, 2):
+            if dx == 0 and dy == 0:
+                continue
+            col = pixel_at_from_img(img, cx + dx, cy + dy, img_w, img_h)
+            if any(abs(col[i] - bg[i]) > 40 for i in range(3)):
+                return True
+    return False
 def run():
     queries = ["The Rivalry","Dune","Foundation","Neuromancer","Harry Potter","1984","Catch-22","Ender",
                "The Hobbit","The Martian","Sapiens","Becoming","Educated","Circe","The Song of Achilles",
@@ -45,20 +59,39 @@ def run():
         n_ok = 0
         for qi, q in enumerate(queries):
             type_query(page, q)
-            page.wait_for_timeout(500)
+            page.wait_for_timeout(800)
+            # Wait for render to complete with markers
+            page.wait_for_function("() => { const sm = window.__searchMarkers || []; return sm.length > 0; }", timeout=5000)
+            page.wait_for_timeout(200)
+            # Get canvas offset for screenshot pixel mapping
+            cv = ej(page, "(()=>{const r=document.getElementById('mapCanvas').getBoundingClientRect();return{l:r.left,t:r.top};})()")
+            # Take one screenshot for pixel verification
+            import io
+            from PIL import Image
+            shot = page.screenshot(path=None, type="png")
+            img = Image.open(io.BytesIO(shot)).convert("RGB")
+            img_w, img_h = img.size
             info = ej(page, "(()=>{const sm=window.__searchMarkers||[];const cnt=document.getElementById('searchCount');return{n:sm.length, cnt:cnt?cnt.textContent:'', first:sm[0]?{row:sm[0].row,x:sm[0].x,y:sm[0].y}:null};})()")
-            # pixel test on first marker
+            # pixel test on first marker - check ring pixels, not center (transparent)
             marker_present = False
             if info['first']:
-                col = pixel_at(page, info['first']['x'], info['first']['y'])
-                bg = (20,22,26)
-                marker_present = any(abs(col[i]-bg[i])>40 for i in range(3))
+                cx = info['first']['x'] + cv['l']
+                cy = info['first']['y'] + cv['t']
+                marker_present = marker_present_at_img(img, cx, cy, img_w, img_h)
             if info['n'] > 0 and marker_present:
                 n_ok += 1
                 print(f"  J2 [{qi+1}/20] q={q!r} markers={info['n']} cnt={info['cnt']!r} marker_pixel=present", flush=True)
             else:
-                failures.append(f"q={q!r} n={info['n']} marker_present={marker_present} cnt={info['cnt']!r}")
-                print(f"  J2 [{qi+1}/20] q={q!r} markers={info['n']} marker_pixel={marker_present} -> FAIL", flush=True)
+                # Debug: print some pixel values around the first marker
+                debug_pixels = ""
+                if info['first']:
+                    cx = info['first']['x'] + cv['l']
+                    cy = info['first']['y'] + cv['t']
+                    for dx, dy in [(0,0), (10,0), (0,10), (-10,0), (0,-10), (7,7), (-7,-7)]:
+                        col = pixel_at_from_img(img, cx+dx, cy+dy, img_w, img_h)
+                        debug_pixels += f"({dx},{dy})={col} "
+                failures.append(f"q={q!r} n={info['n']} marker_present={marker_present} cnt={info['cnt']!r} pixels={debug_pixels}")
+                print(f"  J2 [{qi+1}/20] q={q!r} markers={info['n']} marker_pixel={marker_present} -> FAIL pixels={debug_pixels}", flush=True)
         print(f"\nJ2 pixel test: {n_ok}/{len(queries)} queries had marker present", flush=True)
         # click first result of "The Rivalry"
         type_query(page, "The Rivalry")
