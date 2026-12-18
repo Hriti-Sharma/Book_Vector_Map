@@ -293,17 +293,14 @@ class Scenario:
         n = wait_for_search_results(self.page)
         if n == 0:
             return False, "S4b no search results for " + repr(title_b)
-        for attempt in range(3):
-            ok, detail = click_result_by_id(self.page, rid_b, expected_b)
-            if not ok:
-                return False, "S4b " + detail + " for " + repr(title_b)
-            result = select_and_confirm(self.page, self.ej, expected_b, title_b)
-            if result is True:
-                return True, "S4 title=" + repr(title_b) + " expected=" + str(expected_b)
-            sel, panel = result[:2]
-            self.page.wait_for_timeout(200)
-        sel, panel = select_and_confirm(self.page, self.ej, expected_b, title_b)[:2]
-        return False, "S4b sel=" + str(sel) + " expected=" + str(expected_b) + " panel=" + repr(panel) + " title=" + repr(title_b) + " (retried 3x)"
+        ok, detail = click_result_by_id(self.page, rid_b, expected_b)
+        if not ok:
+            return False, "S4b " + detail + " for " + repr(title_b)
+        result = select_and_confirm(self.page, self.ej, expected_b, title_b)
+        if result is True:
+            return True, "S4 title=" + repr(title_b) + " expected=" + str(expected_b)
+        sel, panel = result[:2]
+        return False, "S4b sel=" + str(sel) + " expected=" + str(expected_b) + " panel=" + repr(panel) + " title=" + repr(title_b)
 
 
 def main():

@@ -11,9 +11,11 @@ Usage (PowerShell, from D:\\BooksVM with venv activated):
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import pickle
+import re
 import struct
 import time
 import zlib
@@ -46,6 +48,58 @@ def load_intermediate() -> Dict:
     with open(pkl_path, "rb") as f:
         data = pickle.load(f)
     return data
+
+
+def clean_titles_authors(df):
+    """Collapse all whitespace in titles/authors to single spaces and remove exactly repeated titles.
+
+    Returns (df, n_title_ws_changed, n_author_ws_changed, n_dup_removed, examples).
+    """
+    import unicodedata
+
+    def collapse(s):
+        if s is None:
+            return s
+        return re.sub(r"\s+", " ", str(s)).strip()
+
+    def remove_dup(s):
+        """Remove exactly repeated title: 'X X' -> 'X'."""
+        parts = s.split(" ")
+        if len(parts) == 2 and parts[0] == parts[1] and parts[0] != "":
+            return parts[0]
+        return s
+
+    n_title_ws = 0
+    n_author_ws = 0
+    n_dup = 0
+    examples = []
+
+    for idx in df.index:
+        orig_title = df.at[idx, 'title']
+        orig_author = df.at[idx, 'author']
+
+        new_title = collapse(orig_title)
+        new_author = collapse(orig_author)
+
+        if new_title != orig_title:
+            n_title_ws += 1
+            if len(examples) < 10:
+                examples.append(f"title: {repr(orig_title)} -> {repr(new_title)}")
+        if new_author != orig_author:
+            n_author_ws += 1
+            if len(examples) < 10:
+                examples.append(f"author: {repr(orig_author)} -> {repr(new_author)}")
+
+        new_title = remove_dup(new_title)
+        if new_title != orig_title and new_title != collapse(orig_title):
+            n_dup += 1
+            if len(examples) < 10:
+                examples.append(f"dup title: {repr(orig_title)} -> {repr(new_title)}")
+
+        df.at[idx, 'title'] = new_title
+        df.at[idx, 'author'] = new_author
+
+    return df, n_title_ws, n_author_ws, n_dup, examples[:10]
 
 
 def export_coords(df, coords) -> str:
@@ -251,10 +305,14 @@ def export_search_index(df) -> str:
     for old_f in search_dir.glob("*.json"):
         old_f.unlink()
 
+    # Build id -> row mapping from dataframe order
+    id_to_row = {r['work_key']: i for i, (_, r) in enumerate(df.iterrows())}
+
     prefix_index = {}
     for _, r in df.iterrows():
         title_key = normalize_key(r['title'])
         author_key = normalize_key(r['author'])
+        row = id_to_row[r['work_key']]
         for key in (title_key, author_key):
             if key not in prefix_index:
                 prefix_index[key] = []
@@ -264,17 +322,13 @@ def export_search_index(df) -> str:
                     "id": r['work_key'],
                     "title": r['title'],
                     "author": r['author'],
+                    "row": row,
                 })
 
     for prefix, entries in prefix_index.items():
         path = search_dir / f"{prefix}.json"
         with open(path, "w") as f:
             json.dump(entries, f)
-
-    dt = time.time() - t0
-    total_size = sum((search_dir / f).stat().st_size for f in search_dir.iterdir() if f.is_file())
-    print(f"  search index ({len(prefix_index)} prefixes): {total_size / 1e6:.2f} MB ({dt:.1f}s)")
-    return str(search_dir)
 
     dt = time.time() - t0
     total_size = sum((search_dir / f).stat().st_size for f in search_dir.iterdir() if f.is_file())
@@ -368,6 +422,14 @@ def export_manifest(file_info) -> str:
 def main() -> None:
     import pandas as pd
 
+    parser = argparse.ArgumentParser(description="Gate 2: Export for web")
+    parser.add_argument("--only-text", action="store_true", default=True,
+                        help="Only write shards and search index (default: on)")
+    parser.add_argument("--no-only-text", action="store_false", dest="only_text",
+                        help="Write all outputs including coords, meta, embeddings")
+    args = parser.parse_args()
+    only_text = args.only_text
+
     print("=" * 60)
     print("GATE 2: Export for web")
     print("=" * 60)
@@ -382,83 +444,127 @@ def main() -> None:
 
     print(f"Loaded {len(df)} books from intermediate results")
 
+    # Q2: Clean titles/authors - collapse whitespace, remove duplicate titles
+    df, n_title_ws, n_author_ws, n_dup, examples = clean_titles_authors(df)
+    print(f"Title whitespace collapsed: {n_title_ws}")
+    print(f"Author whitespace collapsed: {n_author_ws}")
+    print(f"Duplicate titles removed: {n_dup}")
+    print("Examples:")
+    for ex in examples:
+        print("  " + ex.encode("ascii", errors="replace").decode("ascii"))
+
+    # Q-1: Protect frozen files - record coords.f32 hash before any export
+    coords_path = WEB_DIR / "coords.f32"
+    if coords_path.exists():
+        import hashlib
+        h_before = hashlib.sha256()
+        with open(coords_path, "rb") as f:
+            h_before.update(f.read())
+        coords_hash_before = h_before.hexdigest().upper()
+        print(f"\ncoords.f32 hash BEFORE: {coords_hash_before}")
+    else:
+        coords_hash_before = None
+        print("\ncoords.f32 does not exist yet (first run)")
+
     neighbours_map = {n['id']: n for n in neighbours}
 
-    file_info = {"files": {}, "total_size_mb": 0, "num_books": len(df)}
+    if only_text:
+        print("\n--- ONLY-TEXT mode: writing shards and search index only ---")
+    else:
+        file_info = {"files": {}, "total_size_mb": 0, "num_books": len(df)}
 
-    print("\n--- coords.f32 ---")
-    path = export_coords(df, coords)
-    size = Path(path).stat().st_size
-    file_info["files"]["coords.f32"] = size
-    file_info["total_size_mb"] += size / 1e6
+        print("\n--- coords.f32 ---")
+        path = export_coords(df, coords)
+        size = Path(path).stat().st_size
+        file_info["files"]["coords.f32"] = size
+        file_info["total_size_mb"] += size / 1e6
 
-    print("\n--- meta arrays ---")
-    meta_json = export_meta(df, fine_labels, coarse_labels)
-    meta_dir = WEB_DIR / "meta"
-    for name in ["genre_id", "coarse_cluster", "fine_cluster", "year", "popularity"]:
-        p = meta_dir / f"{name}.bin"
-        file_info["files"][f"meta/{name}.bin"] = p.stat().st_size
+        print("\n--- meta arrays ---")
+        meta_json = export_meta(df, fine_labels, coarse_labels)
+        meta_dir = WEB_DIR / "meta"
+        for name in ["genre_id", "coarse_cluster", "fine_cluster", "year", "popularity"]:
+            p = meta_dir / f"{name}.bin"
+            file_info["files"][f"meta/{name}.bin"] = p.stat().st_size
+            file_info["total_size_mb"] += p.stat().st_size / 1e6
+        p = meta_dir / "meta.json"
+        file_info["files"]["meta/meta.json"] = p.stat().st_size
         file_info["total_size_mb"] += p.stat().st_size / 1e6
-    p = meta_dir / "meta.json"
-    file_info["files"]["meta/meta.json"] = p.stat().st_size
-    file_info["total_size_mb"] += p.stat().st_size / 1e6
 
     print("\n--- detail shards ---")
     shard_info = export_shards(df, neighbours_map)
     shard_dir = WEB_DIR / "shards"
-    for f in shard_info["shard_files"]:
-        p = shard_dir / f
-        file_info["files"][f"shards/{f}"] = p.stat().st_size
+    if not only_text:
+        for f in shard_info["shard_files"]:
+            p = shard_dir / f
+            file_info["files"][f"shards/{f}"] = p.stat().st_size
+            file_info["total_size_mb"] += p.stat().st_size / 1e6
+        p = WEB_DIR / "index.json"
+        file_info["files"]["index.json"] = p.stat().st_size
         file_info["total_size_mb"] += p.stat().st_size / 1e6
-    p = WEB_DIR / "index.json"
-    file_info["files"]["index.json"] = p.stat().st_size
-    file_info["total_size_mb"] += p.stat().st_size / 1e6
 
     print("\n--- search index ---")
     search_dir = export_search_index(df)
-    for f in Path(search_dir).iterdir():
-        if f.is_file():
-            file_info["files"][f"search/{f.name}"] = f.stat().st_size
-            file_info["total_size_mb"] += f.stat().st_size / 1e6
+    if not only_text:
+        for f in Path(search_dir).iterdir():
+            if f.is_file():
+                file_info["files"][f"search/{f.name}"] = f.stat().st_size
+                file_info["total_size_mb"] += f.stat().st_size / 1e6
 
-    print("\n--- cluster labels ---")
-    path = export_cluster_labels(labels_info)
-    size = Path(path).stat().st_size
-    file_info["files"]["cluster_labels.json"] = size
-    file_info["total_size_mb"] += size / 1e6
+    if not only_text:
+        print("\n--- cluster labels ---")
+        path = export_cluster_labels(labels_info)
+        size = Path(path).stat().st_size
+        file_info["files"]["cluster_labels.json"] = size
+        file_info["total_size_mb"] += size / 1e6
 
-    print("\n--- quantised embeddings ---")
-    path = export_embeddings_q8()
-    size = Path(path).stat().st_size
-    file_info["files"]["embeddings_q8.bin"] = size
-    file_info["total_size_mb"] += size / 1e6
-    p = WEB_DIR / "embeddings_q8_ids.json"
-    file_info["files"]["embeddings_q8_ids.json"] = p.stat().st_size
-    file_info["total_size_mb"] += p.stat().st_size / 1e6
+        print("\n--- quantised embeddings ---")
+        path = export_embeddings_q8()
+        size = Path(path).stat().st_size
+        file_info["files"]["embeddings_q8.bin"] = size
+        file_info["total_size_mb"] += size / 1e6
+        p = WEB_DIR / "embeddings_q8_ids.json"
+        file_info["files"]["embeddings_q8_ids.json"] = p.stat().st_size
+        file_info["total_size_mb"] += p.stat().st_size / 1e6
 
-    print("\n--- manifest ---")
-    path = export_manifest(file_info)
+        print("\n--- manifest ---")
+        path = export_manifest(file_info)
 
-    print(f"\n{'=' * 60}")
-    print("GATE 2 COMPLETE")
-    print(f"{'=' * 60}")
-    print(f"Total books: {len(df)}")
-    print(f"Total output size: {file_info['total_size_mb']:.2f} MB")
-    print(f"Output directory: {WEB_DIR}")
+    # Q-1: Check coords.f32 hash after export
+    if coords_path.exists():
+        h_after = hashlib.sha256()
+        with open(coords_path, "rb") as f:
+            h_after.update(f.read())
+        coords_hash_after = h_after.hexdigest().upper()
+        print(f"\ncoords.f32 hash AFTER:  {coords_hash_after}")
+        if coords_hash_before is not None and coords_hash_before != coords_hash_after:
+            print("ERROR: coords.f32 hash changed! Stopping immediately.")
+            return 1
+        elif coords_hash_before is None:
+            print("coords.f32 was created (first run) - hash recorded for future checks.")
+        else:
+            print("coords.f32 hash unchanged - frozen files protected.")
+    else:
+        print("\nWARNING: coords.f32 does not exist after export.")
+
+    if not only_text:
+        print(f"\n{'=' * 60}")
+        print("GATE 2 COMPLETE")
+        print(f"{'=' * 60}")
+        print(f"Total books: {len(df)}")
+        print(f"Total output size: {file_info['total_size_mb']:.2f} MB")
+        print(f"Output directory: {WEB_DIR}")
+        print()
+        print("File sizes:")
+        for name, size in sorted(file_info["files"].items(), key=lambda x: -x[1]):
+            print(f"  {name}: {size / 1e6:.2f} MB")
+
+        print("\nGzipped sizes (top files):")
+        for name, size in sorted(file_info["files"].items(), key=lambda x: -x[1])[:10]:
+            p = WEB_DIR / name
+            if p.exists():
+                with open(p, "rb") as f_in:
+                    data = f_in.read()
+                gz_size = len(zlib.compress(data, 9))
+                print(f"  {name}: {gz_size / 1e6:.2f} MB gzipped ({100 * gz_size / size:.1f}% of raw)")
+
     print()
-    print("File sizes:")
-    for name, size in sorted(file_info["files"].items(), key=lambda x: -x[1]):
-        print(f"  {name}: {size / 1e6:.2f} MB")
-
-    print("\nGzipped sizes (top files):")
-    for name, size in sorted(file_info["files"].items(), key=lambda x: -x[1])[:10]:
-        p = WEB_DIR / name
-        if p.exists():
-            with open(p, "rb") as f_in:
-                data = f_in.read()
-            gz_size = len(zlib.compress(data, 9))
-            print(f"  {name}: {gz_size / 1e6:.2f} MB gzipped ({100 * gz_size / size:.1f}% of raw)")
-
-
-if __name__ == "__main__":
-    main()

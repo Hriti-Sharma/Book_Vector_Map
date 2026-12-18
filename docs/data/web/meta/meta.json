@@ -15,7 +15,8 @@
     "Romance",
     "Sci-Fi",
     "Science & Ideas",
-    "Self-Help"
+    "Self-Help",
+    "Technical & Reference"
   ],
   "genre_ids": {
     "Business": 0,
@@ -33,28 +34,30 @@
     "Romance": 12,
     "Sci-Fi": 13,
     "Science & Ideas": 14,
-    "Self-Help": 15
+    "Self-Help": 15,
+    "Technical & Reference": 16
   },
   "genre_colors": {
-    "Business": "#5c940d",
-    "Children's": "#0c8599",
-    "Classics": "#c92a2a",
-    "Fantasy": "#e8590c",
-    "General Fiction": "#f08c00",
-    "Historical Fiction": "#9c36b5",
-    "Horror": "#0c8599",
-    "Mystery & Thriller": "#2f9e44",
-    "Non-fiction/Biography": "#c92a2a",
-    "Other": "#888888",
-    "Poetry & Drama": "#d6336c",
-    "Religion & Philosophy": "#7048e8",
-    "Romance": "#d6336c",
-    "Sci-Fi": "#1c7ed6",
-    "Science & Ideas": "#5c940d",
-    "Self-Help": "#7048e8"
+    "Romance": "#ff2d55",
+    "Fantasy": "#ff8a00",
+    "Classics": "#ffe600",
+    "Historical Fiction": "#b9e625",
+    "Mystery & Thriller": "#1fd06a",
+    "Business": "#19e3b0",
+    "Non-fiction/Biography": "#12bfc9",
+    "General Fiction": "#6cc8ff",
+    "Sci-Fi": "#2f7bff",
+    "Science & Ideas": "#8b8bff",
+    "Horror": "#c04dff",
+    "Religion & Philosophy": "#dcaaff",
+    "Children's": "#ff4fd8",
+    "Poetry & Drama": "#ff8fb8",
+    "Self-Help": "#ffa88a",
+    "Technical & Reference": "#9bb0c4",
+    "Other": "#7f8794"
   },
   "num_books": 48981,
-  "num_genres": 16,
-  "num_coarse_clusters": 24,
-  "num_fine_clusters": 120
+  "num_genres": 17,
+  "num_coarse_clusters": 22,
+  "num_fine_clusters": 200
 }
