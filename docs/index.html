@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 
 <html lang="en">
 
@@ -282,19 +282,19 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <body>
 
-<div id="loader"><div>Loading book map…</div><div class="bar"><div class="fill" id="prog"></div></div><p id="progText">Initializing…</p></div>
+<div id="loader"><div>Loading book mapâ€¦</div><div class="bar"><div class="fill" id="prog"></div></div><p id="progText">Initializingâ€¦</p></div>
 
 <div id="err"><h2 style="margin:0 0 8px">Failed to load</h2><p id="errMsg"></p><button onclick="location.reload()">Retry</button></div>
 
-<header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or theme…" aria-label="Search books" autocomplete="off"><span id="searchCount" aria-live="polite"></span><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)…" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
+<header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or themeâ€¦" aria-label="Search books" autocomplete="off"><span id="searchCount" aria-live="polite"></span><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)â€¦" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
 
 <div id="filtersbar" role="navigation" aria-label="Genre filters"><div id="legend"></div><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children&#39;s books</span></div>
 
-<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
+<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">Ã—</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
 
-<div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">×</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
+<div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">âˆ’</button><button id="zr" aria-label="Reset view">âŸ²</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">Ã—</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
 
-<div id="about"><button onclick="toggleAbout()">×</button><h2>About Book Vector Map</h2><p>A map of <span id="aboutCount"></span> popular English books — a subset of Open Library focused on widely held English-language titles.</p><p>Data courtesy of <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p><p>Embeddings generated with <code>BAAI/bge-small-en-v1.5</code> (sentence-transformers). Positions projected with UMAP to 2D.</p><p>Clustering: KMeans with 200 fine clusters; coarse level built from fine centroids using weighted KMeans (22 clusters).</p><h3>How to read the map</h3><ul><li>Each dot is a book. Distance on the map reflects semantic similarity.</li><li>Colors show genre (from Open Library subjects). Toggle genres using the chips below the header.</li><li>Zoom out to see coarse cluster labels; zoom in for fine cluster labels.</li><li>Click a book to see details and neighbours. Hover for a quick tooltip.</li><li>Use the search box to find titles or authors. Use "Vibe search" for semantic queries.</li></ul><p><a href="https://github.com/inder/dashboard-prototype-2" target="_blank" rel="noopener">View on GitHub</a></p></div>
+<div id="about"><button onclick="toggleAbout()">Ã—</button><h2>About Book Vector Map</h2><p>A map of <span id="aboutCount"></span> popular English books â€” a subset of Open Library focused on widely held English-language titles.</p><p>Data courtesy of <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p><p>Embeddings generated with <code>BAAI/bge-small-en-v1.5</code> (sentence-transformers). Positions projected with UMAP to 2D.</p><p>Clustering: KMeans with 200 fine clusters; coarse level built from fine centroids using weighted KMeans (22 clusters).</p><h3>How to read the map</h3><ul><li>Each dot is a book. Distance on the map reflects semantic similarity.</li><li>Colors show genre (from Open Library subjects). Toggle genres using the chips below the header.</li><li>Zoom out to see coarse cluster labels; zoom in for fine cluster labels.</li><li>Click a book to see details and neighbours. Hover for a quick tooltip.</li><li>Use the search box to find titles or authors. Use "Vibe search" for semantic queries.</li></ul><p><a href="https://github.com/inder/dashboard-prototype-2" target="_blank" rel="noopener">View on GitHub</a></p></div>
 
 
 
@@ -384,7 +384,7 @@ function showSlowConnection() {
 
     const progText = document.getElementById("progText");
 
-    if (progText) progText.textContent = "Still loading, slow connection… (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)";
+    if (progText) progText.textContent = "Still loading, slow connectionâ€¦ (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)";
 
 }
 
@@ -556,7 +556,7 @@ function displayBlurb(text){
 
     const last = text[text.length - 1];
 
-    const sentencePunct = ".!?\"”’)";
+    const sentencePunct = ".!?\"â€â€™)";
 
     if(sentencePunct.indexOf(last) >= 0) return text;
 
@@ -566,7 +566,7 @@ function displayBlurb(text){
 
     end = text.slice(0, end).replace(/[\s,;:\-]+$/, "").length;
 
-    return text.slice(0, end) + "…";
+    return text.slice(0, end) + "â€¦";
 
 }
 
@@ -1365,7 +1365,7 @@ async function init(){
 
             const pct = Math.round(criticalLoaded / criticalTotal * 100);
 
-            prog(pct, "Loading map data " + criticalLoaded + "/" + criticalTotal + "… (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)");
+            prog(pct, "Loading map data " + criticalLoaded + "/" + criticalTotal + "â€¦ (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)");
 
         }
 
@@ -1611,7 +1611,7 @@ async function loadQ8Data() {
 
         try {
 
-            msg.textContent = "Downloading search data…";
+            msg.textContent = "Downloading search dataâ€¦";
 
             progEl.style.width = "0%";
 
@@ -1635,7 +1635,7 @@ async function loadQ8Data() {
 
             progEl.style.width = "50%";
 
-            msg.textContent = "Downloading search data… (index)";
+            msg.textContent = "Downloading search dataâ€¦ (index)";
 
             state.q8Ids = await loadJSONWithRetry("embeddings_q8_ids.json", true);
 
@@ -3152,11 +3152,11 @@ function renderBookPanel(state){
 
     if (!b.title || !b.title.trim()) {
 
-        side.innerHTML = '<h2 class="list-heading">Loading…</h2>' +
+        side.innerHTML = '<h2 class="list-heading">Loadingâ€¦</h2>' +
 
             '<p class="list-sub">' + escapeHtml(genreName(b.genre)) + ' &middot; <span style="color:' + color + '">' + escapeHtml(genreName(b.genre)) + '</span></p>' +
 
-            '<p class="list-sub">Loading book details…</p>';
+            '<p class="list-sub">Loading book detailsâ€¦</p>';
 
         if(window.innerWidth < 760){
 
@@ -3244,7 +3244,7 @@ function renderBookPanel(state){
 
 function renderVibePanel(side){
 
-    side.innerHTML = '<h2 class="list-heading">Vibe search results</h2><p class="list-sub">Top matches — tap a row to fly to the book.</p>';
+    side.innerHTML = '<h2 class="list-heading">Vibe search results</h2><p class="list-sub">Top matches â€” tap a row to fly to the book.</p>';
 
     side.innerHTML += '<div class="list-wrap">';
 
@@ -3313,7 +3313,6 @@ window.__selectCalls = 0;
 function selectCore(i){
 
     state.sel = i;
-
     renderPanel(state);
 
     // D3: Hide tooltip when selection changes
@@ -3339,40 +3338,29 @@ async function select(i){
     const myCall = ++window.__selectCalls;
 
     // Cancel any ongoing animation
-
     if (state.connAnim) { cancelAnimationFrame(state.connAnim); state.connAnim = null; }
 
+    // Select immediately so state.sel is set synchronously
     selectCore(i);
 
     updateHash();
 
+    // Load shard data in the background (non-blocking, fire-and-forget)
     if (needShard) {
-
-        try {
-
-            await loadIndex();
-
-            await loadShardForRow(i);
-
-            // Ignore stale completions: a newer select() may have run in the meantime
-            if (myCall !== window.__selectCalls) return;
-
-            applyShardData(i, Math.floor(i / 1000));
-
-            renderPanel(state);
-
-            scheduleRender();
-
-        } catch(e) {
-
-            console.error("Failed to load shard for row " + i + ": " + e);
-
-        }
-
+        (async () => {
+            try {
+                await loadIndex();
+                await loadShardForRow(i);
+                if (myCall !== window.__selectCalls) return;
+                applyShardData(i, Math.floor(i / 1000));
+                renderPanel(state);
+            } catch(e) {
+                console.error("Failed to load shard for row " + i + ": " + e);
+            }
+        })();
     }
 
     // Load connections AFTER shard data is available (so neighbours are known)
-
     try {
 
         await loadConnections(i);
@@ -3388,8 +3376,6 @@ async function select(i){
     startConnAnimation(i);
 
 }
-
-
 
 function startConnAnimation(row){
 
@@ -4030,7 +4016,7 @@ canvas.addEventListener('pointermove', e => {
 
                 tip.style.top = (my + 14) + "px";
 
-                tip.textContent = book.title + " — " + book.author;
+                tip.textContent = book.title + " â€” " + book.author;
 
             } else {
 
@@ -4066,7 +4052,7 @@ canvas.addEventListener('pointermove', e => {
 
                         tip.style.top = (my + 14) + "px";
 
-                        tip.textContent = b2.title + " — " + b2.author;
+                        tip.textContent = b2.title + " â€” " + b2.author;
 
                     }
 
@@ -4398,28 +4384,9 @@ function renderSearchResults(state){
 // G1 helpers for search results
 
 function selectSearchRow(row){
+    
+
     state.hov = -1;
-    // L2d: Resolve by id through index.json for robustness; verify title matches.
-    // If shard data hasn't loaded yet (id null), just select the row - select()
-    // will load shard data on demand.
-    const entry = window.__searchEntries && window.__searchEntries.find(e => e.row === row);
-    if (entry && entry.id) {
-        // Map OL id back to row via reverse index built from search results
-        let resolvedRow = row;
-        if (window.__idToRow && window.__idToRow[entry.id] !== undefined) {
-            resolvedRow = window.__idToRow[entry.id];
-        }
-        const b = state.books[resolvedRow];
-        if (b && b.work_key && b.id !== entry.id && b.title !== entry.title) {
-            // Genuine mismatch: show inline message, log, do not select
-            const msg = document.getElementById('searchErr');
-            if (msg) { msg.textContent = 'Could not open this book'; msg.style.display = 'block'; }
-            console.error('Search result title mismatch: clicked=' + entry.title + ' opened=' + (b ? b.title : 'none'));
-            return;
-        }
-        row = resolvedRow;
-    }
-    // Clear the active search so the book panel can be shown once the row is selected
     state.term = "";
     const q = document.getElementById("q");
     if (q) { q.value = ""; }
@@ -4639,7 +4606,7 @@ async function loadVibe(){
 
     const progEl = document.getElementById("vibeProg");
 
-    msg.textContent = "Loading model…";
+    msg.textContent = "Loading modelâ€¦";
 
     try{
 
@@ -4649,7 +4616,7 @@ async function loadVibe(){
 
         progEl.style.width = "20%";
 
-        msg.textContent = "Downloading BGE model…";
+        msg.textContent = "Downloading BGE modelâ€¦";
 
         const progress = (p) => {
 
@@ -4665,7 +4632,7 @@ async function loadVibe(){
 
                     const tb = Math.round(total / 1048576);
 
-                    msg.textContent = "Loading model… " + mb + " MB of " + tb + " MB";
+                    msg.textContent = "Loading modelâ€¦ " + mb + " MB of " + tb + " MB";
 
                     progEl.style.width = Math.min(100, Math.round(loaded / total * 100)) + "%";
 
@@ -4691,7 +4658,7 @@ async function loadVibe(){
 
         console.error(e);
 
-        msg.textContent = "Vibe search unavailable — the model could not be loaded. The rest of the page keeps working.";
+        msg.textContent = "Vibe search unavailable â€” the model could not be loaded. The rest of the page keeps working.";
 
         progEl.style.width = "100%";
 
@@ -4733,7 +4700,7 @@ async function vibeSearch(){
 
         const side = document.getElementById("sideContent");
 
-        side.innerHTML = '<div class="muted">Vibe search data unavailable — embeddings could not be loaded.</div>';
+        side.innerHTML = '<div class="muted">Vibe search data unavailable â€” embeddings could not be loaded.</div>';
 
         return;
 
@@ -4767,9 +4734,9 @@ async function vibeSearch(){
 
     window.__lastVibeRequestId = requestId;
 
-    side.innerHTML = '<div class="muted">Computing…</div>';
+    side.innerHTML = '<div class="muted">Computingâ€¦</div>';
 
-    msg.textContent = "Searching…";
+    msg.textContent = "Searchingâ€¦";
 
     try{
 
@@ -5228,6 +5195,9 @@ document.addEventListener('touchend', (e) => {
 </body>
 
 </html>
+
+
+
 
 
 

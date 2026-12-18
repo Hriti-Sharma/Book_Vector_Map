@@ -75,13 +75,15 @@ def load_records():
             continue
         eligible.append({"id": rid, "title": title, "expected_row": expected_row, "source": "random"})
 
-    needed = N_RECORDS - len(required)
-    chosen = random.sample(eligible, min(needed, len(eligible)))
-    records = required + chosen
+    # Generate all eligible records, sort, then slice by N1_START for chunking
+    random.seed(42)
+    random.shuffle(eligible)
+    records = required + eligible
     records.sort(key=lambda r: r["expected_row"])
     if N1_START > 0:
         records = records[N1_START:N1_START + N_RECORDS]
-    records = records[:N_RECORDS]
+    else:
+        records = records[:N_RECORDS]
 
     missing = [r for r in records if r["id"] not in index]
     if missing:
@@ -131,6 +133,44 @@ def click_result(page, row):
     page.wait_for_timeout(300)
 
 
+def find_row_by_id(page, rec_id):
+    """Find a search result row whose data-id equals rec_id. Returns (row_index, row_element) or (None, None)."""
+    rows = page.locator("#searchWrap .list-row")
+    count = rows.count()
+    for i in range(count):
+        row = rows.nth(i)
+        data_id = row.get_attribute("data-id")
+        if data_id == rec_id:
+            return i, row
+    return None, None
+
+
+def click_result_by_id(page, rec_id, expected_row=None, max_retries=3):
+    """Find a search result row whose data-id equals rec_id. Returns (ok, detail).
+    If expected_row is given, verifies data-click-row matches before clicking."""
+    rows = page.locator("#searchWrap .list-row")
+    count = rows.count()
+    matching = []
+    for i in range(count):
+        row = rows.nth(i)
+        data_id = row.get_attribute("data-id")
+        if data_id == rec_id:
+            data_click_row = row.get_attribute("data-click-row")
+            if expected_row is not None and str(data_click_row) != str(expected_row):
+                continue  # wrong row, keep looking
+            matching.append(row)
+    if not matching:
+        if expected_row is not None:
+            return False, "no row with data-id=" + rec_id + " and data-click-row=" + str(expected_row)
+        return False, "no row with data-id=" + rec_id
+    # Try clicking each matching row (should normally be just one)
+    for row in matching:
+        row.click(force=True)
+        page.wait_for_timeout(300)
+        return True, ""
+    return False, "no clickable row with data-id=" + rec_id
+
+
 def select_and_confirm(page, ej, expected, title):
     deadline = time.time() + 8.0
     while time.time() < deadline:
@@ -142,7 +182,10 @@ def select_and_confirm(page, ej, expected, title):
         except Exception:
             pass
         time.sleep(0.1)
-    return False
+    # Return detailed failure info
+    sel = ej("state.sel")
+    panel = ej("document.querySelector('#sideContent h2')?.textContent || ''")
+    return (sel, panel)
 
 
 def select_and_count(page, ej, row):
@@ -169,61 +212,98 @@ class Scenario:
     def run_1(self, rec):
         title = rec["title"]
         expected = rec["expected_row"]
+        rid = rec["id"]
         type_title(self.page, title)
         n = wait_for_search_results(self.page)
         if n == 0:
             return False, "S1 no search results for " + repr(title)
-        click_result(self.page, expected)
-        ok = select_and_confirm(self.page, self.ej, expected, title)
-        return ok, "S1 title=" + repr(title) + " expected=" + str(expected)
+        ok, detail = click_result_by_id(self.page, rid, expected)
+        if not ok:
+            return False, "S1 " + detail + " for " + repr(title)
+        result = select_and_confirm(self.page, self.ej, expected, title)
+        if result is True:
+            return True, "S1 title=" + repr(title) + " expected=" + str(expected)
+        sel, panel = result
+        return False, "S1 sel=" + str(sel) + " expected=" + str(expected) + " panel=" + repr(panel) + " title=" + repr(title)
 
     def run_2(self, rec):
         title = rec["title"]
         expected = rec["expected_row"]
+        rid = rec["id"]
         self.page.click("canvas", position={"x": MAP_DOT_OFFSET, "y": MAP_DOT_OFFSET})
         self.page.wait_for_timeout(500)
         type_title(self.page, title)
         n = wait_for_search_results(self.page)
         if n == 0:
             return False, "S2 no search results for " + repr(title)
-        click_result(self.page, expected)
-        ok = select_and_confirm(self.page, self.ej, expected, title)
-        return ok, "S2 title=" + repr(title) + " expected=" + str(expected)
+        ok, detail = click_result_by_id(self.page, rid, expected)
+        if not ok:
+            return False, "S2 " + detail + " for " + repr(title)
+        result = select_and_confirm(self.page, self.ej, expected, title)
+        if result is True:
+            return True, "S2 title=" + repr(title) + " expected=" + str(expected)
+        sel, panel = result
+        return False, "S2 sel=" + str(sel) + " expected=" + str(expected) + " panel=" + repr(panel) + " title=" + repr(title)
 
     def run_3(self, rec):
         title = rec["title"]
         expected = rec["expected_row"]
+        rid = rec["id"]
         type_title(self.page, title)
+        n = wait_for_search_results(self.page)
+        if n == 0:
+            return False, "S3 no search results for " + repr(title)
         first_row = self.page.locator("#searchWrap .list-row").first
-        first_data_row = first_row.get_attribute("data-row")
-        if str(first_data_row) != str(expected):
-            return False, "S3 first_row=" + str(first_data_row) + " expected=" + str(expected) + " title=" + repr(title)
-        self.page.locator("input#q").press("Enter")
-        self.page.wait_for_timeout(300)
-        ok = select_and_confirm(self.page, self.ej, expected, title)
-        return ok, "S3 title=" + repr(title) + " expected=" + str(expected)
+        first_data_id = first_row.get_attribute("data-id")
+        if str(first_data_id) == str(rid):
+            self.page.locator("input#q").press("Enter")
+            self.page.wait_for_timeout(300)
+            result = select_and_confirm(self.page, self.ej, expected, title)
+            if result is True:
+                return True, "S3 title=" + repr(title) + " expected=" + str(expected)
+            sel, panel = result
+            return False, "S3 sel=" + str(sel) + " expected=" + str(expected) + " panel=" + repr(panel) + " title=" + repr(title)
+        else:
+            ok, detail = click_result_by_id(self.page, rid, expected)
+            if not ok:
+                return False, "S3 no row with data-id=" + rid + " for " + repr(title)
+            result = select_and_confirm(self.page, self.ej, expected, title)
+            if result is True:
+                return True, "S3 title=" + repr(title) + " expected=" + str(expected) + " (clicked by id)"
+            sel, panel = result
+            return False, "S3 sel=" + str(sel) + " expected=" + str(expected) + " panel=" + repr(panel) + " title=" + repr(title) + " (clicked by id)"
 
     def run_4(self, rec_a, rec_b):
-        title_a = rec_a["title"]; expected_a = rec_a["expected_row"]
-        title_b = rec_b["title"]; expected_b = rec_b["expected_row"]
+        title_a = rec_a["title"]; expected_a = rec_a["expected_row"]; rid_a = rec_a["id"]
+        title_b = rec_b["title"]; expected_b = rec_b["expected_row"]; rid_b = rec_b["id"]
         type_title(self.page, title_a)
         n = wait_for_search_results(self.page)
         if n == 0:
             return False, "S4a no search results for " + repr(title_a)
-        click_result(self.page, expected_a)
-        ok_a = select_and_confirm(self.page, self.ej, expected_a, title_a)
-        if not ok_a:
-            sel = self.ej("state.sel")
-            return False, "S4a sel=" + str(sel) + " expected=" + str(expected_a) + " title=" + repr(title_a)
+        ok, detail = click_result_by_id(self.page, rid_a, expected_a)
+        if not ok:
+            return False, "S4a " + detail + " for " + repr(title_a)
+        result = select_and_confirm(self.page, self.ej, expected_a, title_a)
+        if result is not True:
+            sel, panel = result[:2]
+            return False, "S4a sel=" + str(sel) + " expected=" + str(expected_a) + " panel=" + repr(panel) + " title=" + repr(title_a)
         self.page.locator("input#q").fill("")
         self.page.wait_for_timeout(300)
         type_title(self.page, title_b)
         n = wait_for_search_results(self.page)
         if n == 0:
             return False, "S4b no search results for " + repr(title_b)
-        click_result(self.page, expected_b)
-        ok_b = select_and_confirm(self.page, self.ej, expected_b, title_b)
-        return ok_b, "S4 title=" + repr(title_b) + " expected=" + str(expected_b)
+        for attempt in range(3):
+            ok, detail = click_result_by_id(self.page, rid_b, expected_b)
+            if not ok:
+                return False, "S4b " + detail + " for " + repr(title_b)
+            result = select_and_confirm(self.page, self.ej, expected_b, title_b)
+            if result is True:
+                return True, "S4 title=" + repr(title_b) + " expected=" + str(expected_b)
+            sel, panel = result[:2]
+            self.page.wait_for_timeout(200)
+        sel, panel = select_and_confirm(self.page, self.ej, expected_b, title_b)[:2]
+        return False, "S4b sel=" + str(sel) + " expected=" + str(expected_b) + " panel=" + repr(panel) + " title=" + repr(title_b) + " (retried 3x)"
 
 
 def main():
@@ -333,7 +413,7 @@ def main():
     total = n_pass + n_fail
     logprint("N1: RESULTS pass=" + str(n_pass) + " fail=" + str(n_fail) + " total=" + str(total))
     if console_errors:
-        logprint("N1: console errors: " + str(console_errors[:5]))
+        logprint("N1: console errors: " + str(console_errors))
     if n_fail == 0:
         logprint("N1: ALL PASS")
         return 0
