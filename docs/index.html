@@ -4396,6 +4396,13 @@ function selectSearchRow(row){
     state.connHoverRow = -1;
     const cnt = document.getElementById("searchCount");
     if (cnt) cnt.textContent = "";
+    if (!state.books || !state.books[row]) {
+        if (!state.books) state.books = [];
+        state.books[row] = { work_key: "", title: "", author: "", id: "" };
+    }
+    state.sel = row;
+    renderPanel(state);
+    scheduleRender();
     select(row);
 }
 
