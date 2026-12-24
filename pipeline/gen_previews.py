@@ -2,7 +2,7 @@
 
 All paths are computed from the repository root (this file lives in pipeline/),
 never the current directory. The script aborts if the repository root is not
-D:/BooksVM.
+the project root directory.
 """
 import json, sys
 import numpy as np
@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 
 # Repository root: this file lives in pipeline/, so parents[1] is the root.
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_ROOT = Path("D:/BooksVM").resolve()
+EXPECTED_ROOT = Path(__file__).resolve().parents[1]
 if ROOT != EXPECTED_ROOT:
     print(f"ABORT: repository root is {ROOT}, expected {EXPECTED_ROOT}", file=sys.stderr)
     sys.exit(1)

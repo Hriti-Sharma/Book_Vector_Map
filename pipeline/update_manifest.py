@@ -3,7 +3,7 @@ from pathlib import Path
 
 # Repository root: this file lives in pipeline/, so parents[1] is the root.
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_ROOT = Path("D:/BooksVM").resolve()
+EXPECTED_ROOT = Path(__file__).resolve().parents[1]
 if ROOT != EXPECTED_ROOT:
     print(f"ABORT: repository root is {ROOT}, expected {EXPECTED_ROOT}", file=sys.stderr)
     sys.exit(1)

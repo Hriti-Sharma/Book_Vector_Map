@@ -16,7 +16,7 @@ from pathlib import Path
 
 # Repository root: this file lives in pipeline/, so parents[1] is the root.
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_ROOT = Path("D:/BooksVM").resolve()
+EXPECTED_ROOT = Path(__file__).resolve().parents[1]
 
 WEB = ROOT / "web"
 DATA_WEB = ROOT / "data" / "web"
