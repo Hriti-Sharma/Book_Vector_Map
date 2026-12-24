@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html lang="en">
 
@@ -112,7 +112,7 @@ input[type=search]{flex:1;min-width:160px;max-width:340px;padding:8px 12px;borde
 
 #tip{position:absolute;pointer-events:none;background:#14161a;border:1px solid #444;color:#eee;padding:6px 10px;border-radius:8px;font-size:13px;display:none;max-width:220px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:20;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 
-#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;z-index:15}
+#zoom{position:absolute;right:12px;bottom:12px; font-size: 18px;;display:flex;flex-direction:column;gap:4px;z-index:15}
 
 #zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer}
 
@@ -140,7 +140,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 .cover{width:60px;height:90px;object-fit:cover;border-radius:4px;background:var(--line);display:block}
 
-#loader{position:fixed;inset:0;background:var(--panel);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#loader{position:fixed;inset:0;background:var(--panel);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px; font-family: Arial;}
 
 #loader .bar{width:200px;height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:16px}
 
@@ -282,19 +282,20 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <body>
 
-<div id="loader"><div>Loading book mapâ€¦</div><div class="bar"><div class="fill" id="prog"></div></div><p id="progText">Initializingâ€¦</p></div>
+<!-- Fixed loader text -->
+<div id="loader"><div>Loading book map&#8230;</div><div class="bar"><div class="fill" id="prog"></div></div><p id="progText">Initializing&#8230;</p></div>
 
 <div id="err"><h2 style="margin:0 0 8px">Failed to load</h2><p id="errMsg"></p><button onclick="location.reload()">Retry</button></div>
 
-<header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or themeâ€¦" aria-label="Search books" autocomplete="off"><span id="searchCount" aria-live="polite"></span><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)â€¦" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
+<header><div class="titleRow"><h1>Book Vector Map</h1><div class="sub">A map of <span id="taglineCount"></span> popular English books</div></div><input type="search" id="q" placeholder="Search title, author or theme&#8230;" aria-label="Search books" autocomplete="off"><span id="searchCount" aria-live="polite"></span><div id="vibe"><input type="text" id="vibeQ" placeholder="Vibe search (semantic)…" aria-label="Vibe search"><button id="vibeBtn">Search</button><div class="progress"><div class="fill" id="vibeProg"></div></div><p id="vibeMsg" style="font-size:11px;color:var(--muted);margin:0 0 0 8px"></p></div><button id="aboutBtn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 8px">About</button><button id="filtersBtn">Filters</button></header>
 
 <div id="filtersbar" role="navigation" aria-label="Genre filters"><div id="legend"></div><span id="sheetSwitch" class="switch" role="checkbox" aria-checked="false" tabindex="0"><span class="thumb"></span>Hide children&#39;s books</span></div>
 
-<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">Ã—</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
+<div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">&times;">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
 
-<div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">âˆ’</button><button id="zr" aria-label="Reset view">âŸ²</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">Ã—</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
+<div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">&#8230;</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">×</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
 
-<div id="about"><button onclick="toggleAbout()">Ã—</button><h2>About Book Vector Map</h2><p>A map of <span id="aboutCount"></span> popular English books â€” a subset of Open Library focused on widely held English-language titles.</p><p>Data courtesy of <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p><p>Embeddings generated with <code>BAAI/bge-small-en-v1.5</code> (sentence-transformers). Positions projected with UMAP to 2D.</p><p>Clustering: KMeans with 200 fine clusters; coarse level built from fine centroids using weighted KMeans (22 clusters).</p><h3>How to read the map</h3><ul><li>Each dot is a book. Distance on the map reflects semantic similarity.</li><li>Colors show genre (from Open Library subjects). Toggle genres using the chips below the header.</li><li>Zoom out to see coarse cluster labels; zoom in for fine cluster labels.</li><li>Click a book to see details and neighbours. Hover for a quick tooltip.</li><li>Use the search box to find titles or authors. Use "Vibe search" for semantic queries.</li></ul><p><a href="https://github.com/inder/dashboard-prototype-2" target="_blank" rel="noopener">View on GitHub</a></p></div>
+<div id="about"><button onclick="toggleAbout()">×</button><h2>About Book Vector Map</h2><p>A map of <span id="aboutCount"></span> popular English books — a subset of Open Library focused on widely held English-language titles.</p><p>Data courtesy of <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p><p>Embeddings generated with <code>BAAI/bge-small-en-v1.5</code> (sentence-transformers). Positions projected with UMAP to 2D.</p><p>Clustering: KMeans with 200 fine clusters; coarse level built from fine centroids using weighted KMeans (22 clusters).</p><h3>How to read the map</h3><ul><li>Each dot is a book. Distance on the map reflects semantic similarity.</li><li>Colors show genre (from Open Library subjects). Toggle genres using the chips below the header.</li><li>Zoom out to see coarse cluster labels; zoom in for fine cluster labels.</li><li>Click a book to see details and neighbours. Hover for a quick tooltip.</li><li>Use the search box to find titles or authors. Use "Vibe search" for semantic queries.</li></ul><p><a href="https://github.com/inder/dashboard-prototype-2" target="_blank" rel="noopener">View on GitHub</a></p></div>
 
 
 
@@ -384,7 +385,7 @@ function showSlowConnection() {
 
     const progText = document.getElementById("progText");
 
-    if (progText) progText.textContent = "Still loading, slow connectionâ€¦ (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)";
+    if (progText) progText.textContent = "Still loading, slow connection… (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)";
 
 }
 
@@ -556,7 +557,7 @@ function displayBlurb(text){
 
     const last = text[text.length - 1];
 
-    const sentencePunct = ".!?\"â€â€™)";
+    const sentencePunct = ".!?\"\u201d\u2019)";
 
     if(sentencePunct.indexOf(last) >= 0) return text;
 
@@ -566,7 +567,7 @@ function displayBlurb(text){
 
     end = text.slice(0, end).replace(/[\s,;:\-]+$/, "").length;
 
-    return text.slice(0, end) + "â€¦";
+    return text.slice(0, end) + "…";
 
 }
 
@@ -1365,7 +1366,7 @@ async function init(){
 
             const pct = Math.round(criticalLoaded / criticalTotal * 100);
 
-            prog(pct, "Loading map data " + criticalLoaded + "/" + criticalTotal + "â€¦ (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)");
+            prog(pct, "Loading map data " + criticalLoaded + "/" + criticalTotal + "… (" + Math.round(criticalBytes / 1048576 * 100) / 100 + " MB)");
 
         }
 
@@ -1611,7 +1612,7 @@ async function loadQ8Data() {
 
         try {
 
-            msg.textContent = "Downloading search dataâ€¦";
+            msg.textContent = "Downloading search data…";
 
             progEl.style.width = "0%";
 
@@ -1635,7 +1636,7 @@ async function loadQ8Data() {
 
             progEl.style.width = "50%";
 
-            msg.textContent = "Downloading search dataâ€¦ (index)";
+            msg.textContent = "Downloading search data… (index)";
 
             state.q8Ids = await loadJSONWithRetry("embeddings_q8_ids.json", true);
 
@@ -3152,11 +3153,11 @@ function renderBookPanel(state){
 
     if (!b.title || !b.title.trim()) {
 
-        side.innerHTML = '<h2 class="list-heading">Loadingâ€¦</h2>' +
+        side.innerHTML = '<h2 class="list-heading">Loading…</h2>' +
 
             '<p class="list-sub">' + escapeHtml(genreName(b.genre)) + ' &middot; <span style="color:' + color + '">' + escapeHtml(genreName(b.genre)) + '</span></p>' +
 
-            '<p class="list-sub">Loading book detailsâ€¦</p>';
+            '<p class="list-sub">Loading book details…</p>';
 
         if(window.innerWidth < 760){
 
@@ -3244,7 +3245,7 @@ function renderBookPanel(state){
 
 function renderVibePanel(side){
 
-    side.innerHTML = '<h2 class="list-heading">Vibe search results</h2><p class="list-sub">Top matches â€” tap a row to fly to the book.</p>';
+    side.innerHTML = '<h2 class="list-heading">Vibe search results</h2><p class="list-sub">Top matches — tap a row to fly to the book.</p>';
 
     side.innerHTML += '<div class="list-wrap">';
 
@@ -4016,7 +4017,7 @@ canvas.addEventListener('pointermove', e => {
 
                 tip.style.top = (my + 14) + "px";
 
-                tip.textContent = book.title + " â€” " + book.author;
+                tip.textContent = book.title + " — " + book.author;
 
             } else {
 
@@ -4052,7 +4053,7 @@ canvas.addEventListener('pointermove', e => {
 
                         tip.style.top = (my + 14) + "px";
 
-                        tip.textContent = b2.title + " â€” " + b2.author;
+                        tip.textContent = b2.title + " — " + b2.author;
 
                     }
 
@@ -4613,7 +4614,7 @@ async function loadVibe(){
 
     const progEl = document.getElementById("vibeProg");
 
-    msg.textContent = "Loading modelâ€¦";
+    msg.textContent = "Loading model…";
 
     try{
 
@@ -4623,7 +4624,7 @@ async function loadVibe(){
 
         progEl.style.width = "20%";
 
-        msg.textContent = "Downloading BGE modelâ€¦";
+        msg.textContent = "Downloading BGE model…";
 
         const progress = (p) => {
 
@@ -4639,7 +4640,7 @@ async function loadVibe(){
 
                     const tb = Math.round(total / 1048576);
 
-                    msg.textContent = "Loading modelâ€¦ " + mb + " MB of " + tb + " MB";
+                    msg.textContent = "Loading model… " + mb + " MB of " + tb + " MB";
 
                     progEl.style.width = Math.min(100, Math.round(loaded / total * 100)) + "%";
 
@@ -4665,7 +4666,7 @@ async function loadVibe(){
 
         console.error(e);
 
-        msg.textContent = "Vibe search unavailable â€” the model could not be loaded. The rest of the page keeps working.";
+        msg.textContent = "Vibe search unavailable — the model could not be loaded. The rest of the page keeps working.";
 
         progEl.style.width = "100%";
 
@@ -4707,7 +4708,7 @@ async function vibeSearch(){
 
         const side = document.getElementById("sideContent");
 
-        side.innerHTML = '<div class="muted">Vibe search data unavailable â€” embeddings could not be loaded.</div>';
+        side.innerHTML = '<div class="muted">Vibe search data unavailable — embeddings could not be loaded.</div>';
 
         return;
 
@@ -4741,9 +4742,9 @@ async function vibeSearch(){
 
     window.__lastVibeRequestId = requestId;
 
-    side.innerHTML = '<div class="muted">Computingâ€¦</div>';
+    side.innerHTML = '<div class="muted">Computing…</div>';
 
-    msg.textContent = "Searchingâ€¦";
+    msg.textContent = "Searching…";
 
     try{
 
