@@ -293,7 +293,7 @@ aside h2{margin:0 0 2px;font-size:18px;color:var(--text)}
 
 <div id="filtersSheet"><button class="sheetClose" onclick="toggleFiltersSheet()">&times;">×</button><h3>Filters</h3><div id="sheetChips"></div><div style="margin-top:10px"><button id="sheetShowAll" class="showall" style="display:none;position:relative;z-index:2">Show all</button></div><div style="margin-top:10px"><p id="sheetCount" class="muted" style="font-size:12.5px"></p></div></div>
 
-<div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">&#8230;</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset view">⟲</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">×</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
+<div class="main"><div id="wrap" role="region" aria-label="Book map scatterplot"><canvas id="mapCanvas"></canvas><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Zoom in">&#43;</button><button id="zo" aria-label="Zoom out">&#8722;</button><button id="zr" aria-label="Reset view">⟲</button></div></div><aside id="side"><button class="sheetClose" onclick="setSheetOpen(false)">×</button><div class="sheetHandle"></div><div id="sideContent"></div></aside></div>
 
 <div id="about"><button onclick="toggleAbout()">×</button><h2>About Book Vector Map</h2><p>A map of <span id="aboutCount"></span> popular English books — a subset of Open Library focused on widely held English-language titles.</p><p>Data courtesy of <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p><p>Embeddings generated with <code>BAAI/bge-small-en-v1.5</code> (sentence-transformers). Positions projected with UMAP to 2D.</p><p>Clustering: KMeans with 200 fine clusters; coarse level built from fine centroids using weighted KMeans (22 clusters).</p><h3>How to read the map</h3><ul><li>Each dot is a book. Distance on the map reflects semantic similarity.</li><li>Colors show genre (from Open Library subjects). Toggle genres using the chips below the header.</li><li>Zoom out to see coarse cluster labels; zoom in for fine cluster labels.</li><li>Click a book to see details and neighbours. Hover for a quick tooltip.</li><li>Use the search box to find titles or authors. Use "Vibe search" for semantic queries.</li></ul><p><a href="https://github.com/inder/dashboard-prototype-2" target="_blank" rel="noopener">View on GitHub</a></p></div>
 
@@ -739,23 +739,21 @@ function getDotSprite(genre, dpr){
   sCtx.fillStyle = 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')';
   sCtx.globalAlpha = 1;
   sCtx.fill();
-  sCtx.globalCompositeOperation = 'destination-out';
-  sCtx.beginPath();
-  sCtx.arc(radius, radius, radius - 0.5, 0, 2 * Math.PI);
-  sCtx.fill();
-  sCtx.globalCompositeOperation = 'source-over';
+  sCtx.fillRect(0, 0, devDiameter, devDiameter);
   dotSprites[key] = sprite;
   return sprite;
 }
 
 function drawDotOverlay(){
   if(!state.books || !state.meta) return;
+  // V2: reduced drawing during gestures - only draw isolated dots
+  if(window.__panGesture || window.__wheelGesture || window.__zoomGesture) return;
   resizeDotOverlay();
   const rW = dotOverlay.width, rH = dotOverlay.height;
   dotOverlayCtx.setTransform(1,0,0,1,0,0);
   dotOverlayCtx.clearRect(0,0,rW,rH);
   const dpr = renderDpr;
-  const dotRad = Math.max(1, Math.round(3.0 / 2 * dpr));
+  const dotRad = Math.max(1, Math.round(dotRadiusCss() * dpr));
   for(let i=0;i<state.books.length;i++){
     const b = state.books[i];
     if(!visible(b)) continue;
