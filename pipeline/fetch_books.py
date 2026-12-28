@@ -50,7 +50,43 @@ MIN_DESCRIPTION_LEN = config.MIN_DESCRIPTION_LEN
 MIN_SUBJECTS = config.MIN_SUBJECTS
 DEFAULT_CANDIDATE_LIMIT = 150_000
 DEFAULT_LANG_CONFIDENCE_THRESHOLD = 0.6
-ARIA2C = os.getenv("ARIA2C", r"D:\BooksVM\tools\aria2\aria2-1.37.0-win-64bit-build1\aria2c.exe")
+# aria2c executable path: resolved at download time, not import time.
+_ARIA2C_DEFAULT = r"D:\BooksVM\tools\aria2\aria2-1.37.0-win-64bit-build1\aria2c.exe"
+
+
+def resolve_aria2c() -> str:
+    """Resolve the aria2c executable path at download time.
+
+    Resolution priority:
+    1. If ARIA2C environment variable is set, validate that configured executable.
+    2. Otherwise, find aria2c on PATH.
+    3. Otherwise, use the original developer path only if it exists.
+    4. Otherwise, raise a clear FileNotFoundError.
+
+    Importing pipeline.fetch_books succeeds regardless; the error is raised
+    only when the downloader actually attempts to use aria2c.
+    """
+    _env = os.getenv("ARIA2C")
+    if _env:
+        if shutil.which(_env):
+            return _env
+        if os.path.isfile(_env):
+            return _env
+        raise FileNotFoundError(
+            f"ARIA2C environment variable points to '{_env}', "
+            "but the executable was not found and is not on PATH. "
+            "Set ARIA2C to a valid aria2c executable path, or ensure aria2c is on PATH."
+        )
+    _path = shutil.which("aria2c")
+    if _path:
+        return _path
+    if os.path.isfile(_ARIA2C_DEFAULT):
+        return _ARIA2C_DEFAULT
+    raise FileNotFoundError(
+        "aria2c executable not found. "
+        "Install aria2c, add it to PATH, or set the ARIA2C environment variable "
+        "to a valid aria2c executable path."
+    )
 
 # ---------------------------------------------------------------------------
 # Disk space
@@ -81,13 +117,14 @@ def download_with_aria2c(url: str, dest: Path, log_speed_every: int = 60) -> Non
     Always calls aria2c; the -c flag resumes partial downloads and skips
     complete ones."""
     dest.parent.mkdir(parents=True, exist_ok=True)
+    aria2c_path = resolve_aria2c()
 
     if dest.exists():
         existing = dest.stat().st_size
         print(f"  [resume] {dest.name} ({existing / 1e6:.1f} MB on disk)")
 
     cmd = [
-        ARIA2C,
+        aria2c_path,
         "-x", "8",
         "-s", "8",
         "-c",

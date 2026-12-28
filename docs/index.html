@@ -624,7 +624,7 @@ async function loadIndex() {
 
 // ---------- On-demand shard loading (one shard at a time, max 2 in flight) ----------
 async function loadShardForRow(row) {
-    const shardNum = Math.floor(row / 1000);
+    const shardNum = Math.floor(row / 5000);
     if (shardCache[shardNum]) return shardCache[shardNum];
     if (shardsLoading.has(shardNum)) {
         while (shardsLoading.has(shardNum)) {
@@ -1134,7 +1134,7 @@ async function select(i){
         try {
             await loadIndex();
             await loadShardForRow(i);
-            applyShardData(i, Math.floor(i / 1000));
+            applyShardData(i, Math.floor(i / 5000));
             renderPanel(state);
             scheduleRender();
         } catch(e) {
@@ -1511,7 +1511,7 @@ async function vibeSearch(){
         for (const res of resultRows) {
             if (!state.books[res.row].work_key) {
                 await loadShardForRow(res.row);
-                applyShardData(res.row, Math.floor(res.row / 1000));
+                applyShardData(res.row, Math.floor(res.row / 5000));
             }
         }
         const results = resultRows.map(res => {

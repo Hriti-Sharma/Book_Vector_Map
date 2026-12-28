@@ -1,8 +1,16 @@
 """A5: Lookups for specific books and prefix search."""
 import json
+import os
+import sys
 from pathlib import Path
 
-WEB = Path("D:/BooksVM/data/web")
+# Add repository root so this script can import pipeline.config when run directly.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from pipeline.config import WEB_DIR, SHARD_SIZE
+
+WEB = Path(os.getenv("LOOKUPS_DATA_DIR", str(WEB_DIR)))
 
 # Load index
 with open(WEB / "index.json", encoding="utf-8") as f:
@@ -13,7 +21,7 @@ shard_cache = {}
 def get_entry(wk):
     row = index.get(wk)
     if row is None: return None, None
-    sn = row // 1000; sp = row % 1000
+    sn = row // SHARD_SIZE; sp = row % SHARD_SIZE
     if sn not in shard_cache:
         with open(WEB / "shards" / f"shard_{sn:03d}.json", encoding="utf-8") as f:
             shard_cache[sn] = json.load(f)
@@ -29,7 +37,7 @@ targets = {
 
 # Find Atomic Habits
 for wk, row in index.items():
-    sn = row // 1000; sp = row % 1000
+    sn = row // SHARD_SIZE; sp = row % SHARD_SIZE
     if sn not in shard_cache:
         with open(WEB / "shards" / f"shard_{sn:03d}.json", encoding="utf-8") as f:
             shard_cache[sn] = json.load(f)

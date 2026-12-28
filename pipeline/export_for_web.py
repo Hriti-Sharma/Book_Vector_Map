@@ -182,8 +182,8 @@ def export_shards(df, neighbours_map) -> Dict:
         with open(shard_path, "w") as f:
             json.dump(shard_data, f)
 
-        for entry in shard_data:
-            id_to_row[entry['id']] = len(shard_files) * SHARD_SIZE + shard_data.index(entry)
+        for idx, entry in enumerate(shard_data):
+            id_to_row[entry['id']] = len(shard_files) * SHARD_SIZE + idx
 
         shard_files.append(shard_path.name)
 
@@ -219,17 +219,36 @@ def export_search_index(df) -> str:
             "author": r['author'],
         })
 
+    # Group entries by sanitized safe_prefix in memory, then write each file exactly once.
+    # This prevents filename collisions and stale entries from previous exports.
+    safe_prefix_groups: Dict[str, List[dict]] = {}
     for prefix, entries in prefix_index.items():
         safe_prefix = "".join(c if c.isalnum() else "_" for c in prefix)
+        safe_prefix_groups.setdefault(safe_prefix, []).extend(entries)
+
+    for safe_prefix, entries in safe_prefix_groups.items():
         path = search_dir / f"{safe_prefix}.json"
-        with open(path, "w") as f:
-            json.dump(entries, f)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(entries, f, ensure_ascii=False)
+
+    # Remove obsolete JSON files from previous export runs.
+    # Keep non-JSON files and subdirectories untouched.
+    current_prefixes = set(safe_prefix_groups.keys())
+    for existing_file in search_dir.glob("*.json"):
+        if existing_file.stem not in current_prefixes:
+            existing_file.unlink()
 
     dt = time.time() - t0
-    total_size = sum((search_dir / f).stat().st_size for f in search_dir.iterdir() if f.is_file())
-    print(f"  search index ({len(prefix_index)} prefixes): {total_size / 1e6:.2f} MB ({dt:.1f}s)")
+    total_size = sum(
+        (search_dir / f).stat().st_size
+        for f in search_dir.iterdir()
+        if f.is_file()
+    )
+    print(
+        f"  search index ({len(prefix_index)} prefixes): "
+        f"{total_size / 1e6:.2f} MB ({dt:.1f}s)"
+    )
     return str(search_dir)
-
 
 def export_cluster_labels(labels_info) -> str:
     t0 = time.time()
@@ -272,7 +291,9 @@ def export_embeddings_q8() -> str:
     all_embs = np.vstack(all_embs)
 
     max_abs = np.max(np.abs(all_embs))
-    scale = max_abs / 127.0
+    # Guard against zero embeddings: if max_abs is 0, use a minimal scale
+    # so that quantization does not produce division-by-zero errors.
+    scale = max(max_abs / 127.0, 1e-6)
     quantised = np.round(all_embs / scale).astype(np.int8)
 
     out_path = WEB_DIR / "embeddings_q8.bin"
