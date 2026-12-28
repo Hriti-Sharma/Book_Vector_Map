@@ -38,7 +38,6 @@ MODELS_DIR = config.DATA_DIR / "models"
 WEB_DIR = config.DATA_DIR / "web"
 WEB_DIR.mkdir(parents=True, exist_ok=True)
 
-SHARD_SIZE = 5000
 
 
 def load_intermediate() -> Dict:
@@ -147,9 +146,9 @@ def export_shards(df, neighbours_map) -> Dict:
     id_to_row = {}
     shard_files = []
 
-    for shard_idx in range(0, len(df), SHARD_SIZE):
-        shard_num = shard_idx // SHARD_SIZE
-        shard_df = df.iloc[shard_idx:shard_idx + SHARD_SIZE]
+    for shard_idx in range(0, len(df), config.SHARD_SIZE):
+        shard_num = shard_idx // config.SHARD_SIZE
+        shard_df = df.iloc[shard_idx:shard_idx + config.SHARD_SIZE]
         shard_path = shard_dir / f"shard_{shard_num:03d}.json"
 
         shard_data = []
@@ -183,7 +182,7 @@ def export_shards(df, neighbours_map) -> Dict:
             json.dump(shard_data, f)
 
         for idx, entry in enumerate(shard_data):
-            id_to_row[entry['id']] = len(shard_files) * SHARD_SIZE + idx
+            id_to_row[entry['id']] = len(shard_files) * config.SHARD_SIZE + idx
 
         shard_files.append(shard_path.name)
 
